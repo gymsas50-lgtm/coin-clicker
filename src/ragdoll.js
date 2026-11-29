@@ -33,7 +33,7 @@ export function createRagdoll(model){
   if(active&&lastHit&&hit.id!==lastHit.id){reset();}
   lastHit=hit;
   const recoverUntil=hit.recoverUntil||hit.until+320;
-  if(now>=hit.until||recoveryPoses){
+  if(!hit.dead&&(now>=hit.until||recoveryPoses)){
    if(!active)return false;
    model.position.copy(sampleKnockback(hit,hit.until,root));model.rotation.y=hit.yaw;
    if(now>=recoverUntil){completedId=hit.id;reset();return false;}
@@ -45,7 +45,7 @@ export function createRagdoll(model){
    return true;
   }
   let justCreated=false;if(id!==hit.id||!world){initialize(hit,now);justCreated=true;}active=true;model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));model.rotation.y=hit.yaw;inverse.copy(model.quaternion).invert();
-  if(!justCreated){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){world.step(1/240);accumulator-=1/240;}}
+  if(!justCreated&&(!hit.dead||now<hit.start+5000)){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){world.step(1/240);accumulator-=1/240;}}
   for(const[name,body]of Object.entries(bodies)){const part=parts[name];worldPosition.set(body.position.x,body.position.y,body.position.z).sub(model.position).applyQuaternion(inverse);worldRotation.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);part.position.copy(worldPosition);part.quaternion.copy(inverse).multiply(worldRotation);}
   return true;
  },reset,get physics(){return world;},get bodies(){return bodies;}};

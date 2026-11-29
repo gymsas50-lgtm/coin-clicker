@@ -91,3 +91,7 @@ Smaller overhead health bars below nicknames. One shared server-controlled R6 zo
 ## v2.0.2
 
 Server-authoritative damage per accepted contact: player to zombie 5–10 inclusive, zombie to player 3–6 inclusive (crypto.randomInt). HP stored on entity, never accepted from client pose; HUD/nameplates reflect replicated hp. PvP damage remains unchanged (zero). At zero HP ragdoll lasts 3s then 320ms recovery; revive at same position with 100 HP. No hits while down/recovering.
+
+## v2.0.3
+
+Two shared zombies (no automatic replacements; corpses retained). Dead zombie hides name/HP, stays in physical fallen pose, stops AI and cannot be hit. After 60 seconds fades to black over 5 seconds. Player airborne hit captured at accepted punch start; successful contact on player or zombie creates replicated expanding white ring and stronger upward arc (vy 11, horizontal 7). Existing damage ranges unchanged.
