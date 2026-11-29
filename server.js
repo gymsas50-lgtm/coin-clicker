@@ -32,9 +32,9 @@ function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
 function knockbackPosition(hit,now){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),travel=(1-Math.exp(-2*t))/2,flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28;let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return{x:Math.max(-89.28,Math.min(89.28,hit.x+hit.vx*travel)),y:Math.max(0,y),z:Math.max(-89.28,Math.min(89.28,hit.z+hit.vz*travel))};}
 function refreshCombat(player,now){const hit=player.state.ragdoll;if(hit){Object.assign(player.state,knockbackPosition(hit,now));player.state.yaw=hit.yaw;player.state.punchAge=1;}}
-function registerPunch(player,now){const state=player.state;if(state.punchId<=(player.lastPunchId||0))return;player.lastPunchId=state.punchId;if((state.ragdoll&&now<state.ragdoll.until)||state.punchAge>.4||now-(player.lastAttack||0)<410)return;player.lastAttack=now;const seq=state.punchId;
- setTimeout(()=>{if(sessions.get(player.id)!==player||player.state.punchId!==seq)return;const at=Date.now();refreshCombat(player,at);if(player.state.ragdoll&&at<player.state.ragdoll.until)return;const a=player.state,fx=-Math.sin(a.yaw),fz=-Math.cos(a.yaw);let target=null,best=1.75;
- for(const other of sessions.values()){if(other===player||at-other.seen>2000)continue;refreshCombat(other,at);const b=other.state;if(b.ragdoll&&at<b.ragdoll.until+250)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<best&&d>.001&&Math.abs(b.y-a.y)<1.25&&(dx*fx+dz*fz)/d>.42){best=d;target=other;}}
+function registerPunch(player,now){const state=player.state;if(state.punchId<=(player.lastPunchId||0))return;player.lastPunchId=state.punchId;if((state.ragdoll&&now<state.ragdoll.until)||state.punchAge>.4||now-(player.lastAttack||0)<410)return;player.lastAttack=now;player.attackSequence=state.punchId;const seq=state.punchId;
+ setTimeout(()=>{if(sessions.get(player.id)!==player||player.attackSequence!==seq)return;const at=Date.now();refreshCombat(player,at);if(player.state.ragdoll&&at<player.state.ragdoll.until)return;const a=player.state,fx=-Math.sin(a.yaw),fz=-Math.cos(a.yaw);let target=null,best=1.95;
+ for(const other of sessions.values()){if(other===player||at-other.seen>2000)continue;refreshCombat(other,at);const b=other.state;if(b.ragdoll&&at<b.ragdoll.until+250)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<best&&d>.001&&Math.abs(b.y-a.y)<1.25&&(dx*fx+dz*fz)/d>.35){best=d;target=other;}}
  if(target){const b=target.state,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);b.ragdoll={id:crypto.randomUUID(),start:at,until:at+1600,x:b.x,y:b.y,z:b.z,vx:dx/d*9,vy:5.4,vz:dz/d*9,yaw:b.yaw};target.recoveryPending=true;b.punchAge=1;}
  },Math.max(0,(.18-state.punchAge)*1000)).unref();}
 function roster(){const now=Date.now();return [...sessions.values()].map(p=>{refreshCombat(p,now);return{id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state};});}
@@ -52,17 +52,18 @@ async function multiplayer(req,res,pathname){
   if([...sessions.values()].some(p=>p.nickname.toLowerCase()===nickname.toLowerCase()))return json(res,409,{error:'Nickname is already in use.'});
   if(sessions.size>=MAX_PLAYERS)return json(res,503,{error:'Server is full (32 players).'});
   const id=crypto.randomUUID(),token=crypto.randomBytes(32).toString('hex'),angle=sessions.size*2.399,radius=sessions.size?2.5:0;
-  const player={id,token,nickname,seen:now,lastSync:0,state:{x:Math.sin(angle)*radius,y:0,z:Math.cos(angle)*radius,yaw:0,limbs:[0,0,0,0],punchAge:1,punchArm:1,punchId:0}};sessions.set(id,player);return json(res,200,{id,token,state:player.state,players:roster()});
+  const player={id,token,nickname,seen:now,lastSync:0,state:{x:Math.sin(angle)*radius,y:0,z:Math.cos(angle)*radius,yaw:0,limbs:[0,0,0,0],punchAge:1,punchArm:1,punchId:0}};sessions.set(id,player);return json(res,200,{id,token,state:player.state,players:roster(),combatVersion:2});
  }
  const player=sessions.get(data.id);if(!player||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!crypto.timingSafeEqual(Buffer.from(player.token),Buffer.from(data.token)))return json(res,401,{error:'Session expired. Please join again.'});
  if(pathname==='/api/multiplayer/leave'){sessions.delete(player.id);return json(res,200,{ok:true});}
- if(pathname!=='/api/multiplayer/sync')return json(res,404,{error:'Not found'});
- if(now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
+ const directPunch=pathname==='/api/multiplayer/punch';if(!directPunch&&pathname!=='/api/multiplayer/sync')return json(res,404,{error:'Not found'});
+ if(!directPunch&&now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
  const state=data.state;if(!state||!['x','y','z','yaw'].every(k=>Number.isFinite(state[k]))||!Array.isArray(state.limbs)||state.limbs.length!==4||!state.limbs.every(Number.isFinite))return json(res,400,{error:'Invalid player state'});
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const hit=player.state.ragdoll;if(hit&&(now<hit.until||player.recoveryPending)){refreshCombat(player,now);if(now>=hit.until)player.recoveryPending=false;player.seen=now;player.lastSync=now;return json(res,200,{players:roster(),serverTime:now});}
- player.state={x:clamp(state.x,-89.28,89.28),y:clamp(state.y,0,5),z:clamp(state.z,-89.28,89.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),punchAge:Number.isFinite(state.punchAge)?clamp(state.punchAge,0,1):1,punchArm:state.punchArm===0?0:1,punchId:Number.isSafeInteger(state.punchId)?clamp(state.punchId,0,1e9):0};player.seen=now;player.lastSync=now;registerPunch(player,now);
- return json(res,200,{players:roster(),serverTime:now});
+ if(directPunch&&now-(player.lastPunchRequest||0)<200)return json(res,429,{error:'Punch cooldown'});if(directPunch)player.lastPunchRequest=now;
+ const hit=player.state.ragdoll;if(hit&&(now<hit.until||player.recoveryPending)){refreshCombat(player,now);if(now>=hit.until)player.recoveryPending=false;player.seen=now;player.lastSync=now;return json(res,200,{players:roster(),serverTime:now,combatVersion:2});}
+ player.state={x:clamp(state.x,-89.28,89.28),y:clamp(state.y,0,5),z:clamp(state.z,-89.28,89.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),punchAge:Number.isFinite(state.punchAge)?clamp(state.punchAge,0,1):1,punchArm:state.punchArm===0?0:1,punchId:Number.isSafeInteger(state.punchId)?Math.max(player.lastPunchId||0,clamp(state.punchId,0,1e9)):(player.lastPunchId||0)};player.seen=now;if(!directPunch)player.lastSync=now;registerPunch(player,now);
+ return json(res,200,{players:roster(),serverTime:now,combatVersion:2});
 }
 const server=http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
@@ -72,8 +73,8 @@ const server=http.createServer((req,res)=>{
   if(url.pathname==='/'||url.pathname==='/index.html'){
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(req.method==='HEAD'?'':html.replaceAll('__GAME_VERSION__',version));
   }
-  if(url.pathname==='/health')return json(res,200,{ok:true,mode:'multiplayer',players:sessions.size});
-  if(url.pathname==='/api/status')return json(res,200,{ok:true,mode:'multiplayer',players:sessions.size,serverTime:Date.now()});
+  if(url.pathname==='/health')return json(res,200,{ok:true,mode:'multiplayer',combatVersion:2,players:sessions.size});
+  if(url.pathname==='/api/status')return json(res,200,{ok:true,mode:'multiplayer',combatVersion:2,players:sessions.size,serverTime:Date.now()});
   if(url.pathname==='/version'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});return res.end(version);}
   if(url.pathname==='/update-status')return json(res,200,{version,updateAt,serverTime:Date.now()});
   return json(res,404,{error:'Not found'});

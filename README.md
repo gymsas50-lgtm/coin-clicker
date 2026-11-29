@@ -71,3 +71,7 @@ Ragdoll arms loosened: broader shoulder cone/twist limits, lower angular damping
 ## v1.9.7
 
 Ragdoll legs loosened: more hip swing/twist freedom, slight joint clearance, reduced leg angular damping, independent left/right impulses and no premature leg sleeping. Arms and self/floor collision retained.
+
+## v1.9.8
+
+Reliable combat requests: punch start sent immediately via authenticated /api/multiplayer/punch, independent from movement sync throttling, with sync fallback and shared sequence/cooldown deduplication. Accepted attack timers no longer canceled by reordered pose packets. Close frontal reach adjusted to 1.95. Server advertises combatVersion=2; visible warning if combat backend is outdated or requests fail. Ragdoll physics unchanged.
