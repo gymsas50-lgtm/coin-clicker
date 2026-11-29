@@ -1,4 +1,4 @@
-import {barragePose} from './barrage.js';
+import {barragePose,barrageStunPose} from './barrage.js';
 import {smoothArmPose} from './pose-smoothing.js';
 import {mountainColumns} from './mountain-terrain.js';
 import * as THREE from 'three';
@@ -41,7 +41,7 @@ try{
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
  let punchHeld=false;let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
- function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<punchDuration||player.userData.ragdollActive||multiplayer.selfState?.barrage&&multiplayer.serverNow<multiplayer.selfState.barrage.until)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=kick?2:nextPunchArm;if(!kick)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
+ function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<punchDuration||player.userData.ragdollActive||multiplayer.selfState?.hitStun&&multiplayer.serverNow<multiplayer.selfState.hitStun.until||multiplayer.selfState?.barrage&&multiplayer.serverNow<multiplayer.selfState.barrage.until)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=kick?2:nextPunchArm;if(!kick)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
  renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open'))return;punchHeld=true;beginPunch();});
  addEventListener('pointerup',e=>{if(e.button===0)punchHeld=false;});addEventListener('pointercancel',()=>{punchHeld=false;});addEventListener('blur',()=>{punchHeld=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)punchHeld=false;});
 
@@ -57,6 +57,7 @@ try{
 
   if(document.body.matches('.login-open')){keys.clear();jumpRequested=false;}
   if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;walkBlend=0;airBlend=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
+  if(barrageStunPose(player,multiplayer.selfState?.hitStun,multiplayer.serverNow)){barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;punchAge=1;return;}
   if(barragePose(player,multiplayer.selfState?.barrage,multiplayer.serverNow)){jumpRequested=false;verticalVelocity=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
   if(punchHeld&&punchAge>=punchDuration)beginPunch();
   if(jumpRequested&&player.position.y<=.001)verticalVelocity=7.4;jumpRequested=false;

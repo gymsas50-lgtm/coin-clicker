@@ -379,3 +379,7 @@ Seventh aura stage is now yellow (flames, sparks, power bar), replacing red/whit
 ## v2.7.5
 
 Skill1 Barrage: Digit1 on ground, 3s stationary six-arm rapid punches, server 2HP per100ms nearest frontal target, cooldown12s from activation. Server locks position/yaw and blocks normal punches, incoming knockback interrupts. Replicated extra arms and slot cooldown. Barrage can damage both players and zombies, no knockback until lethal hit.
+
+## v2.7.6
+
+Barrage contact applies 240ms refreshed hitstun: victim root/yaw locked server+client, attacks/skills blocked and NPC AI paused. Attacker orientation fixed during skill. Six arms strike from radial high/low/side origins. Replicated cyan/gold impact ring flashes.
