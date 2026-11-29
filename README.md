@@ -403,3 +403,7 @@ Halved visible particles in small orbiting Time clocks using a stable thinning m
 ## v1.3.6
 
 Time hour-strike burst: each full revolution of the rear clock fast hand (2π/0.8 seconds) triggers a blue/pink radial particle explosion from the player. World-space origin, expanding sparks, gravity and 1.1s fade; uses previously thinned clock particles without increasing buffers.
+
+## v1.3.7
+
+Time strike burst: quarter of prior visible sparks, 0.32s duration (was 1.1s), outward speeds 8–16 instead of 1.5–4. Other aura elements unchanged.

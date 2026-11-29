@@ -308,8 +308,8 @@ export function createAuraEffects(player,{quality=1}={}){
    if(theme===13){x*=1.65;z*=1.65;y*=1.5;size.setX(i,size.getX(i)*1.3);}
    if(theme===18&&i%4!==0){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
-    const age=time%(Math.PI*2/.8),duration=1.1;
-    if(timeStrike>0&&age<duration){const vertical=s.v*2-1,ring=Math.sqrt(1-vertical*vertical),speed=1.5+s.w*2.5,distance=age*speed*(1-age*.22),angle=s.phase;
+    const age=time%(Math.PI*2/.8),duration=.32;
+    if(timeStrike>0&&age<duration&&Math.floor(i/24)%4===0){const vertical=s.v*2-1,ring=Math.sqrt(1-vertical*vertical),speed=8+s.w*8,distance=age*speed*(1-age*.22),angle=s.phase;
      strikeLocal.copy(strikeOrigin).sub(timeCurrent);strikeLocal.x+=Math.cos(angle)*ring*distance;strikeLocal.y+=vertical*distance-age*age*.45;strikeLocal.z+=Math.sin(angle)*ring*distance;strikeLocal.applyQuaternion(timeInverse);x=strikeLocal.x;y=strikeLocal.y;z=strikeLocal.z;fade=Math.pow(1-age/duration,1.6);size.setX(i,(1.1+s.w*1.5)*(1-age/duration*.65));
     }else fade=0;
    }
