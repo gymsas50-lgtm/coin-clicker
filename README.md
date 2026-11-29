@@ -335,3 +335,7 @@ Rebuild hand aura with GPU-animated local flame/shape instances (per-frame time 
 ## v2.6.4
 
 Render-stage arm position/quaternion damping for local/remote standing avatars, bypass ragdolls. Aura emitter follows arm world transform with smooth rotational lag instead of rigid parenting. World-up buoyancy transformed into emitter space, curved lateral drift and stronger nonlinear swing trail.
+
+## v2.6.5
+
+Aura base exactly follows rendered arm transform without emitter position/rotation inertia. Particle-age-squared drift retains lag only for emitted flame, detached sparks unchanged. Emission base widened just outside arm (.42/.4), slightly taller/larger flame. Client-only.
