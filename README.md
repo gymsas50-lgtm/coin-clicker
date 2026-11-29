@@ -127,3 +127,7 @@ Fivefold zombie blood bursts (70 / 210 lethal), droplets leave persistent instan
 ## v2.1.1
 
 Fix punches after hot reload/session resume: local punch counter advances from max(local, authoritative selfState.punchId), not zero. Server deduplication remains intact, no restart needed.
+
+## v2.1.2
+
+Reduce normal hit blood to 10 droplets (from 70). Sever wound flow increased to 8 droplets per 50ms (from 3 per 85ms), 20-second duration and persistent floor stains retained. Lethal burst remains 210. Client-only.
