@@ -183,3 +183,7 @@ White damage trails overhead and local HUD. Server power: ground-hit kill gives 
 ## v2.2.6
 
 Charge gained per successful ground punch instead of kills; aerial consumption/cap unchanged. Hand particles computed in arm-local space and transformed by full mesh world matrix after pose/physics updates, follow all rotations. Depth-test disabled and render order raised for overlay effect.
+
+## v2.2.7
+
+One power stack per five successful ground hits, capped at 25 hits/5 stacks. Hand particle density increases each hit (12+7*hits per arm), 8192 particle buffer. Aerial contact consumes all hit progress. Trail/impact nearly invisible white at zero stacks, progressively stronger red/cyan with stacks.
