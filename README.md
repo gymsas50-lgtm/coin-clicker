@@ -171,3 +171,7 @@ Remove held-Space airborne head grab/throw. Restore regular airborne LMB punches
 ## v2.2.3
 
 Aerial LMB punch impact and full-body afterimage trail now red; F kick remains cyan. Add one empty bottom-centered slot marked 1, with health HUD above it. Visual-only, no server changes.
+
+## v2.2.4
+
+Clean bottom health bar without HEALTH label/panel, centered current/max text inside. All nameplates include current/max health within taller bar, damped fill and trailing damage layer; texture redraws only when rounded display state changes. Client-only.
