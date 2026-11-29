@@ -451,3 +451,7 @@ Dash cooldown countdown/refill above aura bar. Dark fading body afterimages duri
 ## v2.9.3
 
 Punch begun during dash launches its target along locked dash direction with minimal vertical lift and a black trail. Launch speed 11+1.1 per aura stack; ground friction limits distance. Server dash window/cooldown tracks client activation, no extra charge consumption.
+
+## v2.9.4
+
+Increased dash-punch launch speed to 24+2 per aura stack (was 11+1.1). Straight direction and black trail unchanged.
