@@ -347,3 +347,7 @@ Crafting UI redesigned as wide translucent Workshop with side-by-side Swift/Luck
 ## v1.2.2
 
 Multiplayer smoothing/performance: ~14Hz RTT-adjusted sequential sync, timestamped snapshot interpolation with 140ms buffer and capped 100ms extrapolation; interpolated limb poses. Remote auras use 24% particle budget, 30/15Hz effects updates by distance, 25m aura visibility and 10m light range. Remote mesh shadows disabled; own aura unchanged.
+
+## v1.2.3
+
+Restore full-quality remote auras, per-frame effects, original visibility range, coloured lights and avatar shadows. Keep network snapshot interpolation improvements; no remote visual quality reduction.
