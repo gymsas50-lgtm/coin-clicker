@@ -539,3 +539,7 @@ ERROR nickname glitch locally and remotely with reset when removed. Red/black pa
 ## v1.7.0
 
 ERROR particles now form an irregular soft ellipsoidal cloud with radial density falloff, uneven lobes and ground fade. Removed flat vertical spawn bounds and horizontal quantized slices; retained rapid red-black glitches.
+
+## v1.7.1
+
+ERROR and 404 spawn as separate text sprites, with independent lifetimes, positions and per-word glitch clocks.
