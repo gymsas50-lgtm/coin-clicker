@@ -35,3 +35,7 @@ Validation for this release: Node syntax check and production bundle build; two-
 ## v1.8.8
 
 Fix RMB orbit cursor: preserve its screen position while pointer lock captures relative camera motion. Center crosshair only in Shift Lock, with immediate state-change notification.
+
+## v1.8.9
+
+Responsive movement: fixed 120 Hz simulation, immediate facing/stride response and no animation drift after release. Tighter jump (gravity 28, impulse 7.4, near-original height), horizontal avatar capsule separation. Remote avatars retain snapshot interpolation but remove extra position/yaw/limb damping; interpolation delay 75ms instead of 140ms, sync interval approximately 60ms. Camera zoom/Shift Lock and RMB cursor behavior retained. This is a kinematic character controller, not a full rigid-body engine.
