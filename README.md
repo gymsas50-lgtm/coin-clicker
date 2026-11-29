@@ -187,3 +187,7 @@ Charge gained per successful ground punch instead of kills; aerial consumption/c
 ## v2.2.7
 
 One power stack per five successful ground hits, capped at 25 hits/5 stacks. Hand particle density increases each hit (12+7*hits per arm), 8192 particle buffer. Aerial contact consumes all hit progress. Trail/impact nearly invisible white at zero stacks, progressively stronger red/cyan with stacks.
+
+## v2.2.8
+
+Eight flame aura stages per 5 ground hits up to 40: white/green arms, blue/cyan arms+torso, purple/red arms+torso+legs, black-red/black full body. Local-space rising tapered flame geometry replaces orbiting points; depth testing prevents through-body overlay. Normal blending supports black flames. Narrow 0–40 power bar above health. Power stacks now cap at eight, aerial consumption unchanged; VFX opacity clamped.
