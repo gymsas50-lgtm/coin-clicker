@@ -8,6 +8,8 @@ export function createAuraEffects(player){
   const outline=new THREE.Mesh(part.geometry,highlightMaterial);outline.name='In-Dev highlight outline';outline.scale.setScalar(1.035);outline.visible=false;outline.raycast=()=>{};part.add(outline);
   const fill=new THREE.Mesh(part.geometry,tintMaterial);fill.name='In-Dev highlight tint';fill.scale.setScalar(1.003);fill.visible=false;fill.raycast=()=>{};part.add(fill);highlights.push(outline,fill);
  }
+ const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
+ function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
  const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Ember flames','Daybreak crown','Crimson singularity','Amber holographic flux','Lucky clover'];
  function equip(aura,index){highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);
@@ -15,7 +17,7 @@ export function createAuraEffects(player){
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.85;group.add(label);
   const counts=[130,190,260,240,520,240,380,550,620,850,480,780,900,650,650],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
-  seeds.forEach((seed,i)=>{seed.body=i>=outerCount;if(!seed.body)return;const part=bodyParts[(i-outerCount)%bodyParts.length],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
+  seeds.forEach((seed,i)=>{seed.body=i>=outerCount;if(!seed.body)return;seed.bodyPart=(i-outerCount)%bodyParts.length;const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
   const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#c62662','#ff5b89','#9e62eb'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
@@ -51,7 +53,7 @@ export function createAuraEffects(player){
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';points.frustumCulled=false;group.add(points);update(0);
  }
  function update(dt){if(!points)return;time+=dt;if(theme===13){highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
-  for(let i=0;i<seeds.length;i++){const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0;
+  for(let i=0;i<seeds.length;i++){const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0,hand=0;
    switch(theme){
     case 0:r=.46+s.w*.3;q=a+t*.12;x=Math.cos(q)*r;z=Math.sin(q)*r;y=h*2.15;break;
     case 1:q=a+t*.18;r=.6+s.w*.4;x=Math.cos(q)*r+Math.sin(t*1.4+a)*.08;z=Math.sin(q)*r;y=.2+s.u*1.85+Math.sin(t*1.6+a)*.16;break;
@@ -59,7 +61,7 @@ export function createAuraEffects(player){
     case 3:{const cluster=i%9,c=cluster/9*Math.PI*2+t*.13,angle=a+t*.3;r=.1+s.w*.1;x=Math.cos(c)*.78+Math.cos(angle)*r;z=Math.sin(c)*.78+Math.sin(angle)*r;y=.35+(cluster%3)*.55+Math.sin(a)*r+Math.sin(t+cluster)*.07;break;}
     case 4:{
      const side=i%2?1:-1,layer=i%6;
-     if(layer<3){
+     if(layer<3){hand=side;
       // Double electric coils spiral out of the hands, leaving broken spark trails.
       const travel=(s.u+t*.35)%1,angle=travel*17-t*3+side*Math.PI,radius=.08+travel*.16;
       x=side*(.53+travel*.6)+Math.cos(angle)*radius;
@@ -74,7 +76,7 @@ export function createAuraEffects(player){
       r=.58+Math.sin(Math.floor(f*18)*17+Math.floor(t*9)+bolt)*.045;
       x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.15+f*1.7;
       if(Math.sin(t*11+bolt*1.7)<.2)y=-3;
-     }else{q=a-t*.7;r=.13+s.w*.06;x=side*.54+Math.cos(q)*r;y=.76+Math.sin(q)*r;z=Math.sin(q*2)*.1;}
+     }else{hand=side;q=a-t*.7;r=.13+s.w*.06;x=side*.54+Math.cos(q)*r;y=.76+Math.sin(q)*r;z=Math.sin(q*2)*.1;}
      break;
     }
     case 5:q=a+t*.12;r=.45+s.w*.46;x=Math.cos(q)*r;z=Math.sin(q)*r;y=.15+s.u*1.8+Math.sin(t*.5+a)*.18;break;
@@ -93,7 +95,7 @@ export function createAuraEffects(player){
     }
     case 8:{
      const layer=i%6,side=i%2?1:-1;
-     if(layer<2){
+     if(layer<2){hand=side;
       // Amethyst ribbons rise along the forearms, then sweep outward.
       const f=(s.u+t*.18)%1,angle=f*13+t*.8;
       r=.11+Math.sin(f*Math.PI)*.13;x=side*(.54+f*.22)+Math.cos(angle)*r;
@@ -212,13 +214,13 @@ export function createAuraEffects(player){
 
    }
    // Secondary motifs bring back-oriented designs around the whole avatar.
-   if(!s.body&&i%7===0){
-    const side=Math.floor(i/7)%2?1:-1,phase=a+t*.6;
-    if(theme===7){r=.13+(s.v-.5)*.04;x=side*.57+Math.cos(phase)*r;y=.83+Math.sin(phase)*r;z=-.12+Math.sin(phase*2)*.04;}
+   if(!s.body&&i%7===0&&(theme===7||theme===9||theme===11||theme===12||theme===14)){
+    const side=Math.floor(i/7)%2?1:-1,phase=a+t*.6;hand=0;
+    if(theme===7){hand=side;r=.13+(s.v-.5)*.04;x=side*.57+Math.cos(phase)*r;y=.83+Math.sin(phase)*r;z=-.12+Math.sin(phase*2)*.04;}
     else if(theme===9){const f=(s.u+t*.12)%1;x=Math.cos(phase)*(.55+f*.3);z=Math.sin(phase)*(.55+f*.3);y=.07+Math.sin(f*Math.PI)*.3;}
     else if(theme===11){const angle=a+t*.12;r=.32+(s.v-.5)*.025;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=2.16+Math.sin(t*.8)*.035;}
-    else if(theme===12){const f=(s.u+t*.2)%1,angle=a-t*.7;r=.1+f*.2;x=side*.55+Math.cos(angle)*r;y=.78+Math.sin(angle)*r-f*.2;z=-.08-f*.2;}
-    else if(theme===14){const f=(s.u+t*.15)%1,angle=a+t*.5;r=.12+.045*Math.cos(angle*4);x=side*.57+Math.cos(angle)*r;y=.85+Math.sin(angle)*r+f*.2;z=-.1+(s.w-.5)*.04;}
+    else if(theme===12){hand=side;const f=(s.u+t*.2)%1,angle=a-t*.7;r=.1+f*.2;x=side*.55+Math.cos(angle)*r;y=.78+Math.sin(angle)*r-f*.2;z=-.08-f*.2;}
+    else if(theme===14){hand=side;const f=(s.u+t*.15)%1,angle=a+t*.5;r=.12+.045*Math.cos(angle*4);x=side*.57+Math.cos(angle)*r;y=.85+Math.sin(angle)*r+f*.2;z=-.1+(s.w-.5)*.04;}
    }
    if(theme===0||theme===1)y+=Math.sin(t*2+a)*.04;
    let fade=.65+Math.sin(t*(1+s.w)+a)*.25;
@@ -229,6 +231,8 @@ export function createAuraEffects(player){
     fade=Math.sin(Math.min(1,age*6)*Math.PI/2)*Math.pow(1-age,1.4);
     size.setX(i,s.baseSize*(.65+Math.sin(age*Math.PI)*.55));
    }else{size.setX(i,s.baseSize*(.82+Math.sin(t*1.8+a)*.18));}
+   if(s.body)hand=s.bodyPart===2?-1:s.bodyPart===3?1:0;
+   if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    alpha.setX(i,fade);p.setXYZ(i,x,y,z);
   }
   p.needsUpdate=true;alpha.needsUpdate=true;size.needsUpdate=true;points.material.opacity=theme===5?.18+Math.sin(t*.7)*.03:.48+rarity*.35+Math.sin(t*1.6)*(.025+rarity*.06);
