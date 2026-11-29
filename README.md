@@ -495,3 +495,7 @@ Animated orange-yellow In-Dev overhead name via GPU sprite shader, keeping chanc
 ## v1.5.9
 
 acediadelay nickname suffix changed to [Developer] with an animated cyan/blue GPU gradient, nickname stays white and rolls remain unchanged. Shared local/remote label code. sleeplesspossession retains red [in-dev]. Cosmetic nickname badge only, no new permissions.
+
+## v1.6.0
+
+Exclusive Developer aura for acediadelay only: cyan/blue gradient energy wings, stellar crown, floating crystal silhouettes, comets and ground light waves, with external inertia and one batched continuous ribbon layer. Special tab, automatically granted once if absent, no roll count cost, saved and equippable. Zero RNG weight; ordinary pool and chances unchanged. Server rejects Developer aura replication for other session nicknames; client filters it from other players' saves. Current login remains nickname-only, so this is not secure account authentication. Gradient label and inventory cell.

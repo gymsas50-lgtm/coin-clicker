@@ -27,7 +27,7 @@ const watcher=setInterval(()=>{try{if(fs.statSync(path.join(root,'index.html')).
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
 // Session tokens are private; public snapshots never include them. No account persistence.
 const sessions=new Map(),joinLimits=new Map(),MAX_PLAYERS=32,SESSION_TTL=20000;
-const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster','ogru','sleep','time']);
+const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster','ogru','sleep','time','Developer']);
 function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now-p.seen>SESSION_TTL)sessions.delete(id);for(const [ip,rate] of joinLimits)if(now-rate.start>60000)joinLimits.delete(ip);}
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
 function roster(){return [...sessions.values()].map(p=>({id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state}));}
@@ -53,7 +53,7 @@ async function multiplayer(req,res,pathname){
  if(now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
  const state=data.state;if(!state||!['x','y','z','yaw'].every(k=>Number.isFinite(state[k]))||!Array.isArray(state.limbs)||state.limbs.length!==4||!state.limbs.every(Number.isFinite))return json(res,400,{error:'Invalid player state'});
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- player.state={x:clamp(state.x,-49.28,49.28),y:clamp(state.y,0,5),z:clamp(state.z,-49.28,49.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),aura:auraNames.has(state.aura)?state.aura:null,glove:state.glove===true,luckGlove:state.luckGlove===true,rolls:Number.isSafeInteger(state.rolls)?clamp(state.rolls,0,1e9):0};player.seen=now;player.lastSync=now;
+ player.state={x:clamp(state.x,-49.28,49.28),y:clamp(state.y,0,5),z:clamp(state.z,-49.28,49.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),aura:auraNames.has(state.aura)&&(state.aura!=='Developer'||player.nickname.toLowerCase()==='acediadelay')?state.aura:null,glove:state.glove===true,luckGlove:state.luckGlove===true,rolls:Number.isSafeInteger(state.rolls)?clamp(state.rolls,0,1e9):0};player.seen=now;player.lastSync=now;
  return json(res,200,{players:roster(),serverTime:now});
 }
 const server=http.createServer((req,res)=>{
