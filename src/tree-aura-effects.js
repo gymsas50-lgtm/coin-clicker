@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createTreeRework} from './tree-rework.js';
 import {createDevCubeField} from './dev-cube-field.js';
 import {createDevEnergy} from './dev-energy.js';
 const TAU=Math.PI*2;
@@ -6,6 +7,7 @@ const TREE_THEMES=['Wishing leaves','Firefly orchard','Emerald sap','Winter boug
 const BUDGETS=[1200,1400,1700,1700,2400,1600,1900,2200,2300,2600,2200,2200,3000,3800,2300,2900,2300,3200,3900,4800,2200,6800,2400];
 const COLORS=[['#c4dfff','#fff4ce'],['#68cf90','#eeffac'],['#23cb82','#b9ffac'],['#80b9ff','#eefaff'],['#537bff','#c2f5ff'],['#b19af5','#8bdbe8'],['#278fcd','#7affdc'],['#9b7cff','#ead1ff'],['#a575f2','#ffd0f0'],['#f183bb','#ffe7ee'],['#ff713a','#ffe7ac'],['#ffb04b','#fff4c4'],['#a46aff','#ff9cd7'],['#ff7a12','#ffe955'],['#52d67e','#e7ffb1'],['#55f766','#ff4359'],['#0c1942','#3680ff'],['#9b75e5','#e8d4ff'],['#4c98ff','#ff9cde'],['#3262ff','#9cf2ff'],['#171923','#ffffff'],['#ff9edb','#9edaff'],['#ff234b','#ffb0c1']];
 export function createTreeAuraEffects(anchor,{quality=1}={}){
+ const ordinaryRework=createTreeRework();
  const group=new THREE.Group();group.name='Equipped particle aura';anchor.add(group);group.visible=false;group.userData.treeDesigned=true;
  const colors=COLORS.map(p=>p.map(c=>new THREE.Color(c))),tint=new THREE.Color(),white=new THREE.Color('#fff3ff'),gold=new THREE.Color('#ffe39b');
  const geometry=new THREE.BufferGeometry(),light=new THREE.PointLight(0xffffff,0,8,2);light.name='Aura coloured radiance';light.position.y=1.15;group.add(light);
@@ -18,7 +20,7 @@ export function createTreeAuraEffects(anchor,{quality=1}={}){
  function sprite(text,name,width=512,height=160){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;const material=new THREE.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false});const object=new THREE.Sprite(material);object.name=name;group.add(object);return{object,canvas,ctx};}
  function resetTree(){const visual=tree();if(visual){for(const o of visual.children)if(o.userData.glitchOrigin){o.position.copy(o.userData.glitchOrigin);delete o.userData.glitchOrigin;}if(originalCrownMaterial&&anchor.userData.treeCrown)anchor.userData.treeCrown.material=originalCrownMaterial;}treeTint?.dispose();treeTint=null;originalCrownMaterial=null;}
  function clear(){resetTree();energy?.dispose();energy=null;for(const o of [label,...errorTexts])if(o){o.material.map.dispose();o.material.dispose();o.removeFromParent();}errorTexts.length=0;label=null;if(particles){particles.removeFromParent();particles=null;}for(const key of Object.keys(geometry.attributes))geometry.deleteAttribute(key);geometry.dispose();}
- function equip(aura,index){clear();currentAura=aura;theme=aura?index:-1;time=0;pending=0;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=TREE_THEMES[index]||null;group.userData.particleCount=0;if(!aura){light.intensity=0;return;}
+ function equip(aura,index){clear();currentAura=aura;theme=aura?index:-1;time=0;pending=0;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=TREE_THEMES[index]||null;group.userData.regularRework=!!aura&&index!==13&&index!==19;group.userData.particleCount=0;if(!aura){light.intensity=0;return;}
  motifCount=Math.max(600,Math.round(BUDGETS[index]*quality*1.65));const count=motifCount+Math.round(BUDGETS[index]*quality*.45);group.userData.particleCount=count;
  seeds=Array.from({length:count},(_,i)=>{const u=Math.random(),v=Math.random(),w=Math.random(),a=Math.random()*TAU;return{u,v,w,a,phase:a,sin:Math.sin(a),cos:Math.cos(a),id:i};});
  const attr=(name,components)=>{const a=new THREE.BufferAttribute(new Float32Array(count*components),components);a.setUsage(THREE.DynamicDrawUsage);geometry.setAttribute(name,a);return a;};position=attr('position',3);color=attr('color',3);alpha=attr('auraAlpha',1);size=attr('auraSize',1);shape=attr('auraShape',1);angle=attr('auraAngle',1);geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),8);
@@ -33,9 +35,11 @@ export function createTreeAuraEffects(anchor,{quality=1}={}){
  if(theme===13){cubeField.update(t);energy.update(t);}if(theme===19)energy.update(t);
  if(label){label.position.set(glitch?Math.sin(tick*9)*.11:0,3.1+(glitch?Math.cos(tick*5)*.04:0),0);label.material.rotation=glitch?Math.sin(tick*3)*.06:0;label.material.opacity=glitch&&tick%4===0?.25:1;if(theme===13||theme===19)label.material.color.copy(palette[0]).lerp(palette[1],.5+.5*Math.sin(t*1.2));else label.material.color.set(0xffffff);}
  if(theme===22){const visual=tree();if(visual)for(let j=0;j<visual.children.length;j++){const o=visual.children[j];if(!o.isMesh||o.geometry.type==='CircleGeometry'||o.geometry.type==='TorusGeometry')continue;if(!o.userData.glitchOrigin)o.userData.glitchOrigin=o.position.clone();o.position.copy(o.userData.glitchOrigin);if(glitch&&j%2===0){o.position.x+=Math.sin(tick*4+j)*.08;o.position.z+=Math.cos(tick*7+j)*.06;}}errorTexts.forEach((o,i)=>{const cycle=t*(.6+i*.017)+i*.618,epoch=Math.floor(cycle),a=i*2.4+epoch*1.7;o.position.set(Math.cos(a)*(1.5+i%3*.2),-.2+(i%5)*.63+Math.sin(tick+i)*.035,Math.sin(a)*(1.5+i%3*.2));o.material.opacity=cycle%1>.7?0:Math.sin(tick+i)>.5?.3:.9;o.material.rotation=Math.sin(tick+i)*.06;});}
+ if(theme!==13&&theme!==19)ordinaryRework.update(t);
  // Cache the twelve butterfly poses once, not once per particle.
  const butterflies=butterflyFrames;for(let b=0;b<12;b++){const f=butterflies[b],a=b*2.4+t*(.23+b*.009),flap=(.35+.65*(.5+.5*Math.sin(t*(7+b%3*.4)+b)))*1.2;f.a=a;f.x=Math.cos(a)*(1.65+b%3*.16);f.z=Math.sin(a)*(1.65+b%3*.16);f.y=.4+b%4*.4+Math.sin(t*1.3+b)*.16;f.cs=Math.cos(a);f.sn=Math.sin(a);f.flapCos=Math.cos(flap);f.flapSin=Math.sin(flap);}
  for(let i=0;i<seeds.length;i++){const s=seeds[i],a=s.a,u=s.u,v=s.v,w=s.w,kind=i%12,life=(u+t*(.13+w*.07))%1;let x=0,y=0,z=0,r=1,fade=.8,sz=.065,sh=0,spin=a;const orbit=a+t*.2;tint.copy(palette[0]).lerp(palette[1],w);
+ if(theme!==13&&theme!==19){const sample=ordinaryRework.sample(theme,i,s,palette,tint);position.setXYZ(i,sample.x,sample.y,sample.z);alpha.setX(i,Math.max(0,sample.alpha));size.setX(i,sample.size);shape.setX(i,sample.shape);angle.setX(i,sample.angle);color.setXYZ(i,tint.r,tint.g,tint.b);continue;}
  const ring=(radius,height,speed=0)=>{const angle=a+t*speed;x=Math.cos(angle)*radius;y=height;z=Math.sin(angle)*radius;};
  const canopy=()=>{const vertical=v*2-1,circle=Math.sqrt(1-vertical*vertical),radius=1.05+w*.35;x=s.cos*circle*radius;y=1.18+vertical*.75;z=s.sin*circle*radius;};
  const trunk=()=>{const twist=a+(v-.5)*3+t*.35;r=.2+w*.08;x=Math.cos(twist)*r;y=-.6+v*2.3;z=Math.sin(twist)*r;};

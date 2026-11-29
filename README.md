@@ -599,3 +599,7 @@ Tree aura density increased to 2.1x prior budgets: 1.65x main motifs plus dedica
 ## v1.8.5
 
 Tree particle projection scale increased 3x, minimum point footprint 2.5px, opacity boosted 15% with clamping. Particle count unchanged.
+
+## v1.8.6 — ordinary aura full visual rework
+
+All 21 non-Special auras receive new independently designed compositions and motion while retaining original themes: wishing leaves, firefly clusters, sap helix/fountains, frost branch fans, ion belts/forked strikes, inclined nebula arms, tidal root waves, runic tablets, faceted amethyst buds, rose petals, ember seams, solar halo, rift portals/meteors, luck fruits/clovers, venom hooks, midnight sigils, lunar dream threads, three orbital clocks, monochrome comet tracks, detailed butterfly orchard, broken data scans/brackets. In-Dev and Developer bypass the new sampler entirely; their visuals and budgets remain unchanged. Odds, economy, progress and Special protections unchanged.
