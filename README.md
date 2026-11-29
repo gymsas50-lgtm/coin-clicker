@@ -427,3 +427,7 @@ Enabled regular player-versus-player punch damage: 5–10 base HP, aerial double
 ## v2.8.7
 
 Removed exponential in-air knockback drag. Shared ballistic flight keeps horizontal momentum, ground sliding uses constant friction deceleration 18 units/s². Updated wall/fall speed estimates; removed rigid body linear air damping.
+
+## v2.8.8
+
+Dark burgundy wall splatter at replicated lethal/dead player wall pins. Procedural irregular decal with droplets and short drips; persists through respawn, fades at 50–60 seconds, capped at 64. Client-only, no external assets.
