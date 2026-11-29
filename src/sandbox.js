@@ -11,7 +11,7 @@ try{
  // Keep keyboard navigation from selecting game UI while movement keys are in use.
  document.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();}},true);
 
- const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=new THREE.Fog(0xc5d5e2,45,170);
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,240);
  const ambient=new THREE.HemisphereLight(0xe8f2ff,0x777b72,2);scene.add(ambient);

@@ -347,3 +347,7 @@ Remove nickname-based unlimited max-power test grant. acediadelay now starts at 
 ## v2.6.7
 
 Enable character depth occlusion for aura flame and detached embers: arm-only emission no longer overlays torso, legs or head through geometry. Client-only.
+
+## v2.6.8
+
+Stencil body-part mask: visible arms mark1, torso/head/legs mark2. Hand flames overlay arms and outside silhouette while rejected on other body-part pixels, replacing simple depth-test occlusion that hid aura inside hands. Renderer stencil enabled. Detached embers retain depth testing.
