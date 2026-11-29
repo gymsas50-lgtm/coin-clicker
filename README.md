@@ -267,3 +267,7 @@ Lucky Glove recipe: 2 Lucky, 2 Standard, 5 Simple, 1 Common. Left-hand slot inde
 ## v1.0.2
 
 Block duplicate glove crafts before consuming materials, show Already crafted. Append sleep (124): beveled extruded crescent above player and lavender full-body particles including animated limbs. Append time (199): large back clock and five orbiting miniature clocks with animated hands; blue-pink gradient particles emitted only from the head. Both included in normalized roll pool, saves and multiplayer.
+
+## v1.0.3
+
+Global progress reset: switch to save epoch v2 and remove all prior v1 nickname progress on client load. Aura inventory, equipment and rolls reset for everyone when the updated page loads. Nickname retained; new progress continues saving normally.
