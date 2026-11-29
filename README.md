@@ -511,3 +511,7 @@ Top-right rolls counter replaced with live translucent server player list: nickn
 ## v1.6.3
 
 Special auras cannot be deleted or consumed as crafting ingredients. Protected detail button and handler guard. RNG weights unchanged.
+
+## v1.6.4
+
+Minimal player board: only PLAYERS / ROLLS headers, nicknames and roll counts. Remove badges, YOU labels, ranks, player count and footer. RNG unchanged.
