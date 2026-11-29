@@ -63,3 +63,7 @@ Hold LMB to repeat punches; release/blur/cancel/hidden tab stops repeating. Serv
 ## v1.9.5
 
 Replace point-mass visual ragdoll with Cannon ES rigid bodies: box torso/limbs, spherical head, physical self-collision (including connected parts), floor contact/friction and cone/twist-limited shoulders/hips/neck. Fixed 240 Hz ragdoll solver with 32 iterations and late-hit catch-up. Existing server hit validation and recovery unchanged. Physics bundled offline, no runtime CDN.
+
+## v1.9.6
+
+Ragdoll arms loosened: broader shoulder cone/twist limits, lower angular damping, independent asymmetric initial angular/linear impulses seeded per hit, no premature arm sleeping. Solid-body self-collisions and hip/neck limits retained.
