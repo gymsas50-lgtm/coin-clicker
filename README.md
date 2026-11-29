@@ -211,3 +211,7 @@ ROLL длится 3 секунды: в центре экрана сменяют�
 ## v0.8.8
 
 Removed temporary test aura grants: all players start with empty inventories and zero rolls. Nickname sprites now sit directly above the head at local Y=2.17 for both local and remote avatars, without aura-dependent upward offsets.
+
+## v0.8.9
+
+Smaller unoutlined nicknames with a second line showing completed Rolls. Local count updates on roll completion; remote counts use multiplayer snapshots. Tag textures redraw only when counts change.
