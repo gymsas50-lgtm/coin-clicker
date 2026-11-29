@@ -483,3 +483,7 @@ Very hard rock collisions (normal impact speed >=30) shake every observing playe
 ## v3.0.1
 
 Removed Barrage keybind/HUD and disabled skill endpoint. Added 22 deterministic wooden bat ground props at identical map positions for every client; decorative only, no pickup/combat yet.
+
+## v3.0.2
+
+Empty slot 1 restored. E picks up nearby available bat with server ownership/distance checks; replicated hand bat and slot BAT indicator. Arm aura moved to bat emitter while equipped. Respawn releases bat to original ground position.
