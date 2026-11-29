@@ -123,3 +123,7 @@ Zombie hits emit deterministic red droplet bursts, larger on lethal hits. Server
 ## v2.1.0
 
 Fivefold zombie blood bursts (70 / 210 lethal), droplets leave persistent instanced floor stains (2000 circular buffer, oldest replaced). Severed torso socket drips for 20 seconds following live torso transform; 900 airborne droplet cap. Visual client-only change; stains last for page session, not persisted to server/disk.
+
+## v2.1.1
+
+Fix punches after hot reload/session resume: local punch counter advances from max(local, authoritative selfState.punchId), not zero. Server deduplication remains intact, no restart needed.
