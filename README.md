@@ -287,3 +287,7 @@ Terrain impact VFX combine contact speed, accumulated horizontal root travel and
 ## v2.5.2
 
 Reduce strong landing debris count by roughly half (cap100). Debris gravity 9 vs18 for slower descent, slower spin. Fix jitter from rotation based on changing particle array index: persistent random spin seed instead. Batch debris in one instanced mesh with per-instance colors, active upload ranges; no per-chunk draw call. Dust unchanged.
+
+## v2.5.3
+
+Remove purple-stage area damage/knockback. All punches and kicks affect exactly one validated target regardless of charge; nearby entities remain untouched. Charged damage, single-target launch, auras and trails unchanged. Reduces simultaneous ragdoll/VFX load.
