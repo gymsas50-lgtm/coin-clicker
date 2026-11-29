@@ -467,3 +467,7 @@ Dash punch target selection uses forward swept dash corridor from attack origin,
 ## v2.9.7
 
 Hide player model/nameplate and arm flame during dash, retain dark trail. Replicate dashUntil for observers. Visibility restores after dash or interruption; no invulnerability.
+
+## v2.9.8
+
+Dash cooldown reduced to 1.5 seconds on client/server and HUD refill.
