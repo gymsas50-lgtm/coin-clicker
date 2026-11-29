@@ -335,3 +335,7 @@ Normalized R6 locomotion: distance-driven stride synchronized with 4.5 movement 
 ## v1.1.9
 
 Corrected jump arm rotation sign: arms now reach forward toward avatar facing direction (-Z), not behind.
+
+## v1.2.0
+
+Shift toggles shoulder-camera pointer lock with centered dot and camera-facing avatar/strafe movement. Normal held RMB orbit retained. Escape, focus loss or UI opening releases shift lock; typing nicknames does not toggle it.
