@@ -363,3 +363,7 @@ Aura particles mix primary/darker same-hue variants, luminous core and expanded 
 ## v2.7.1
 
 Raise aura overlay render order to110, overlay visible arms and surrounding silhouette while preserving head/torso/legs stencil exclusion. Client-only.
+
+## v2.7.2
+
+Render additive aura halo after base arm overlay, with matching body exclusion stencil and disabled depth occlusion. Increase halo opacity .1 to .22 so flame inside arm silhouette retains visible glow. Client-only.
