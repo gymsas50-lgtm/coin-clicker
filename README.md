@@ -283,3 +283,7 @@ Fix overlarge minimum debris burst. Nonlinear impact scaling: force=clamp((speed
 ## v2.5.1
 
 Terrain impact VFX combine contact speed, accumulated horizontal root travel and launch speed. Carry contribution ramps over first 12 units and decays on repeated contacts. Higher debris cap240 and size intensity3.5 for long powerful throws; weak short falls retain small bursts. Client-only.
+
+## v2.5.2
+
+Reduce strong landing debris count by roughly half (cap100). Debris gravity 9 vs18 for slower descent, slower spin. Fix jitter from rotation based on changing particle array index: persistent random spin seed instead. Batch debris in one instanced mesh with per-instance colors, active upload ranges; no per-chunk draw call. Dust unchanged.
