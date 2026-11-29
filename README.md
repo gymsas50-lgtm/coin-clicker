@@ -555,3 +555,7 @@ Faster ERROR glitch timing: overhead aura label and split body at 32 Hz; nicknam
 ## v1.7.4
 
 doll butterflies emit fading pink/blue sparkle trails sampled along their prior flight paths, reusing existing particles. Particle hat lowered onto head and tilted sideways with a subtle forward pitch.
+
+## v1.7.5
+
+doll butterflies: filled upper/lower wings with pale outlines, body/antennae details, smooth phased wing folding, banked flight and matching curved trails. Hat centered, reduced tilt and adjusted seating height.
