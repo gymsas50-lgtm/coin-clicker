@@ -107,3 +107,7 @@ Replenish zombies after 5s death delay, capped at two living NPCs, keeping all c
 ## v2.0.6
 
 Align horizontal rigidbody center of mass to authoritative knockback root every visual physics update. All bodies receive the same translation; relative limb physics, self-collision and spin remain intact. Removes large visual landing vs recovery endpoint discrepancy from independently damped rigidbody travel. Settled corpse translation freezes with physics.
+
+## v2.0.7
+
+Aerial ragdolls brake angular and horizontal rigidbody velocity when torso/head contacts ground at low vertical speed. Applied every 240Hz step, including late snapshot catchup. Airborne tumbling retained; ground angular damping raised to prevent spinning in place after landing.

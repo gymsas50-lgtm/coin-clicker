@@ -6,6 +6,15 @@ export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
  let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null;
  function reset(){for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
+ function physicsStep(hit){
+  world.step(1/240);
+  if(!hit.aerial)return;
+  // Brake the whole articulated body once the torso/head lands, not when a
+  // dangling foot briefly brushes the floor during takeoff.
+  const grounded=world.contacts.some(c=>{const a=c.bi,b=c.bj;return (a.mass===0&&(b===bodies.Torso||b===bodies.Head))||(b.mass===0&&(a===bodies.Torso||a===bodies.Head));});
+  const center=bodies.Torso;
+  if(grounded&&center.velocity.y<1.5){for(const body of Object.values(bodies)){body.angularVelocity.scale(Math.exp(-24/240),body.angularVelocity);body.velocity.x*=Math.exp(-14/240);body.velocity.z*=Math.exp(-14/240);body.angularDamping=.8;}}
+ }
  function initialize(hit,now){
   world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=32;world.solver.tolerance=1e-7;
   world.defaultContactMaterial.friction=.65;world.defaultContactMaterial.restitution=.035;world.defaultContactMaterial.contactEquationStiffness=1e7;world.defaultContactMaterial.contactEquationRelaxation=4;
@@ -24,7 +33,7 @@ export function createRagdoll(model){
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
   // Catch up late-arriving hit descriptors without a sudden upright spawn.
-  const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)world.step(1/240);
+  const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)physicsStep(hit);
   id=hit.id;accumulator=0;
  }
  return{update(hit,dt,now){
@@ -45,7 +54,7 @@ export function createRagdoll(model){
    return true;
   }
   let justCreated=false;if(id!==hit.id||!world){initialize(hit,now);justCreated=true;}active=true;model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));model.rotation.y=hit.yaw;inverse.copy(model.quaternion).invert();
-  if(!justCreated&&(!hit.dead||now<hit.start+5000)){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){world.step(1/240);accumulator-=1/240;}}
+  if(!justCreated&&(!hit.dead||now<hit.start+5000)){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){physicsStep(hit);accumulator-=1/240;}}
   // Constrain only the shared horizontal center of mass to the replicated root.
   // Individual bodies retain all relative motion, collisions and angular momentum.
   // Otherwise free rigid-body drag and server analytic drag land in different places.
