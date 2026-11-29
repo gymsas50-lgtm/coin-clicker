@@ -12,15 +12,15 @@ export function createRagdoll(model){
   const floor=new CANNON.Body({mass:0,shape:new CANNON.Plane()});floor.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(floor);
   bodies={};const yaw=new CANNON.Quaternion();yaw.setFromEuler(0,hit.yaw,0);const offset=new CANNON.Vec3();
   for(const[name,pos]of Object.entries(canonical)){
-   const head=name==='Head',torso=name==='Torso',leg=name.includes('Leg'),arm=name.includes('Arm'),shape=head?new CANNON.Sphere(.265):new CANNON.Box(torso?new CANNON.Vec3(.355,.355,.175):new CANNON.Vec3(.175,.355,.175));
-   const body=new CANNON.Body({mass:torso?4:head?1.25:leg?1.5:1.1,shape,linearDamping:.8,angularDamping:arm?.1:.42,allowSleep:!arm,sleepSpeedLimit:.08,sleepTimeLimit:.4});
+   const head=name==='Head',torso=name==='Torso',leg=name.includes('Leg'),arm=name.includes('Arm'),shape=head?new CANNON.Sphere(.265):new CANNON.Box(torso?new CANNON.Vec3(.355,.355,.175):new CANNON.Vec3(.175,leg?.32:.355,.175));
+   const body=new CANNON.Body({mass:torso?4:head?1.25:leg?1.5:1.1,shape,linearDamping:.8,angularDamping:arm?.1:leg?.14:.42,allowSleep:!arm&&!leg,sleepSpeedLimit:.08,sleepTimeLimit:.4});
    yaw.vmult(new CANNON.Vec3(...pos),offset);body.position.set(hit.x+offset.x,hit.y+offset.y,hit.z+offset.z);body.quaternion.copy(yaw);body.velocity.set(hit.vx,hit.vy,hit.vz);
-   const side=name.startsWith('Left')?-1:1;body.angularVelocity.set(-hit.vz*.28,side*(leg?.4:.8),hit.vx*.28+side*.65);if(arm){let seed=0;for(const c of hit.id)seed=(seed*31+c.charCodeAt(0))>>>0;const variation=.8+(seed%97)/194;body.angularVelocity.set(-hit.vz*.4+side*1.4*variation,side*1.8,hit.vx*.4+side*2.5*variation);yaw.vmult(new CANNON.Vec3(side*.85,side<0?.65:-.25,.3*side),offset);body.velocity.vadd(offset,body.velocity);}world.addBody(body);bodies[name]=body;
+   const side=name.startsWith('Left')?-1:1;body.angularVelocity.set(-hit.vz*.28,side*(leg?.4:.8),hit.vx*.28+side*.65);if(arm){let seed=0;for(const c of hit.id)seed=(seed*31+c.charCodeAt(0))>>>0;const variation=.8+(seed%97)/194;body.angularVelocity.set(-hit.vz*.4+side*1.4*variation,side*1.8,hit.vx*.4+side*2.5*variation);yaw.vmult(new CANNON.Vec3(side*.85,side<0?.65:-.25,.3*side),offset);body.velocity.vadd(offset,body.velocity);}if(leg){let seed=0;for(const c of hit.id)seed=(seed*33+c.charCodeAt(0))>>>0;const variation=.8+(seed%89)/178;body.angularVelocity.set(-hit.vz*.32+side*3.4*variation,side*1.1,hit.vx*.32+side*1.25*variation);yaw.vmult(new CANNON.Vec3(side*.48,side<0?.2:-.15,side*1.5*variation),offset);body.velocity.vadd(offset,body.velocity);}world.addBody(body);bodies[name]=body;
   }
   function joint(name,pivotA,pivotB,axisA,axisB,angle,twist){const constraint=new CANNON.ConeTwistConstraint(bodies.Torso,bodies[name],{pivotA:new CANNON.Vec3(...pivotA),pivotB:new CANNON.Vec3(...pivotB),axisA:new CANNON.Vec3(...axisA),axisB:new CANNON.Vec3(...axisB),angle,twistAngle:twist,maxForce:1e5,collideConnected:true});world.addConstraint(constraint);}
   for(const side of [-1,1]){
    const name=side<0?'Left':'Right';joint(name+' Arm',[side*.56,.36,0],[0,.36,0],[side*.15,-Math.sqrt(.9775),0],[0,-1,0],1.65,.9);
-   joint(name+' Leg',[side*.18,-.36,0],[0,.36,0],[side*.12,-Math.sqrt(.9856),0],[0,-1,0],.8,.25);
+   joint(name+' Leg',[side*.195,-.385,0],[0,.36,0],[side*.16,-Math.sqrt(.9744),0],[0,-1,0],1.4,.55);
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
   // Catch up late-arriving hit descriptors without a sudden upright spawn.

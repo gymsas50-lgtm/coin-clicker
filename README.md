@@ -67,3 +67,7 @@ Replace point-mass visual ragdoll with Cannon ES rigid bodies: box torso/limbs, 
 ## v1.9.6
 
 Ragdoll arms loosened: broader shoulder cone/twist limits, lower angular damping, independent asymmetric initial angular/linear impulses seeded per hit, no premature arm sleeping. Solid-body self-collisions and hip/neck limits retained.
+
+## v1.9.7
+
+Ragdoll legs loosened: more hip swing/twist freedom, slight joint clearance, reduced leg angular damping, independent left/right impulses and no premature leg sleeping. Arms and self/floor collision retained.
