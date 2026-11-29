@@ -147,3 +147,7 @@ Airborne strong punches can reach airborne ragdolls: horizontal range 3.2 and ve
 ## v2.1.6
 
 Airborne RMB kick: distinct right-leg windup/extension and balancing arms, replicated as punchArm=2; shares attack cooldown, strong aerial damage/reach/launch. Ground RMB orbit unchanged, air RMB does not request camera pointer lock. Kick impact uses cyan crescent arcs vs white full punch rings.
+
+## v2.1.7
+
+Cyan fading flight trail behind kick-launched players and zombies, following torso world position including local victim. Samples every 22ms, fades over 550ms, emits up to 1.4s. Kick-only, skips large discontinuities, bounded segment count and material disposal. Client-only.
