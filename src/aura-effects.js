@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import {createAuraObjects} from './aura-objects.js';
 export function createAuraEffects(player){
- const group=new THREE.Group();group.name='Equipped particle aura';player.add(group);let points=null,seeds=[],theme=-1,time=0,rarity=0,label=null;
+ const group=new THREE.Group();group.name='Equipped particle aura';player.add(group);let points=null,seeds=[],theme=-1,time=0,rarity=0,label=null,ornaments=null;
  const highlightMaterial=new THREE.MeshBasicMaterial({color:0xff912e,side:THREE.BackSide,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});
  const tintMaterial=new THREE.MeshBasicMaterial({color:0xffa13b,transparent:true,opacity:.09,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});
  const highlights=[];
@@ -12,7 +13,7 @@ export function createAuraEffects(player){
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
  const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Ember flames','Daybreak crown','Astral dominion','Amber holographic flux','Lucky clover','Viridian monster'];
- function equip(aura,index){highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);
+ function equip(aura,index){if(ornaments){ornaments.dispose();ornaments=null;}highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;if(!aura)return;ornaments=createAuraObjects(player,index,aura.color);group.add(ornaments.root);rarity=Math.log(aura.denominator/2)/Math.log(32);
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=index===12||index===15?3.15:2.85;group.add(label);
   const counts=[130,190,260,240,520,240,380,550,620,850,480,780,900,650,650,950],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
@@ -52,7 +53,7 @@ export function createAuraEffects(player){
   material.customProgramCacheKey=()=> 'shaped-aura-particles-v3';
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';points.frustumCulled=false;group.add(points);update(0);
  }
- function update(dt){if(!points)return;time+=dt;if(theme===13){highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
+ function update(dt){ornaments?.update(dt);if(!points)return;time+=dt;if(theme===13){highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
   for(let i=0;i<seeds.length;i++){const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0,hand=0;
    switch(theme){
     case 0:r=.46+s.w*.3;q=a+t*.12;x=Math.cos(q)*r;z=Math.sin(q)*r;y=h*2.15;break;

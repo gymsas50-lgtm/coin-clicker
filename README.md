@@ -219,3 +219,7 @@ Smaller unoutlined nicknames with a second line showing completed Rolls. Local c
 ## v0.9.0
 
 Roll completion uses an independent timer as well as visual animation frames, with an exactly-once completion guard. Auto rolls continue when rendering pauses in background tabs. Browser throttling may slow timers; discarded/frozen tabs and closed browsers cannot run client-side rolls.
+
+## v0.9.1
+
+Auto Roll starts automatically on successful nickname login (can be disabled manually). All 16 auras now combine particles with distinct physical mesh ornaments: crystals, leaves, orbiting gems, hand gyros, coils, rune seal, shoulder shards, petal wings, crescents, sun rays, astral crown, developer cubes, clover and monster horns/claws. Hand objects follow animated arms. Secret retains no hand ornaments. Geometry/material cleanup on equip changes and multiplayer peer disposal.
