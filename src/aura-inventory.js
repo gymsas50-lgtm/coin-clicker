@@ -1,5 +1,5 @@
-export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64]].map(([name,denominator])=>({name,denominator,weight:1/denominator}));
-const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698'];
+export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16]].map(([name,denominator])=>({name,denominator,weight:1/denominator}));
+const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ff982e'];
 AURAS.forEach((a,i)=>a.color=AURA_COLORS[i]);
 const TOTAL_WEIGHT=AURAS.reduce((sum,a)=>sum+a.weight,0);
 export function pickAura(random=Math.random){
@@ -17,10 +17,10 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return '1 in '+a.denominator;}
- const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉'];
+ const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘'];
  function render(){
   const sum=Object.values(counts).reduce((s,n)=>s+n,0),owned=AURAS.filter(a=>counts[a.name]>0);
-  total.textContent=sum+' auras · '+owned.length+'/13 types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
+  total.textContent=sum+' auras · '+owned.length+'/'+AURAS.length+' types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
   for(const a of owned){
    const index=AURAS.indexOf(a),row=document.createElement('div');row.className='aura-row aura-slot owned'+(equipped===a.name?' equipped':'');row.style.setProperty('--aura-color',a.color);
    const button=document.createElement('button');button.type='button';button.className='equip-button slot-click';button.setAttribute('aria-label',(equipped===a.name?'Unequip ':'Equip ')+a.name);button.setAttribute('aria-pressed',String(equipped===a.name));
