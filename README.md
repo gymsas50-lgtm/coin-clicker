@@ -255,3 +255,7 @@ Rolled auras auto-equip if first discovered, rarer than the currently equipped a
 ## v0.9.9
 
 Removed auto-equip solely because no aura is worn. Only first discoveries or a drop rarer than a currently worn aura auto-equip; known drops leave an empty equipment slot empty.
+
+## v1.0.0
+
+White nicknames with a red [in-dev] suffix for acediadelay and sleeplesspossession (case-insensitive). Shared local/remote label rendering; other names unchanged. Cosmetic only, nickname login is not authenticated.
