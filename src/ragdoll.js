@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),travel=(1-Math.exp(-2*t))/2;const flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28;let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return out.set(THREE.MathUtils.clamp(hit.x+hit.vx*travel,-89.28,89.28),Math.max(0,y),THREE.MathUtils.clamp(hit.z+hit.vz*travel,-89.28,89.28));}
+export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28,air=Math.min(t,flight),drag=hit.aerial?.25:2,travel=(1-Math.exp(-drag*air))/drag+(t>flight?Math.exp(-drag*flight)*(1-Math.exp(-4*(t-flight)))/4:0);let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return out.set(THREE.MathUtils.clamp(hit.x+hit.vx*travel,-89.28,89.28),Math.max(0,y),THREE.MathUtils.clamp(hit.z+hit.vz*travel,-89.28,89.28));}
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();

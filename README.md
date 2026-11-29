@@ -223,3 +223,7 @@ Accelerating per-hit aura density 80+16*h+floor(1.15*h*h) per enabled part, from
 ## v2.3.6
 
 Aura CPU updates capped ~30Hz, removed unused inverse-matrix attributes/writes, GPU uploads limited to active instance ranges. Full-charge trail uses high-intensity additive color. Lethal full-charge zombie hits detach all five joints, independent limb impulses and no detached-part COM correction.
+
+## v2.3.7
+
+Shared knockback trajectory now has low aerial drag .25 until analytic ground contact, then ground drag 4 with continuous horizontal velocity. Normal hit air drag stays 2. Aerial ragdoll duration at least flight time +650ms, recovery +320ms; map bounds retained. Fixes premature horizontal flight stall from global drag 2.
