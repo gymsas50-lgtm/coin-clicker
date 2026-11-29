@@ -23,6 +23,7 @@ try{
  const studTexture=new THREE.CanvasTexture(studCanvas);studTexture.colorSpace=THREE.SRGBColorSpace;studTexture.wrapS=studTexture.wrapT=THREE.RepeatWrapping;studTexture.repeat.set(125,125);studTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:studTexture,roughness:.9}));floor.name='Flat grass stud texture';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const craftingStation=createCraftingStation(scene);
+ for(const root of [floor,craftingStation.group])root.traverse(o=>{o.updateMatrix();o.matrixAutoUpdate=false;});
  const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);
  const gray=new THREE.MeshStandardMaterial({color:0xa6a6a6,roughness:.82,metalness:0});
@@ -36,6 +37,7 @@ try{
  part('Right Leg',[.36,.72,.36],[.18,.36,0]);
  // Third-person movement follows the camera heading.
  let yaw=.45,pitch=.22,distance=4.7,zoomTarget=4.7,dragging=false,shiftLock=false,shoulder=0,lastX=0,lastY=0;
+ const playerHead=player.getObjectByName('Head');
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
@@ -65,10 +67,11 @@ try{
   });
  }
 
- function render(){player.getObjectByName('Head').getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
+ function prepareCamera(){playerHead.getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
+ function render(){prepareCamera();if(!document.hidden)renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
- document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);if(shiftLock)player.rotation.y=yaw;render();});
+ document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);if(shiftLock)player.rotation.y=yaw;});
  function stopOrbit(){dragging=false;if(!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}
  addEventListener('pointerup',e=>{if(e.button===2)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',()=>{setShiftLock(false);stopOrbit();});
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement){dragging=false;setShiftLock(false);}});
@@ -81,6 +84,6 @@ try{
  const visibility=createVisibility(camera);
  const multiplayer=initMultiplayer({scene,player,inventory,equipment,visibility});
  const dayNight=createDayNight({scene,sun,ambient,renderer});dayNight.update(multiplayer.serverNow);
- let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();visibility.update();auraEffects.update(dt,!document.hidden&&visibility.intersects(player,12));multiplayer.update(dt);render();}requestAnimationFrame(animate);
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();prepareCamera();visibility.update();auraEffects.update(dt,!document.hidden&&visibility.intersects(player,12));multiplayer.update(dt);render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer,dayNight};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

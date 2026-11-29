@@ -13,6 +13,7 @@ export function createAuraEffects(player,{quality=1}={}){
  let timeStrike=-1;const strikeOrigin=new THREE.Vector3(),strikeLocal=new THREE.Vector3();
  const timeAnchor=new THREE.Vector3(),timeRotation=new THREE.Quaternion(),timeCurrent=new THREE.Vector3(),timeInverse=new THREE.Quaternion(),timeTargetRotation=new THREE.Quaternion(),timePoint=new THREE.Vector3();
  const moonCenter=new THREE.Vector3(),moonLocal=new THREE.Vector3(),moonWorld=new THREE.Vector3(),inversePlayerRotation=new THREE.Quaternion(),playerWorldRotation=new THREE.Quaternion();
+ const leftLeg=player.getObjectByName('Left Leg'),rightLeg=player.getObjectByName('Right Leg');
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
@@ -56,11 +57,13 @@ export function createAuraEffects(player,{quality=1}={}){
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
   };
   material.customProgramCacheKey=()=> 'shaped-aura-particles-v3';
+  for(const key of ['position','particleAlpha','particleSize'])geometry.attributes[key].setUsage(THREE.DynamicDrawUsage);if(index===17)geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,0),12);points.frustumCulled=true;group.add(points);update(0);
  }
  function update(dt,visible=true){if(!points)return;time+=dt;if(theme===18){player.getWorldPosition(timeCurrent);player.getWorldQuaternion(timeTargetRotation);timeAnchor.lerp(timeCurrent,1-Math.exp(-4*dt));timeRotation.slerp(timeTargetRotation,1-Math.exp(-4.5*dt));timeInverse.copy(timeTargetRotation).invert();group.userData.timeLag=timeAnchor.distanceTo(timeCurrent);const strike=Math.floor(time/(Math.PI*2/.8));if(strike>0&&strike!==timeStrike){timeStrike=strike;player.getWorldPosition(strikeOrigin);strikeOrigin.y+=1.05;}group.userData.timeStrikes=Math.max(0,strike);}auraLight.intensity=(2.1+rarity*3.4)*(1+Math.sin(time*1.5)*.09+Math.sin(time*2.7)*.035);auraLight.color.copy(lightBase).lerp(lightAccent,.25+.2*Math.sin(time*.7));auraLight.position.y=1.05+Math.sin(time*1.1)*.08;if(theme===17){player.getWorldPosition(moonWorld);moonCenter.lerp(moonWorld,1-Math.exp(-3.2*dt));player.getWorldQuaternion(playerWorldRotation);inversePlayerRotation.copy(playerWorldRotation).invert();moonLocal.copy(moonCenter).sub(moonWorld).applyQuaternion(inversePlayerRotation);group.userData.moonLag=moonLocal.length();moonHistory.push({t:time,x:moonCenter.x+Math.cos(time*.48)*1.15,y:moonCenter.y+1.95+Math.sin(time*.72)*1.05,z:moonCenter.z+Math.sin(time*.48)*1.15});while(moonHistory.length>2&&moonHistory[1].t<time-3)moonHistory.shift();group.userData.moonTrailSamples=moonHistory.length;}if(theme===13){highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
   if(!visible)return;
-  for(let i=0;i<seeds.length;i++){const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0,hand=0;
+  const burstActive=theme===18&&timeStrike>0&&time%(Math.PI*2/.8)<.32;
+  for(let i=0;i<seeds.length;i++){if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0&&(!burstActive||Math.floor(i/24)%4!==0)){alpha.setX(i,0);continue;}const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0,hand=0;
    switch(theme){
     case 0:r=.46+s.w*.3;q=a+t*.12;x=Math.cos(q)*r;z=Math.sin(q)*r;y=h*2.15;break;
     case 1:q=a+t*.18;r=.6+s.w*.4;x=Math.cos(q)*r+Math.sin(t*1.4+a)*.08;z=Math.sin(q)*r;y=.2+s.u*1.85+Math.sin(t*1.6+a)*.16;break;
@@ -277,7 +280,7 @@ export function createAuraEffects(player,{quality=1}={}){
     size.setX(i,s.baseSize*(.65+Math.sin(age*Math.PI)*.55));
    }else{size.setX(i,s.baseSize*(.82+Math.sin(t*1.8+a)*.18));}
    if(s.body)hand=s.bodyPart===2?-1:s.bodyPart===3?1:0;
-   if((theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=player.getObjectByName(s.bodyPart===4?'Left Leg':'Right Leg');handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
+   if((theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
    if(theme===13&&!s.body){if(hand){x=hand*.54+(x-hand*.54)*1.65;y=1.08+(y-1.08)*1.4;z*=1.65;}else{x*=1.6;z*=1.6;y=y<.2?y:1.08+(y-1.08)*1.3;}}
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    if(i%37===0&&theme!==18){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}

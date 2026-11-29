@@ -411,3 +411,7 @@ Time strike burst: quarter of prior visible sparks, 0.32s duration (was 1.1s), o
 ## v1.3.8
 
 Visibility optimization without reducing visual quality: enable frustum culling for particle clouds with conservative 12-unit bounds (including clocks, moon trails and burst); skip expensive per-particle CPU simulation outside camera frustum or hidden tabs while preserving clocks/follow anchors. Standard Three.js mesh frustum culling retained; network, avatar interpolation and auto roll stay active. Not occlusion culling through walls; nearby lights and shadow casters retained to avoid incorrect lighting.
+
+## v1.3.9
+
+Optimization pass without particle-count reductions: single RAF render instead of extra mouse-event renders; up-to-date camera frustum before effects; closed inventory skips DOM rebuilding; recipe refresh is event-driven rather than per-frame JSON counts; save writes debounced/deduplicated with pagehide/hidden flush; cached limb references and aura metadata; lazy offscreen remote aura construction; dynamic GPU buffer hints; early skip for invisible Time burst particles; static floor/station local matrices frozen. Preserves full visible aura quality, save epoch and existing gameplay.
