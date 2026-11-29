@@ -22,7 +22,7 @@ export function createAuraEffects(player,{quality=1}={}){
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;timeStrike=-1;moonHistory.length=0;player.getWorldPosition(moonCenter);player.getWorldPosition(timeAnchor);player.getWorldQuaternion(timeRotation);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
-  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,1700,820,1100,650,1140,1550],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality*(index===13?2:1));seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
+  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,2400,820,1100,650,1140,1550],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality*(index===13?2:1));seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
   seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=[0,0,1,2,3,4,5,4,5][Math.floor(i/4)%9];const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   if(index===17)seeds.forEach(s=>{const azimuth=s.u*Math.PI*2,vertical=s.v*2-1,radius=.6+Math.random()*.055,ring=Math.sqrt(1-vertical*vertical);s.moonX=Math.cos(azimuth)*ring*radius;s.moonY=vertical*radius;s.moonZ=Math.sin(azimuth)*ring*radius;});
@@ -187,7 +187,7 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 13:{
-     const motif=i%8,bolt=Math.floor(i/8)%5,side=bolt%2?1:-1;
+     const motif=i%12,bolt=Math.floor(i/12)%5,side=bolt%2?1:-1;
      if(motif<3){ // Branching lightning redraws after each slow discharge.
       const epoch=Math.floor(t*.55+bolt*.19),u=s.u,segment=Math.min(7,Math.floor(u*8)),f=u*8-segment;
       const j0=Math.sin(segment*19.71+bolt*8.3+epoch*7.1),j1=Math.sin((segment+1)*19.71+bolt*8.3+epoch*7.1),j=j0+(j1-j0)*f;
@@ -204,9 +204,13 @@ export function createAuraEffects(player,{quality=1}={}){
      }else if(motif===6){ // Broken red fractures flicker across an asymmetric floor strip.
       const u=s.u,segment=Math.min(9,Math.floor(u*10)),f=u*10-segment,epoch=Math.floor(t*.45);
       x=(u-.5)*3.5;z=(bolt-2)*.32+(Math.sin(segment*8.1+epoch)*(1-f)+Math.sin((segment+1)*8.1+epoch)*f)*.13;y=.04+(s.w-.5)*.02;
-     }else{ // Dark suspended storm cloud with restless red embers above the head.
+     }else if(motif===7){ // Dark suspended storm cloud with restless red embers above the head.
       x=(s.u-.5)*2.8+Math.sin(t*.35+s.phase)*.13;y=2.8+s.v*.48+Math.sin(t*.7+s.phase)*.08;z=(s.w-.5)*1.8;
      }
+     if(motif===8){const age=(s.u+t*.65)%1;x=(s.v-.5)*3.3+age*.25;y=3.5-age*3.4;z=(s.w-.5)*2.8;}
+     else if(motif===9){const age=(t*.38+bolt*.173)%1,tail=s.u*.6;x=side*(-1.8+age*3.9-tail);y=.5+bolt*.34+Math.sin(s.u*Math.PI)*.18;z=(s.v-.5)*.25+(bolt-2)*.45;}
+     else if(motif===10){const rise=(s.u+t*.3)%1,segment=Math.floor(rise*9),f=rise*9-segment,epoch=Math.floor(t*.6),j=Math.sin(segment*11.3+bolt+epoch)*(1-f)+Math.sin((segment+1)*11.3+bolt+epoch)*f;x=side*(.9+rise*.45)+j*.13;y=.05+rise*3;z=(bolt-2)*.45+(s.v-.5)*.04;}
+     else if(motif===11){const age=(s.u+t*.21)%1;x=(s.v-.5)*3.9+age*side*.4;y=.12+age*1.6;z=(s.w-.5)*3.4+Math.sin(age*3+s.phase)*.15;}
      break;
     }
     case 14:{
@@ -296,14 +300,16 @@ export function createAuraEffects(player,{quality=1}={}){
    }
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0)fade=0;
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
-   if(theme===13){if(s.body){devTint.setRGB(.85,.008,.035);}else{const motif=i%8,bolt=Math.floor(i/8)%5,phase=(t*.55+bolt*.19)%1,charge=Math.pow(Math.max(0,Math.sin(phase*Math.PI)),2);let gradient=.5+.5*Math.sin(y*.9+x*.5-time*.22);
+   if(theme===13){if(s.body){devTint.setRGB(.85,.008,.035);}else{const motif=i%12,bolt=Math.floor(i/12)%5,phase=(t*.55+bolt*.19)%1,charge=Math.pow(Math.max(0,Math.sin(phase*Math.PI)),2);let gradient=.5+.5*Math.sin(y*.9+x*.5-time*.22);
     if(motif<3){fade*=.16+.84*charge;size.setX(i,s.baseSize*(.45+charge*.8));gradient=.12+.65*s.w;}
     else if(motif<5){fade*=.65+.35*Math.sin(t*.65+s.phase);size.setX(i,s.baseSize*(.7+.25*Math.sin(t*.8+bolt)));}
     else if(motif===5){fade*=Math.pow(1-phase,2);size.setX(i,s.baseSize*(1-phase*.6));}
     else if(motif===6){fade*=.25+.6*charge;size.setX(i,s.baseSize*.7);}
-    else{fade*=.28;size.setX(i,s.baseSize*2.2);gradient=.75+.22*s.w;}
+    else if(motif===7){fade*=.28;size.setX(i,s.baseSize*2.2);gradient=.75+.22*s.w;}
+    else{const life=motif===8?(s.u+t*.65)%1:motif===9?(t*.38+bolt*.173)%1:motif===10?(s.u+t*.3)%1:(s.u+t*.21)%1;fade*=Math.pow(Math.sin(life*Math.PI),.7);size.setX(i,s.baseSize*(motif===8?.75:motif===10?.85:1.1));gradient=motif===10?.15+.25*s.w:.4+.55*s.v;}
     devTint.copy(devBlue).lerp(devPink,gradient);}points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
 
+   if(theme===13&&!s.body){x*=1.55;z*=1.55;y*=1.3;}
    if((theme===18&&i%4!==0)||(theme===13&&!s.body)){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
     const age=time%(Math.PI*2/.8),duration=.32;

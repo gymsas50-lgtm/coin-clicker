@@ -447,3 +447,7 @@ In-Dev Crimson metamorphosis: travelling silk fans unfold and collapse, accelera
 ## v1.4.7
 
 In-Dev rebuilt as Scarlet thunder: branching particle lightning, pulsing suspended diamond fragments, ballistic discharge sparks, asymmetric broken ground fractures and a dark overhead storm cloud. Removes silk fans/comets/fountains. Red-black palette, particle-only geometry, external follow inertia and red attached body droplets retained.
+
+## v1.4.8
+
+In-Dev enlarged 1.55x horizontally / 1.3x vertically externally; body anchors unchanged. Expanded storm from 8 to 12 motifs with fast spark rain, travelling discharge slashes, rising lightning and floating ash. Particle base increased 1700→2400. Red-black colours/inertia retained, particle-only.
