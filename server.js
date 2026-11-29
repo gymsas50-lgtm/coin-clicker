@@ -37,7 +37,7 @@ function registerPunch(player,now){const state=player.state;if(state.punchId<=(p
  for(const other of sessions.values()){if(other===player||at-other.seen>2000)continue;refreshCombat(other,at);const b=other.state;if(b.ragdoll&&at<(b.ragdoll.recoverUntil||b.ragdoll.until+320)+200)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<best&&d>.001&&Math.abs(b.y-a.y)<1.25&&(dx*fx+dz*fz)/d>.35){best=d;target=other;}}
  if(target){const b=target.state,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);b.ragdoll={id:crypto.randomUUID(),start:at,until:at+1600,recoverUntil:at+1920,x:b.x,y:b.y,z:b.z,vx:dx/d*9,vy:5.4,vz:dz/d*9,yaw:b.yaw};target.recoveryPending=true;b.punchAge=1;}
  },Math.max(0,(.18-state.punchAge)*1000)).unref();}
-function roster(){const now=Date.now();return [...sessions.values()].map(p=>{refreshCombat(p,now);return{id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state};});}
+function roster(){const now=Date.now();return [...sessions.values()].map(p=>{refreshCombat(p,now);return{id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state,hp:100,maxHp:100};});}
 function readBody(req){return new Promise((resolve,reject)=>{let size=0,body='',failed=false;req.on('data',chunk=>{size+=chunk.length;if(size>8192){failed=true;return;}body+=chunk;});req.on('end',()=>{if(failed)return reject(new Error('Request too large'));try{resolve(JSON.parse(body));}catch{reject(new Error('Invalid JSON'));}});req.on('error',reject);});}
 async function multiplayer(req,res,pathname){
  if(req.method!=='POST')return json(res,405,{error:'POST required'});

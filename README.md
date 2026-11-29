@@ -79,3 +79,7 @@ Reliable combat requests: punch start sent immediately via authenticated /api/mu
 ## v1.9.9
 
 Stable ragdoll recovery: 320ms monotonic pose blend from final physical pose to canonical stance, root/yaw fixed through recovery, matching server control lock. Old remote interpolation history flushed once when recovery finishes. Camera anchor height stays consistent before/during/after ragdoll; locomotion blend reset during incapacitation. No instant mesh reset or replay of pre-ragdoll snapshots.
+
+## v2.0.0
+
+Health UI: compact green bar above every nickname (including local avatar), bottom-centered local HEALTH HUD with numeric 100 / 100 and accessible progress semantics. Redraw nameplates only when health changes. Server exposes hp/maxHp; currently fixed at 100, no damage/death rules introduced.
