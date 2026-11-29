@@ -299,3 +299,7 @@ Cubic mountain perimeter level at 24 units, no stepped rows. Front edge moved to
 ## v2.5.5
 
 Zombies spawn at random map coordinates with spacing attempts and player clearance. Unbiased random wandering, boundary steering inward. Player detection requires forward 120-degree cone, 22-unit reach and vertical tolerance; rear targets do not trigger pursuit/turning, windup canceled if no visible target.
+
+## v2.5.6
+
+Rock impacts only: more dust (18–60 puffs vs3–19), larger clouds (2.5x rock multiplier), opacity .3, lifetime4.2s. Ground dust and debris counts unchanged. Client-only.
