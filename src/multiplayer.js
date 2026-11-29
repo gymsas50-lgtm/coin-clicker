@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createAuraEffects} from './aura-effects.js';
-export function initMultiplayer({scene,player,inventory,equipment}){
+export function initMultiplayer({scene,player,inventory,equipment,visibility}){
  const form=document.querySelector('#login-form'),input=document.querySelector('#nickname'),login=document.querySelector('#login-screen'),error=document.querySelector('#login-error'),submit=document.querySelector('#login-submit'),status=document.querySelector('#network-status');
  const peers=new Map(),parts=['Torso','Head','Left Arm','Right Arm','Left Leg','Right Leg'];let session=null,joined=false,busy=false,nickname='',selfLabel=null,timer=null,disposed=false;
  // Global progress reset epoch 2: discard all pre-reset nickname saves on this browser.
@@ -33,7 +33,7 @@ export function initMultiplayer({scene,player,inventory,equipment}){
    if(peer.avatar.position.distanceToSquared(player.position)>22500)peer.avatar.position.set(px,py,pz);else{const smoothing=1-Math.exp(-35*dt);peer.avatar.position.x=THREE.MathUtils.lerp(peer.avatar.position.x,px,smoothing);peer.avatar.position.y=THREE.MathUtils.lerp(peer.avatar.position.y,Math.max(0,py),smoothing);peer.avatar.position.z=THREE.MathUtils.lerp(peer.avatar.position.z,pz,smoothing);}
    const yawDelta=Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw)),desiredYaw=a.yaw+yawDelta*blend,delta=Math.atan2(Math.sin(desiredYaw-peer.avatar.rotation.y),Math.cos(desiredYaw-peer.avatar.rotation.y));peer.avatar.rotation.y+=delta*(1-Math.exp(-24*dt));
    peer.limbs.forEach((limb,i)=>{const pose=THREE.MathUtils.lerp(a.limbs[i],b.limbs[i],blend);limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,pose,22,dt);limb.position.y=(i<2?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;});
-   const nearby=peer.avatar.position.distanceToSquared(player.position)<900;peer.effect.group.visible=nearby&&!!s.aura;const light=peer.effect.group.getObjectByName('Aura coloured radiance');if(light)light.visible=!!s.aura;if(nearby)peer.effect.update(dt);
+   const nearby=peer.avatar.position.distanceToSquared(player.position)<900;peer.effect.group.visible=nearby&&!!s.aura;const light=peer.effect.group.getObjectByName('Aura coloured radiance');if(light)light.visible=!!s.aura;if(nearby)peer.effect.update(dt,!document.hidden&&(!visibility||visibility.intersects(peer.avatar,12)));
   }
 
  }};

@@ -407,3 +407,7 @@ Time hour-strike burst: each full revolution of the rear clock fast hand (2π/0.
 ## v1.3.7
 
 Time strike burst: quarter of prior visible sparks, 0.32s duration (was 1.1s), outward speeds 8–16 instead of 1.5–4. Other aura elements unchanged.
+
+## v1.3.8
+
+Visibility optimization without reducing visual quality: enable frustum culling for particle clouds with conservative 12-unit bounds (including clocks, moon trails and burst); skip expensive per-particle CPU simulation outside camera frustum or hidden tabs while preserving clocks/follow anchors. Standard Three.js mesh frustum culling retained; network, avatar interpolation and auto roll stay active. Not occlusion culling through walls; nearby lights and shadow casters retained to avoid incorrect lighting.

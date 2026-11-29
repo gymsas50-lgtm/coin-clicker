@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createVisibility} from './visibility.js';
 import {createDayNight} from './day-night.js';
 import {initGameCursor} from './game-cursor.js';
 import {initMultiplayer} from './multiplayer.js';
@@ -77,8 +78,9 @@ try{
  let equipment=null;
  const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,getLuckBonus:()=>equipment?.luck||0,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  equipment=initEquipment({player,inventory,station:craftingStation});
- const multiplayer=initMultiplayer({scene,player,inventory,equipment});
+ const visibility=createVisibility(camera);
+ const multiplayer=initMultiplayer({scene,player,inventory,equipment,visibility});
  const dayNight=createDayNight({scene,sun,ambient,renderer});dayNight.update(multiplayer.serverNow);
- let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();visibility.update();auraEffects.update(dt,!document.hidden&&visibility.intersects(player,12));multiplayer.update(dt);render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer,dayNight};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}
