@@ -309,7 +309,11 @@ export function createAuraEffects(player,{quality=1}={}){
     else{const life=motif===8?(s.u+t*.65)%1:motif===9?(t*.38+bolt*.173)%1:motif===10?(s.u+t*.3)%1:(s.u+t*.21)%1;fade*=Math.pow(Math.sin(life*Math.PI),.7);size.setX(i,s.baseSize*(motif===8?.75:motif===10?.85:1.1));gradient=motif===10?.15+.25*s.w:.4+.55*s.v;}
     devTint.copy(devBlue).lerp(devPink,gradient);}points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
 
-   if(theme===13&&!s.body){x*=1.55;z*=1.55;y*=1.3;}
+   if(theme===13&&!s.body){
+    // A filled ellipsoidal envelope rounds the storm instead of a rectangular volume.
+    const vertical=THREE.MathUtils.clamp((y-1.65)/1.85,-.99,.99),width=Math.sqrt(1-vertical*vertical),nx=THREE.MathUtils.clamp(x/2.8,-1,1),nz=THREE.MathUtils.clamp(z/2.8,-1,1);
+    x=nx*Math.sqrt(1-nz*nz*.5)*3.7*width;z=nz*Math.sqrt(1-nx*nx*.5)*3.25*width;y=.08+(vertical+1)*2.05;
+   }
    if((theme===18&&i%4!==0)||(theme===13&&!s.body)){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
     const age=time%(Math.PI*2/.8),duration=.32;

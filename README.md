@@ -451,3 +451,7 @@ In-Dev rebuilt as Scarlet thunder: branching particle lightning, pulsing suspend
 ## v1.4.8
 
 In-Dev enlarged 1.55x horizontally / 1.3x vertically externally; body anchors unchanged. Expanded storm from 8 to 12 motifs with fast spark rain, travelling discharge slashes, rising lightning and floating ash. Particle base increased 1700→2400. Red-black colours/inertia retained, particle-only.
+
+## v1.4.9
+
+Round In-Dev outer storm into a filled ellipsoidal envelope: square-to-disc horizontal mapping and smoothly tapered top/bottom. Preserves red-black palette, particle budget, moving motifs, external inertia and attached body droplets.
