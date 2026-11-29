@@ -247,3 +247,7 @@ Server impact-speed fall damage for players and zombies: safe <=10 units/s, floo
 ## v2.4.2
 
 New page release resets server world: sessions/counters/health/charge, NPC corpses and serial, 10 fresh zombies. Supervisor restores snapshots only when both page version and running backend hash match; code/page updates start fresh, same-version crashes can recover. Individual browser refresh does not reset world.
+
+## v2.4.3
+
+Landing VFX on ragdoll ground impact: chunky dirt/grass debris with ballistic trajectories, expanding soft dust sprites, intensity scaled by impact speed. Matches analytic landing time/location, once per hit, no stale snapshot bursts, max 420 particles and disposable dust materials. Shared debris geometry/materials. Client-only.
