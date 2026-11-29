@@ -583,3 +583,7 @@ Optimize doll without particle reduction: per-butterfly animation frames shared 
 ## v1.8.1 — Aura Tree foundations
 
 Shared-map personal gardens, one unique server-assigned slot per active session (32 slots, reused after departure). Tree in plot center displays equipped aura and original overhead name/rarity. Effects moved off avatars to stationary tree anchors, locally and remotely. Automatic rolling only; manual result UI hidden, inventory/crafting/progress retained. Session-based plots; inventory saves remain per nickname. Tree trunk collision; shared workshop retained. Body-shaped motifs in existing aura designs are not yet redrawn to match tree geometry.
+
+## v1.8.2
+
+Separate circular gardens distributed on two rings (radii 30/63) on an expanded 180×180 map. Branching trees with exposed roots and layered shaded crowns; curved stepping-stone paths, flower beds, shrubs, lanterns and stone rim. Repeated decorations instanced. All player progress reset to nickname save epoch v4 (v1–v3 removed on load); Developer entitlement retained. Server/client bounds and spawn locations updated together.
