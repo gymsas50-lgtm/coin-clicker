@@ -559,3 +559,7 @@ doll butterflies emit fading pink/blue sparkle trails sampled along their prior 
 ## v1.7.5
 
 doll butterflies: filled upper/lower wings with pale outlines, body/antennae details, smooth phased wing folding, banked flight and matching curved trails. Hat centered, reduced tilt and adjusted seating height.
+
+## v1.7.6
+
+doll butterfly effects strengthened: denser, larger, longer-lived pink/blue trails with white twinkles and gentle spiral spread. Particle budget unchanged.
