@@ -271,7 +271,7 @@ export function createAuraEffects(player){
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
    if(theme===17){const category=Math.floor(i/6)%5;
-    if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=2.9+Math.sin(t*.8)*.16;let mx=s.moonX,my=s.moonY,mz=s.moonZ;
+    if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=1.95+Math.sin(t*.72)*1.05;let mx=s.moonX,my=s.moonY,mz=s.moonZ;
      if(category===2){const shimmer=.5+.5*Math.sin(t*1.6+s.moonY*4+s.phase*.25);moonTint.copy(moonPurple).lerp(moonLavender,shimmer);points.geometry.attributes.color.setXYZ(i,moonTint.r,moonTint.g,moonTint.b);fade=.78+shimmer*.2;size.setX(i,.9+s.w*.6);}
      else if(category===3){const age=(s.u+t*.24)%1,angle=s.phase+t*.25;mx+=Math.cos(angle)*age*.65;my+=age*.8;mz+=Math.sin(angle)*age*.5;fade=(1-age)*.65;size.setX(i,s.baseSize*.8);}
      else{const age=(s.u+t*.17)%1,angle=orbit-age*1.6;mx=(Math.cos(angle)-Math.cos(orbit))*moonRadius+(s.v-.5)*.2;my=(s.w-.5)*.28-age*.2;mz=(Math.sin(angle)-Math.sin(orbit))*moonRadius;fade=(1-age)*.75;size.setX(i,.65+s.v);}
