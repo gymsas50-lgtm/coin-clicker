@@ -239,3 +239,7 @@ Player nameplates show kill : players/zombies above nickname; player count blue,
 ## v2.4.0
 
 Standing living zombies separate server-side (iterative .82-unit capsules), avoid players. Purple stage (21+ hit progress) aerial contact emits radius-6 spherical AoE around victim: same rolled damage and launch to each target once, no self-hit, single charge spend. Replicated expanding ground wave.
+
+## v2.4.1
+
+Server impact-speed fall damage for players and zombies: safe <=10 units/s, floor(2*(speed-10)) capped at 100. Ragdoll landing uses analytic vertical + residual horizontal speed and one-shot marker, including powered launches. Ordinary player falls estimate vertical landing speed from sync history; normal jump safe. Lethal fall applies NPC corpse/player revival, credits launch attacker once.
