@@ -251,3 +251,7 @@ Movement increased to 4.5, darker flat stud texture. Added ogru (74) with black/
 ## v0.9.8
 
 Rolled auras auto-equip if first discovered, rarer than the currently equipped aura, or no aura is worn. First discoveries equip even if less rare. Discovery history persists after deleting/crafting copies and is saved per nickname; legacy saves seed discoveries from existing items.
+
+## v0.9.9
+
+Removed auto-equip solely because no aura is worn. Only first discoveries or a drop rarer than a currently worn aura auto-equip; known drops leave an empty equipment slot empty.

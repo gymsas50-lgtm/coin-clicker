@@ -61,7 +61,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
    finished=true;clearTimeout(completionTimer);
    const firstDrop=!discovered.has(aura.name),worn=items.find(i=>i.id===equipped),wornAura=AURAS.find(a=>a.name===worn?.aura),item={id:nextItemId++,aura:aura.name,rolledAt:rollCount+1,luck:boosted?2:1};
    discovered.add(aura.name);counts[aura.name]++;items.push(item);
-   if(firstDrop||!wornAura||aura.denominator>wornAura.denominator){equipped=item.id;onEquip(aura,AURAS.indexOf(aura));}
+   if(firstDrop||(wornAura&&aura.denominator>wornAura.denominator)){equipped=item.id;onEquip(aura,AURAS.indexOf(aura));}
    rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
    result.classList.remove('spinning','settling');result.classList.add('revealed');result.setAttribute('aria-live','polite');resultTitle.textContent='';resultName.classList.remove('flip');resultName.textContent=aura.name;resultName.style.color=aura.color;resultChance.textContent=chance(aura);resultStatus.textContent='';
    busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling','lucky-roll');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);queueAuto();
