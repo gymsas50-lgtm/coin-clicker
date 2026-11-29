@@ -307,3 +307,7 @@ Sleep sphere now mixes volumetric interior particles with surface shell. Trail u
 ## v1.1.2
 
 Sleep moon restored to surface-only particle shell (no interior fill). Lunar plume widened approximately twofold, with thicker core and larger dust/spark particles.
+
+## v1.1.3
+
+Usual reworked as Crimson ember tempest: ember ground sigil, rising fire spirals, arm-following flames, shoulder arcs and drifting sparks. Every aura adds softly pulsing rarity-scaled coloured point lighting, lighting the avatar and ground; diffuse particle ground radiance except head-only time. No solid aura meshes.
