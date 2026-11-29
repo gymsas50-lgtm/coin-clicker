@@ -275,3 +275,7 @@ Global progress reset: switch to save epoch v2 and remove all prior v1 nickname 
 ## v1.0.4
 
 Standing visual rule: particle-only auras. Time clocks (rims, ticks, animated hands) and sleep crescent reconstructed as particle silhouettes. Removed solid celestial module and ogru body shells; ogru eyes now blue points.
+
+## v1.0.5
+
+All aura types now stack visually in inventory, including ordinary auras. One slot per type with quantity, equipped copy used as representative. Existing copies/saves and crafting counts retained; Delete ×1 removes only one copy and retains stack selection.
