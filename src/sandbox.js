@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 try{
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=new THREE.Fog(0xc5d5e2,30,100);
@@ -11,7 +12,12 @@ try{
  function part(name,size,pos){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),gray);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;player.add(mesh);return mesh;}
  // Six rigid block parts with classic R6 proportions, scaled to human height.
  part('Torso',[.72,.72,.36],[0,1.08,0]);
- part('Head',[.72,.36,.36],[0,1.62,0]);
+ const head=new THREE.Mesh(new RoundedBoxGeometry(.55,.53,.51,4,.075),gray);head.name='Head';head.position.set(0,1.705,0);head.castShadow=true;head.receiveShadow=true;player.add(head);
+ const faceCanvas=document.createElement('canvas');faceCanvas.width=faceCanvas.height=256;const ctx=faceCanvas.getContext('2d');ctx.fillStyle='#292c30';
+ for(const x of [87,169]){ctx.beginPath();ctx.ellipse(x,89,10,15,0,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='#292c30';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.arc(128,119,47,.2*Math.PI,.8*Math.PI);ctx.stroke();
+ const faceTexture=new THREE.CanvasTexture(faceCanvas);faceTexture.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(.42,.4),new THREE.MeshBasicMaterial({map:faceTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false}));face.name='Smile';face.position.set(0,0,-.256);face.rotation.y=Math.PI;head.add(face);
  part('Left Arm',[.36,.72,.36],[-.54,1.08,0]);
  part('Right Arm',[.36,.72,.36],[.54,1.08,0]);
  part('Left Leg',[.36,.72,.36],[-.18,.36,0]);
