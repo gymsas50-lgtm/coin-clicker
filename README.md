@@ -471,3 +471,7 @@ In-Dev cubes discharge into random air targets every 0.6s, not into other cubes.
 ## v1.5.3
 
 In-Dev cubes now have independent staggered strike phases (slightly randomized offsets), each retaining 0.6s interval. Per-cube target refresh, lightning pulse, cube flash and impact sparks no longer synchronize; aura light uses averaged pulses.
+
+## v1.5.4
+
+Auto-equip correction: only genuinely undiscovered aura types auto-equip. Known drops never replace equipped aura, even if rarer than the currently worn one. Uses persisted discovery history plus current ownership check; legacy saves seed history from owned copies.
