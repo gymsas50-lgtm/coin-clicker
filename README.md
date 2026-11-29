@@ -399,3 +399,7 @@ Ground angular braking applies to every ragdoll, not only aerial launches. Stron
 ## v2.8.0
 
 Random player spawn on join and revival, respawnId handshake prevents stale poses overriding new spawn; clients reset ragdoll/history. Server wall impact damage based on normal collision speed, once per boundary crossing, applies to NPCs/players. Lethal wall contact stores replicated stuck root; player released on respawn, NPC corpse cleanup unchanged.
+
+## v2.8.1
+
+Living ragdolls wait for physical ground settle then a full second before standing. Server recovery lock includes flight, bounce, settling and one-second grounded delay. Re-hits reset the local timer; dead bodies never stand before respawn.
