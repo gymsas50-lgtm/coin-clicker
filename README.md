@@ -551,3 +551,7 @@ ERROR black particles removed. Particle budget capped at 4200 at full quality; u
 ## v1.7.3
 
 Faster ERROR glitch timing: overhead aura label and split body at 32 Hz; nickname at 34 Hz. Particle budget and camera anchor unchanged.
+
+## v1.7.4
+
+doll butterflies emit fading pink/blue sparkle trails sampled along their prior flight paths, reusing existing particles. Particle hat lowered onto head and tilted sideways with a subtle forward pitch.
