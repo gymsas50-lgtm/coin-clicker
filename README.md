@@ -131,3 +131,7 @@ Fix punches after hot reload/session resume: local punch counter advances from m
 ## v2.1.2
 
 Reduce normal hit blood to 10 droplets (from 70). Sever wound flow increased to 8 droplets per 50ms (from 3 per 85ms), 20-second duration and persistent floor stains retained. Lethal burst remains 210. Client-only.
+
+## v2.1.3
+
+Dead zombies removed at death+80s: 60s wait, 5s fade to black, 15s fully black. Server deletes expired corpse entries; clients also hide expired corpses with older backends, including after page refresh. Living zombie refill unchanged. Floor stains unchanged.

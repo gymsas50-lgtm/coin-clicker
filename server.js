@@ -31,7 +31,7 @@ const sessions=new Map(),joinLimits=new Map(),MAX_PLAYERS=32,SESSION_TTL=20000;
 function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now-p.seen>SESSION_TTL)sessions.delete(id);for(const [ip,rate] of joinLimits)if(now-rate.start>60000)joinLimits.delete(ip);}
 const npcs=new Map();let zombieSerial=0;
 function spawnZombie(now=Date.now()){const index=zombieSerial++,angle=index*2.399;const bot={id:'npc-zombie-'+(index+1),npc:true,nickname:'Zombie',seen:now,hp:100,state:{x:Math.sin(angle)*10,y:0,z:-8+Math.cos(angle)*3,yaw:0,limbs:[0,0,0,0],punchAge:1,punchArm:1,punchId:0}};npcs.set(bot.id,bot);return bot;}
-function maintainZombies(now){const alive=[...npcs.values()].filter(p=>!p.deadAt).length;const pending=[...npcs.values()].some(p=>p.deadAt&&now-p.deadAt<5000);if(!pending)for(let i=alive;i<2;i++)spawnZombie(now);}
+function maintainZombies(now){for(const[id,bot]of npcs)if(bot.deadAt&&now>=bot.deadAt+80000)npcs.delete(id);const alive=[...npcs.values()].filter(p=>!p.deadAt).length;const pending=[...npcs.values()].some(p=>p.deadAt&&now-p.deadAt<5000);if(!pending)for(let i=alive;i<2;i++)spawnZombie(now);}
 spawnZombie();spawnZombie();function entities(){return [...sessions.values(),...npcs.values()];}
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
 function knockbackPosition(hit,now){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),travel=(1-Math.exp(-2*t))/2,flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28;let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return{x:Math.max(-89.28,Math.min(89.28,hit.x+hit.vx*travel)),y:Math.max(0,y),z:Math.max(-89.28,Math.min(89.28,hit.z+hit.vz*travel))};}
