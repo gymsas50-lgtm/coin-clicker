@@ -339,3 +339,7 @@ Corrected jump arm rotation sign: arms now reach forward toward avatar facing di
 ## v1.2.0
 
 Shift toggles shoulder-camera pointer lock with centered dot and camera-facing avatar/strafe movement. Normal held RMB orbit retained. Escape, focus loss or UI opening releases shift lock; typing nicknames does not toggle it.
+
+## v1.2.1
+
+Crafting UI redesigned as wide translucent Workshop with side-by-side Swift/Lucky recipe cards (single column on mobile), bonuses, ingredient counts and craft buttons. Shared semi-transparent glass styling across inventory, equipment, login and HUD controls; readable opaque text and preserved selected/disabled states.
