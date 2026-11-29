@@ -227,3 +227,7 @@ Aura CPU updates capped ~30Hz, removed unused inverse-matrix attributes/writes, 
 ## v2.3.7
 
 Shared knockback trajectory now has low aerial drag .25 until analytic ground contact, then ground drag 4 with continuous horizontal velocity. Normal hit air drag stays 2. Aerial ragdoll duration at least flight time +650ms, recovery +320ms; map bounds retained. Fixes premature horizontal flight stall from global drag 2.
+
+## v2.3.8
+
+Player nameplates show kill : players/zombies above nickname; player count blue, zombie count green. Server awards once on lethal contact, session-scoped counts replicated, survive player revive/page resume but not server reset. PvP damage rules unchanged (currently zero). No kill labels on NPCs.
