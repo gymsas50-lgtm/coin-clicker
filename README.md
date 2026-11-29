@@ -531,3 +531,7 @@ Movement and jumping allowed while inventory, equipment or crafting is open. ERR
 ## v1.6.8
 
 ERROR overhead aura name/rarity label glitches in stepped position, rotation, opacity, scale and UV offset, without moving camera anchor.
+
+## v1.6.9
+
+ERROR nickname glitch locally and remotely with reset when removed. Red/black particles respawn across randomized positions at staggered 30 Hz; normal transparency ensures black remains visible.
