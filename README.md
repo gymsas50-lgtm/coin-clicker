@@ -211,3 +211,7 @@ Aura particle origins distributed throughout each owning body-part volume, no lo
 ## v2.3.3
 
 Aura emits from one compact source on each enabled body part into a rising widening plume, extending past silhouettes. Remove local box clipping. Per-instance fade-in/out shader, tapered lifetime size, curved flicker, retained stage coverage/color and pose-relative transforms. Client-only.
+
+## v2.3.4
+
+Aura emits across each active part lower face rather than one compact point. Wide base matches part width/depth, rises with soft lateral spread. Other stage and fade behavior unchanged. Client-only.
