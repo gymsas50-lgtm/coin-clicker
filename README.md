@@ -391,3 +391,7 @@ Time head emissions remain anchored to the head without positional/rotational fo
 ## v1.3.3
 
 Time: thicker particle clock rims (radial band + larger rim particles), body emissions distributed across torso, animated arms and legs, reduced head allocation and head opacity/size. Body follows player directly, only clocks lag.
+
+## v1.3.4
+
+Time miniature orbiting clocks now also spin independently around their own centers and turn in 3D, including rims/ticks/hands. Large rear clock stays stable; orbit and follow lag retained.

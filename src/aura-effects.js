@@ -299,7 +299,7 @@ export function createAuraEffects(player,{quality=1}={}){
     if(kind<6){const angle=s.u*Math.PI*2,radius=(kind===0?.88:1)+(s.v-.5)*.085;px=Math.sin(angle)*radius;py=Math.cos(angle)*radius;}
     else if(kind<8){const tick=Math.floor(s.u*12)*Math.PI/6,radius=.77+s.v*.12;px=Math.sin(tick)*radius;py=Math.cos(tick)*radius;}
     else{const angle=kind===8?-t*.8-clock:-t*.16-clock,radius=s.u*(kind===8?.72:.5);px=Math.sin(angle)*radius;py=Math.cos(angle)*radius;}
-    x=cx+px*scale;y=cy+py*scale;z=cz+(s.w-.5)*.025;fade=.9;size.setX(i,kind<6?(small?.85:1.15):(small?.45:.65));
+    if(small){const spin=t*(.7+clock*.08)+clock*.65,tilt=t*.5+clock*.8,rx=px*Math.cos(spin)-py*Math.sin(spin),ry=px*Math.sin(spin)+py*Math.cos(spin);x=cx+rx*Math.cos(tilt)*scale;y=cy+ry*scale;z=cz+rx*Math.sin(tilt)*scale+(s.w-.5)*.025;}else{x=cx+px*scale;y=cy+py*scale;z=cz+(s.w-.5)*.025;}fade=.9;size.setX(i,kind<6?(small?.85:1.15):(small?.45:.65));
    }
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
    if(theme===13&&s.body)fade*=.18;
