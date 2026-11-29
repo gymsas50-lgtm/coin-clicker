@@ -49,7 +49,7 @@ try{
   shoulder=THREE.MathUtils.damp(shoulder,shiftLock?.65:0,12,dt);
 
   if(document.body.matches('.login-open')){keys.clear();jumpRequested=false;}
-  if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){jumpRequested=false;verticalVelocity=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
+  if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){jumpRequested=false;verticalVelocity=0;walkBlend=0;airBlend=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
   if(punchHeld&&punchAge>=punchDuration)beginPunch();
   if(jumpRequested&&player.position.y<=.001)verticalVelocity=7.4;jumpRequested=false;
   if(player.position.y>0||verticalVelocity>0){player.position.y+=verticalVelocity*dt-14*dt*dt;verticalVelocity-=28*dt;if(player.position.y<=0){player.position.y=0;verticalVelocity=0;}}
@@ -75,7 +75,7 @@ try{
   applyPunchPose(player,punchAge,punchArm);
  }
 
- function prepareCamera(){if(player.userData.ragdollActive)target.set(player.position.x,player.position.y+1.05,player.position.z);else playerHead.getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
+ function prepareCamera(){target.set(player.position.x,player.position.y+1.705,player.position.z);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
  function render(){prepareCamera();if(!document.hidden)renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});

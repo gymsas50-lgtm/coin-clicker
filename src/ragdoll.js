@@ -4,8 +4,8 @@ export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hi
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
- let world=null,bodies=null,id=null,active=false,accumulator=0;
- function reset(){for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;world=null;bodies=null;active=false;accumulator=0;}
+ let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null;
+ function reset(){for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function initialize(hit,now){
   world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=32;world.solver.tolerance=1e-7;
   world.defaultContactMaterial.friction=.65;world.defaultContactMaterial.restitution=.035;world.defaultContactMaterial.contactEquationStiffness=1e7;world.defaultContactMaterial.contactEquationRelaxation=4;
@@ -28,7 +28,22 @@ export function createRagdoll(model){
   id=hit.id;accumulator=0;
  }
  return{update(hit,dt,now){
-  if(!hit||now>=hit.until){if(active){if(hit)model.position.copy(sampleKnockback(hit,hit.until,root));reset();}return false;}
+  if(!hit&&active)hit=lastHit;
+  if(!hit||hit.id===completedId)return false;
+  if(active&&lastHit&&hit.id!==lastHit.id){reset();}
+  lastHit=hit;
+  const recoverUntil=hit.recoverUntil||hit.until+320;
+  if(now>=hit.until||recoveryPoses){
+   if(!active)return false;
+   model.position.copy(sampleKnockback(hit,hit.until,root));model.rotation.y=hit.yaw;
+   if(now>=recoverUntil){completedId=hit.id;reset();return false;}
+   if(!recoveryPoses){recoveryPoses={};for(const[name,part]of Object.entries(parts))recoveryPoses[name]={position:part.position.clone(),quaternion:part.quaternion.clone()};world=null;bodies=null;}
+   model.userData.ragdollActive=true;model.userData.recovering=true;
+   recoveryProgress=Math.max(recoveryProgress,THREE.MathUtils.clamp((now-hit.until)/(recoverUntil-hit.until),0,1));
+   const u=recoveryProgress,blend=u*u*u*(u*(u*6-15)+10);
+   for(const[name,part]of Object.entries(parts)){const from=recoveryPoses[name];root.set(...canonical[name]);part.position.lerpVectors(from.position,root,blend);worldRotation.identity();part.quaternion.slerpQuaternions(from.quaternion,worldRotation,blend);}
+   return true;
+  }
   let justCreated=false;if(id!==hit.id||!world){initialize(hit,now);justCreated=true;}active=true;model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));model.rotation.y=hit.yaw;inverse.copy(model.quaternion).invert();
   if(!justCreated){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){world.step(1/240);accumulator-=1/240;}}
   for(const[name,body]of Object.entries(bodies)){const part=parts[name];worldPosition.set(body.position.x,body.position.y,body.position.z).sub(model.position).applyQuaternion(inverse);worldRotation.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);part.position.copy(worldPosition);part.quaternion.copy(inverse).multiply(worldRotation);}

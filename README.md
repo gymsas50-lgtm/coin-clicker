@@ -75,3 +75,7 @@ Ragdoll legs loosened: more hip swing/twist freedom, slight joint clearance, red
 ## v1.9.8
 
 Reliable combat requests: punch start sent immediately via authenticated /api/multiplayer/punch, independent from movement sync throttling, with sync fallback and shared sequence/cooldown deduplication. Accepted attack timers no longer canceled by reordered pose packets. Close frontal reach adjusted to 1.95. Server advertises combatVersion=2; visible warning if combat backend is outdated or requests fail. Ragdoll physics unchanged.
+
+## v1.9.9
+
+Stable ragdoll recovery: 320ms monotonic pose blend from final physical pose to canonical stance, root/yaw fixed through recovery, matching server control lock. Old remote interpolation history flushed once when recovery finishes. Camera anchor height stays consistent before/during/after ragdoll; locomotion blend reset during incapacitation. No instant mesh reset or replay of pre-ragdoll snapshots.
