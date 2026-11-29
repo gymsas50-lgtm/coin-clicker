@@ -1,3 +1,4 @@
+import {createDashEffects} from './dash-effects.js';
 import {barragePose,barrageStunPose} from './barrage.js';
 import {smoothArmPose} from './pose-smoothing.js';
 import {mountainColumns} from './mountain-terrain.js';
@@ -14,6 +15,7 @@ try{
 
  const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=new THREE.Fog(0xc5d5e2,45,170);
+ const dashEffects=createDashEffects(scene);
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,240);
  const ambient=new THREE.HemisphereLight(0xe8f2ff,0x777b72,2);scene.add(ambient);
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun,sun.target);
@@ -102,6 +104,6 @@ try{
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
  const ragdoll=createRagdoll(player);
  const multiplayer=initMultiplayer({scene,player});
- let lastFrame=performance.now(),physicsAccumulator=0;const physicsStep=1/120;function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);multiplayer.update(dt);physicsAccumulator=Math.min(.1,physicsAccumulator+dt);while(physicsAccumulator>=physicsStep){updatePlayer(physicsStep);physicsAccumulator-=physicsStep;}smoothArmPose(player,dt);for(const peer of multiplayer.peers.values())smoothArmPose(peer.avatar,dt);multiplayer.updateVisuals();render();}requestAnimationFrame(animate);
+ let lastFrame=performance.now(),physicsAccumulator=0;const physicsStep=1/120;function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);multiplayer.update(dt);physicsAccumulator=Math.min(.1,physicsAccumulator+dt);while(physicsAccumulator>=physicsStep){updatePlayer(physicsStep);physicsAccumulator-=physicsStep;}smoothArmPose(player,dt);for(const peer of multiplayer.peers.values())smoothArmPose(peer.avatar,dt);multiplayer.updateVisuals();const dashLeft=Math.max(0,(dashReadyAt-performance.now())/1000);document.querySelector('#dash-value').textContent=dashLeft>0?dashLeft.toFixed(1)+'s':'READY';document.querySelector('#dash-fill').style.width=((1-dashLeft/3)*100)+'%';dashEffects.update([player,...[...multiplayer.peers.values()].map(p=>p.avatar)],now);render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,multiplayer};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

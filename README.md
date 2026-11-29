@@ -443,3 +443,7 @@ Zombie attacks independently roll 25% for aerial-equivalent damage/launch withou
 ## v2.9.1
 
 Q dash follows camera-relative WASD direction or facing when idle. 0.22s at speed 26, 3s cooldown, no invulnerability or damage. Interrupted/blocked by ragdoll, stun, Barrage and respawn. Existing arena/character collision clamps retained.
+
+## v2.9.2
+
+Dash cooldown countdown/refill above aura bar. Dark fading body afterimages during fast non-ragdoll movement, local and remote; 280ms lifetime, 32-ghost cap, teleport filtering.
