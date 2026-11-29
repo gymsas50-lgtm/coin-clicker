@@ -487,3 +487,7 @@ In-Dev lightning now uses continuous transparent energy ribbon VFX rather than d
 ## v1.5.7
 
 In-Dev recoloured to animated orange-yellow gradients across cubes, body droplets, sparks, continuous energy bolts and lighting. Inventory/name colour updated. Geometry, inertia and independent 0.6s discharges unchanged.
+
+## v1.5.8
+
+Animated orange-yellow In-Dev overhead name via GPU sprite shader, keeping chance white. Inventory In-Dev cell has animated gradient fill/border/glow and gradient title; details title matches. Selection remains distinct. No per-frame canvas redraws.
