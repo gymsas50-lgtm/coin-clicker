@@ -4,9 +4,10 @@ export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hi
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
- let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null;
+ let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,grabConstraint=null,grabAnchor=null;
  function reset(){for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function physicsStep(hit){
+  if(grabConstraint&&world.time+(hit.grabStart||hit.start)/1000>=hit.start/1000){world.removeConstraint(grabConstraint);world.removeBody(grabAnchor);grabConstraint=null;grabAnchor=null;for(const body of Object.values(bodies)){body.velocity.set(hit.vx,hit.vy,hit.vz);body.angularVelocity.set(-hit.vz/48*12,5,hit.vx/48*12);}}
   world.step(1/240);
   if(!hit.aerial)return;
   // Brake the whole articulated body once the torso/head lands, not when a
@@ -33,15 +34,17 @@ export function createRagdoll(model){
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
   if(hit.severPart&&bodies[hit.severPart]){const loose=bodies[hit.severPart];loose.velocity.x+=3.5;loose.velocity.y+=4;loose.velocity.z-=2;loose.angularVelocity.set(8,5,-6);}
+  grabConstraint=null;grabAnchor=null;
+  if(hit.grabStart){grabAnchor=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC,collisionFilterGroup:0});grabAnchor.position.set(hit.x,hit.y+1.705,hit.z);world.addBody(grabAnchor);grabConstraint=new CANNON.PointToPointConstraint(bodies.Head,new CANNON.Vec3(0,.15,0),grabAnchor,new CANNON.Vec3(),1e5);world.addConstraint(grabConstraint);for(const body of Object.values(bodies))body.velocity.set(0,0,0);}
   // Catch up late-arriving hit descriptors without a sudden upright spawn.
-  const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)physicsStep(hit);
+  const catchup=Math.min(1.6,Math.max(0,(now-(hit.grabStart||hit.start))/1000));for(let i=0;i<Math.floor(catchup*240);i++)physicsStep(hit);
   id=hit.id;accumulator=0;
  }
  return{update(hit,dt,now){
   if(!hit&&active)hit=lastHit;
   if(!hit||hit.id===completedId)return false;
   if(active&&lastHit&&hit.id!==lastHit.id){
-   if(world&&!recoveryPoses&&!hit.severPart){
+   if(world&&!recoveryPoses&&!hit.severPart&&!hit.grab){
     // Re-hit a fallen body without recreating it in the upright spawn pose.
     for(const body of Object.values(bodies)){body.wakeUp();body.velocity.x+=hit.vx-lastHit.vx;body.velocity.z+=hit.vz-lastHit.vz;body.velocity.y=Math.max(body.velocity.y,hit.vy);if(hit.aerial){const speed=Math.hypot(hit.vx,hit.vz)||1;body.angularVelocity.set(hit.vz/speed*14,5,-hit.vx/speed*14);body.angularDamping=.18;body.linearDamping=.15;}}
     id=hit.id;accumulator=0;

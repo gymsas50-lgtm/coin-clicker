@@ -163,3 +163,7 @@ Move airborne kick to physical KeyF (works with Russian keyboard layout). Ignore
 ## v2.2.0
 
 Replace thin kick trail with full-size cyan translucent R6 afterimages. Capture six meshes in world space every 65ms, preserving exact limb poses and tumbling orientation; fade over 480ms. Shared source geometry, per-ghost material disposed, 80-ghost cap. Client-only.
+
+## v2.2.1
+
+Airborne held Space + LMB: zombie-only grab/throw. Arm reach animation, 500ms head physics constraint while victim ragdolls, release at 48 horizontal / 14 upward speed. Replicated server descriptor and grab target protection during hold. Existing aerial damage; F kick unchanged.

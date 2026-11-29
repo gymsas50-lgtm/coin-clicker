@@ -6,6 +6,8 @@ const mix=THREE.MathUtils.lerp;
 // Analytic, layered over the locomotion pose. No root/head position changes.
 export function applyPunchPose(model,age,armIndex){
  const torso=model.getObjectByName('Torso'),head=model.getObjectByName('Head');
+ if(armIndex===3){const w=ease(age/.1)*(1-ease((age-.62)/.28)),release=ease((age-.55)/.17);torso.rotation.set(-.1*w,.16*w,0);head.rotation.set(0,-.1*w,0);for(const name of ['Left Arm','Right Arm']){const arm=model.getObjectByName(name),side=name==='Left Arm'?-1:1;arm.rotation.set(w*mix(1.5,2.45,release),-side*.3*w,-side*.18*w);pivot.set(side*.54,1.44,0);offset.set(0,-.36,0).applyQuaternion(arm.quaternion);arm.position.copy(pivot).add(offset);}return;}
+
  const active=age>=0&&age<PUNCH_DURATION;age*=.64/PUNCH_DURATION;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
  if(armIndex===2){
   const wind=ease(age/.2),strike=ease((age-.2)/.085);
