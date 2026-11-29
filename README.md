@@ -507,3 +507,7 @@ Reworked bat choreography with five key poses: shoulder rest, load, snap, follow
 ## v3.0.7
 
 Bat swing lengthened to 0.78s with 0.32s server contact and 0.75s minimum attack interval. Right elbow angled outward instead of into head; wider windup, fast contact and distinct follow-through/recovery. Unarmed cadence unchanged.
+
+## v3.0.8
+
+Corrected screenshot-reported waist-level bat hold: raised hand outside shoulder and aligned bat horizontally rearward in character space. Updated matching windup and return keyframes.

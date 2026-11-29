@@ -13,11 +13,11 @@ export function applyPunchPose(model,age,armIndex){
   const t=active?age/.64:0;
   // Pose-to-pose choreography: shoulder rest, load, snap, follow-through, rest.
   const frames=[
-   [0,1.35,-.12,.55,0,1.48,.08,-.12],
-   [.34,1.6,-.85,.85,-.42,1.35,-.85,-.25],
+   [0,2.1,0,.8,0,1.5708,0,0],
+   [.34,2.25,-.5,.95,-.42,1.4,-.75,-.18],
    [.49,1.1,.65,.35,.58,-.22,1.12,.18],
    [.67,.95,.95,.3,.68,-.5,1.6,.25],
-   [1,1.35,-.12,.55,0,1.48,.08,-.12]
+   [1,2.1,0,.8,0,1.5708,0,0]
   ];
   let left=frames[0],right=frames[1];for(let i=1;i<frames.length;i++){right=frames[i];left=frames[i-1];if(t<=right[0])break;}
   const u=ease((t-left[0])/(right[0]-left[0])),v=i=>mix(left[i],right[i],u),twist=v(4);
