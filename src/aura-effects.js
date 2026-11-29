@@ -68,8 +68,8 @@ export function createAuraEffects(player){
      break;
     }
     case 10:q=a+Math.sin(t*2+s.u*8)*.2;r=(.38+s.w*.4)*(1-h*.85);x=Math.cos(q)*r;z=Math.sin(q)*r;y=.04+h*(2.1+Math.sin(a*5+t)*.3);break;
-    case 11:if(i%3!==0){q=a+t*.09;r=.66+(s.v-.5)*.05;x=Math.cos(q)*r;y=1.67+Math.sin(q)*r;z=-.4+(s.w-.5)*.035;}else{const ray=i%16,phase=ray*Math.PI/8+t*.09,dist=.78+s.u*.38*(.8+Math.sin(t*1.5+ray)*.15);x=Math.cos(phase)*dist;y=1.67+Math.sin(phase)*dist;z=-.4+(s.w-.5)*.025;}break;
-    case 12:if(i%7===0){q=a+t*.18;r=.95+Math.pow(s.u,3)*.48;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=-.38+(s.w-.5)*.15;}else if(i%3===0){q=a+t*.4;r=.92+(s.u-.5)*.05;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=-.38+(s.w-.5)*.08;}else{q=a+t*(i%2?-.45:.45);r=.65+s.w*.25;x=Math.cos(q)*r;y=1.05+Math.sin(q*2+t*.3)*.75+(s.v-.5)*.05;z=Math.sin(q)*r;}break;
+    case 11:if(i%3!==0){q=a+t*.09;r=.66+(s.v-.5)*.05;x=Math.cos(q)*r;y=1.67+Math.sin(q)*r;z=.4+(s.w-.5)*.035;}else{const ray=i%16,phase=ray*Math.PI/8+t*.09,dist=.78+s.u*.38*(.8+Math.sin(t*1.5+ray)*.15);x=Math.cos(phase)*dist;y=1.67+Math.sin(phase)*dist;z=.4+(s.w-.5)*.025;}break;
+    case 12:if(i%7===0){q=a+t*.18;r=.95+Math.pow(s.u,3)*.48;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=.4+(s.w-.5)*.15;}else if(i%3===0){q=a+t*.4;r=.92+(s.u-.5)*.05;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=.4+(s.w-.5)*.08;}else{q=a+t*(i%2?-.45:.45);r=.65+s.w*.25;x=Math.cos(q)*r;y=1.05+Math.sin(q*2+t*.3)*.75+(s.v-.5)*.05;z=Math.sin(q)*r;}break;
     case 13:{
      if(i%5<2){
       // Two counter-flowing orange streams wrap the avatar, shedding sparks.
