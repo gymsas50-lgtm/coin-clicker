@@ -323,3 +323,7 @@ Replaced controls hint above version with HH:MM world clock and DAY/DAWN/DUSK/NI
 ## v1.1.6
 
 Daytime (06:00–18:00) lasts 180 real seconds; nighttime (18:00–06:00) lasts 90 seconds. Full synchronized cycle 270 seconds, smooth lighting transitions retained.
+
+## v1.1.7
+
+Monster rework: Venom maw. Green/red particle-only breathing toothed maw behind shoulders, four rippling side tendrils, animated-arm claws, toxic ground veins, drifting venom and thorn crown. Keeps rarity 96, coloured lighting and full-body emissions.
