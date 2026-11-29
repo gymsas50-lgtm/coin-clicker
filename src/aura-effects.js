@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import {createTreeAuraEffects} from './tree-aura-effects.js';
 import {createNewAuraFields} from './new-aura-fields.js';
 import {createDeveloperField} from './developer-field.js';
 import {createDevEnergy} from './dev-energy.js';
 import {createDevCubeField} from './dev-cube-field.js';
 export function createAuraEffects(player,{quality=1}={}){
+ if(player.userData.treeAura)return createTreeAuraEffects(player,{quality});
  const group=new THREE.Group();group.name='Equipped particle aura';player.add(group);let points=null,seeds=[],theme=-1,time=0,rarity=0,label=null;
  const newFields=createNewAuraFields(player,group);
  const highlightMaterial=new THREE.MeshBasicMaterial({color:0xff912e,side:THREE.BackSide,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});

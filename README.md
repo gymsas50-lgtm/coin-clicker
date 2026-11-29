@@ -587,3 +587,7 @@ Shared-map personal gardens, one unique server-assigned slot per active session 
 ## v1.8.2
 
 Separate circular gardens distributed on two rings (radii 30/63) on an expanded 180×180 map. Branching trees with exposed roots and layered shaded crowns; curved stepping-stone paths, flower beds, shrubs, lanterns and stone rim. Repeated decorations instanced. All player progress reset to nickname save epoch v4 (v1–v3 removed on load); Developer entitlement retained. Server/client bounds and spawn locations updated together.
+
+## v1.8.3 — tree-native aura redesign
+
+All 23 auras now have dedicated tree-native VFX: root patterns, sap/trunk effects, canopy blossoms, orbiting motifs and distinct rare themes. No humanoid shell, clothes, gloves or doll hat in tree effects. Tree canopy tint follows selected aura. doll butterflies/flowering canopy, ERROR corruption/tree jitter, time clocks, sleep moon/history trail, In-Dev independent cubes/energy, Developer world-tree crown/crystals/ascending blue energy. Dedicated particle renderer uses one points batch (1200–6800 full-quality particles), capped 40 Hz and skips offscreen uploads. Names/odds, economy and saves unchanged.
