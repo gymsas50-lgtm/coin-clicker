@@ -119,3 +119,7 @@ Double aerial hit horizontal launch from 17 to 34 units/s; analytic horizontal t
 ## v2.0.9
 
 Zombie hits emit deterministic red droplet bursts, larger on lethal hits. Server chooses one arm/leg/head to sever at zero HP. Ragdoll omits that joint and gives loose part separate velocity/spin; loose part excluded from root COM correction, retained with corpse. Player visuals unchanged.
+
+## v2.1.0
+
+Fivefold zombie blood bursts (70 / 210 lethal), droplets leave persistent instanced floor stains (2000 circular buffer, oldest replaced). Severed torso socket drips for 20 seconds following live torso transform; 900 airborne droplet cap. Visual client-only change; stains last for page session, not persisted to server/disk.
