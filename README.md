@@ -475,3 +475,7 @@ Dash cooldown reduced to 1.5 seconds on client/server and HUD refill.
 ## v2.9.9
 
 Brief distance/force-scaled camera shake for strong combat and hard terrain impacts. Perfect dash strongest; ordinary steps/jumps/Barrage ticks excluded. Capped non-stacking amplitude, smooth decay, respects reduced-motion preference.
+
+## v3.0.0
+
+Very hard rock collisions (normal impact speed >=30) shake every observing player regardless of distance. Other impacts retain distance falloff; reduced-motion preference still respected.
