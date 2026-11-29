@@ -231,3 +231,7 @@ Shared knockback trajectory now has low aerial drag .25 until analytic ground co
 ## v2.3.8
 
 Player nameplates show kill : players/zombies above nickname; player count blue, zombie count green. Server awards once on lethal contact, session-scoped counts replicated, survive player revive/page resume but not server reset. PvP damage rules unchanged (currently zero). No kill labels on NPCs.
+
+## v2.3.9
+
+10 living zombies. Unengaged zombies wander at .8 units/s, biased toward nearest active player; pursuit retains 22-unit detection. Cluster supervisor reloads worker on server.js change with memory snapshot/restore of sessions, NPCs and serial. Fast updater fetches matched page/backend revision and validates server syntax. Launcher avoids force-killing supervised backend. One-time installation/restart required; Windows launcher changes not tested on Windows.

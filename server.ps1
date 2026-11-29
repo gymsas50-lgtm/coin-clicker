@@ -55,7 +55,9 @@ try {
                     if ($LASTEXITCODE -ne 0) { throw 'Invalid server update' }
                     $dest=Join-Path $root 'server.js'
                     $serverChanged=(-not (Test-Path $dest)) -or ((Get-FileHash $dest).Hash -ne (Get-FileHash $codeTemp).Hash)
-                    if ($serverChanged -and $child -and -not $child.HasExited) { Stop-Process -Id $child.Id -Force; $child.WaitForExit(); $child=$null }
+                    $supervised=$false
+                    if ($child -and -not $child.HasExited) { try { $health=Invoke-RestMethod -Uri 'http://127.0.0.1:3000/health' -TimeoutSec 2; $supervised=($health.supervised -eq $true) } catch {} }
+                    if ($serverChanged -and -not $supervised -and $child -and -not $child.HasExited) { Stop-Process -Id $child.Id -Force; $child.WaitForExit(); $child=$null }
                     if ($serverChanged) { Copy-Item $codeTemp $dest -Force }
                     $gameDest=Join-Path $root 'index.html'
                     if (-not (Test-Path $gameDest)) { Copy-Item $gameTemp $gameDest -Force } elseif ((Get-FileHash $gameDest).Hash -ne (Get-FileHash $gameTemp).Hash) { [IO.File]::Replace($gameTemp,$gameDest,(Join-Path $root 'index.previous.html')) }
