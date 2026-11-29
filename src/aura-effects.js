@@ -62,13 +62,13 @@ export function createAuraEffects(player,{quality=1}={}){
     else if(vParticleShape<6.5){float yy=p.y*.8;float width=.31*(1.0-smoothstep(-.1,.8,yy));float d=length(vec2(p.x/max(.07,width), (yy+.15)*1.55));mask=(1.0-smoothstep(.82,1.0,d))*.95;}
     else if(vParticleShape<7.5){float d=max(abs(p.x)*.866+p.y*.5,-p.y);mask=(1.0-smoothstep(.4,.49,d))*.92;}
     else if(vParticleShape<8.5){float outer=1.0-smoothstep(.62,.72,radius);float inner=smoothstep(.43,.51,length(p-vec2(.24,.04)));mask=outer*inner*.9;}
-    else if(vParticleShape<9.5){mask=(1.0-smoothstep(.64,.73,radius))*smoothstep(.42,.5,radius)*.9;}else{float petal=.48+.23*cos(atan(p.y,p.x)*5.0);mask=1.0-smoothstep(petal-.06,petal+.04,radius);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,.87,.58),1.0-smoothstep(.12,.22,radius));}
+    else if(vParticleShape<9.5){mask=(1.0-smoothstep(.64,.73,radius))*smoothstep(.42,.5,radius)*.9;}else{float flower=1.0-smoothstep(.16,.20,radius);for(int petal=0;petal<5;petal++){float angle=float(petal)*6.2831853/5.0;vec2 center=vec2(cos(angle),sin(angle))*.35;flower=max(flower,1.0-smoothstep(.22,.27,length(p-center)));}mask=flower;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,.78,.22),1.0-smoothstep(.13,.18,radius));}
     diffuseColor.a *= mask;
     if(diffuseColor.a<0.003)discard;
    `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
   };
-  material.customProgramCacheKey=()=> 'shaped-aura-particles-v6';
+  material.customProgramCacheKey=()=> 'shaped-aura-particles-v7';
   for(const key of ['position','particleAlpha','particleSize'])geometry.attributes[key].setUsage(THREE.DynamicDrawUsage);if(index===17||index===13||index===19||index>=20)geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,0),12);points.frustumCulled=true;group.add(points);update(0);
  }

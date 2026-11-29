@@ -567,3 +567,7 @@ doll butterfly effects strengthened: denser, larger, longer-lived pink/blue trai
 ## v1.7.7
 
 doll: body-emitted five-petal flower particles without positional lag; butterflies and star trails have smoothed world-position and rotation inertia. Hat remains directly attached. Existing particle budget retained.
+
+## v1.7.8
+
+doll orbiting flowers now share butterfly inertia. Body flower particles enlarged and rendered with five rounded petals and golden centers, not pointed stars. Body emitters and hat still have no anchor lag.
