@@ -263,3 +263,7 @@ Fix blood particle ReferenceError (moveTime was scoped only to debris simulation
 ## v2.4.6
 
 Every ragdoll landing emits debris and dust, no minimum speed cutoff. Counts scale with impact speed: 10+floor(1.25*speed) chunks (cap120), 6+floor(.8*speed) dust (cap80). Size/throw intensity also scales; 1800 active safety cap. Existing settled debris lifetime retained. Client-only.
+
+## v2.4.7
+
+Batched low-poly mountain rim and physical rock boundary. Ragdoll terrain contact events drive repeated debris bursts with 180ms cooldown, including rebounds. Rock impacts produce 3.5x chunk size, 1.8x dust size and more dust. Boundary trajectory reflects consistently on server/client. Floor restitution .24 enables physical rebounds.
