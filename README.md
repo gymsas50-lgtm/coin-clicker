@@ -111,3 +111,7 @@ Align horizontal rigidbody center of mass to authoritative knockback root every 
 ## v2.0.7
 
 Aerial ragdolls brake angular and horizontal rigidbody velocity when torso/head contacts ground at low vertical speed. Applied every 240Hz step, including late snapshot catchup. Airborne tumbling retained; ground angular damping raised to prevent spinning in place after landing.
+
+## v2.0.8
+
+Double aerial hit horizontal launch from 17 to 34 units/s; analytic horizontal travel doubles (unless map boundary clamps). Height, spin, damage and normal punches unchanged. Server-side change.
