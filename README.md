@@ -463,3 +463,7 @@ Perfect dash strike: punch in initial 100ms dash window with close frontal targe
 ## v2.9.6
 
 Dash punch target selection uses forward swept dash corridor from attack origin, not post-windup position beyond the target. Closest single target only, normal punches unchanged.
+
+## v2.9.7
+
+Hide player model/nameplate and arm flame during dash, retain dark trail. Replicate dashUntil for observers. Visibility restores after dash or interruption; no invulnerability.
