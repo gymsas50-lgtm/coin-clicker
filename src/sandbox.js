@@ -1,3 +1,4 @@
+import {smoothArmPose} from './pose-smoothing.js';
 import {mountainColumns} from './mountain-terrain.js';
 import * as THREE from 'three';
 import {createRagdoll} from './ragdoll.js';
@@ -91,6 +92,6 @@ try{
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
  const ragdoll=createRagdoll(player);
  const multiplayer=initMultiplayer({scene,player});
- let lastFrame=performance.now(),physicsAccumulator=0;const physicsStep=1/120;function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);multiplayer.update(dt);physicsAccumulator=Math.min(.1,physicsAccumulator+dt);while(physicsAccumulator>=physicsStep){updatePlayer(physicsStep);physicsAccumulator-=physicsStep;}multiplayer.updateVisuals();render();}requestAnimationFrame(animate);
+ let lastFrame=performance.now(),physicsAccumulator=0;const physicsStep=1/120;function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);multiplayer.update(dt);physicsAccumulator=Math.min(.1,physicsAccumulator+dt);while(physicsAccumulator>=physicsStep){updatePlayer(physicsStep);physicsAccumulator-=physicsStep;}smoothArmPose(player,dt);for(const peer of multiplayer.peers.values())smoothArmPose(peer.avatar,dt);multiplayer.updateVisuals();render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,multiplayer};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

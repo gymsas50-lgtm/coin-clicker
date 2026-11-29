@@ -331,3 +331,7 @@ Reduce rock debris size multiplier 3.5 to 1.7, dust and ground debris unchanged.
 ## v2.6.3
 
 Rebuild hand aura with GPU-animated local flame/shape instances (per-frame time uniforms, no 30Hz matrix stepping), smooth hand-velocity lag and independently emitted world-space embers. Seeded variable lifetimes, soft fade edges and gentle drift instead of synchronous spinning. Stage colors, arm-only coverage and density preserved.
+
+## v2.6.4
+
+Render-stage arm position/quaternion damping for local/remote standing avatars, bypass ragdolls. Aura emitter follows arm world transform with smooth rotational lag instead of rigid parenting. World-up buoyancy transformed into emitter space, curved lateral drift and stronger nonlinear swing trail.
