@@ -251,3 +251,7 @@ New page release resets server world: sessions/counters/health/charge, NPC corps
 ## v2.4.3
 
 Landing VFX on ragdoll ground impact: chunky dirt/grass debris with ballistic trajectories, expanding soft dust sprites, intensity scaled by impact speed. Matches analytic landing time/location, once per hit, no stale snapshot bursts, max 420 particles and disposable dust materials. Shared debris geometry/materials. Client-only.
+
+## v2.4.4
+
+Richer landings: 44 debris chunks +32 dust puffs, debris settles and stops moving/rotating at ground, stays up to 22s with final 2.2s shrink. Dust larger/denser, 3.2s lifetime. 1400-particle safety cap, shared geometry/materials.
