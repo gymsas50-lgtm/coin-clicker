@@ -475,3 +475,7 @@ In-Dev cubes now have independent staggered strike phases (slightly randomized o
 ## v1.5.4
 
 Auto-equip correction: only genuinely undiscovered aura types auto-equip. Known drops never replace equipped aura, even if rarer than the currently worn one. Uses persisted discovery history plus current ownership check; legacy saves seed history from owned copies.
+
+## v1.5.5
+
+In-Dev cube field follows a damped world position and rotation, visibly trailing movement/turns and catching up. Cube discharges keep independent 0.6s cadence; red body droplets stay directly attached without inertia.
