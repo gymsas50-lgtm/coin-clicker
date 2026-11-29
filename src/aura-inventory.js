@@ -10,8 +10,8 @@ export function pickAura(random=Math.random){
 }
 export function pickLuckyAura(random=Math.random){const first=pickAura(random),second=pickAura(random);return second.denominator>first.denominator?second:first;}
 export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
- const counts=Object.fromEntries(AURAS.map(a=>[a.name,1]));
- let nextItemId=1;const items=AURAS.map(a=>({id:nextItemId++,aura:a.name,rolledAt:0,testGrant:true}));
+ const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
+ let nextItemId=1;const items=[];
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
  const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null,tab='auras';
