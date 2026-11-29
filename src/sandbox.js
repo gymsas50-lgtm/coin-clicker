@@ -36,11 +36,11 @@ try{
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
  let punchHeld=false;let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
- function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<(punchArm===3?.9:punchDuration)||player.userData.ragdollActive)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=kick?2:keys.has('Space')&&player.position.y>.08?3:nextPunchArm;if(!kick)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
+ function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<punchDuration||player.userData.ragdollActive)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=kick?2:nextPunchArm;if(!kick)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
  renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open'))return;punchHeld=true;beginPunch();});
  addEventListener('pointerup',e=>{if(e.button===0)punchHeld=false;});addEventListener('pointercancel',()=>{punchHeld=false;});addEventListener('blur',()=>{punchHeld=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)punchHeld=false;});
 
- addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.login-open')){if(e.code==='Space'){keys.add('Space');if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
+ addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
  addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.body.matches('.login-open'))return;e.preventDefault();if(player.position.y>.08)beginPunch(true);});
  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();jumpRequested=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();jumpRequested=false;}});
  function setShiftLock(enabled){shiftLock=enabled;document.body.classList.toggle('shift-locked',enabled);document.dispatchEvent(new Event('shiftlockchange'));if(!enabled){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}}
@@ -51,15 +51,14 @@ try{
 
   if(document.body.matches('.login-open')){keys.clear();jumpRequested=false;}
   if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){jumpRequested=false;verticalVelocity=0;walkBlend=0;airBlend=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
-  if(punchHeld&&punchAge>=(punchArm===3?.9:punchDuration))beginPunch();
+  if(punchHeld&&punchAge>=punchDuration)beginPunch();
   if(jumpRequested&&player.position.y<=.001)verticalVelocity=7.4;jumpRequested=false;
   if(player.position.y>0||verticalVelocity>0){player.position.y+=verticalVelocity*dt-14*dt*dt;verticalVelocity-=28*dt;if(player.position.y<=0){player.position.y=0;verticalVelocity=0;}}
-  const grabHolding=punchArm===3&&punchAge<.75;
-  const x=Number(!grabHolding&&keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+  const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
   previousPlayerPosition.copy(player.position);
-  if(moving&&!grabHolding){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-18*dt));}
+  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-18*dt));}
   // Horizontal capsule separation: avatars cannot pass straight through one another.
   for(const peer of multiplayer.peers.values()){const other=peer.avatar.position;if(peer.avatar.userData.ragdollActive||Math.abs(player.position.y-other.y)>1.65)continue;const dx=player.position.x-other.x,dz=player.position.z-other.z,d=Math.hypot(dx,dz),min=.65;if(d<min){const push=min-d;player.position.x+=(d>.0001?dx/d:1)*push;player.position.z+=(d>.0001?dz/d:0)*push;}}
   player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);
