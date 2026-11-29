@@ -315,3 +315,7 @@ Temporary acediadelay test hook keeps maximum charge on each authoritative comba
 ## v2.5.9
 
 Remove max-charge full dismemberment. Zombie lethal hits at any stage detach just one random limb/head. Player death behavior unchanged.
+
+## v2.6.0
+
+Dead ragdolls lodge torso in rock on physical impact or boundary reflection, retain fallen limbs and terrain VFX. Living targets bounce normally. Zombie corpse remains until timed removal, player corpse until recovery/revival. Client-only.
