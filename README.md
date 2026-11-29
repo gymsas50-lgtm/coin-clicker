@@ -407,3 +407,7 @@ Living ragdolls wait for physical ground settle then a full second before standi
 ## v2.8.2
 
 One-second grounded recovery delay is player-only. Zombies restored to previous timed recovery on server and renderer. Ground spin damping unchanged.
+
+## v2.8.3
+
+Player revival occurs three seconds after death for punch, Barrage, fall and wall kills; independent of recovery animation duration.
