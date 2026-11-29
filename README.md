@@ -343,3 +343,7 @@ Aura base exactly follows rendered arm transform without emitter position/rotati
 ## v2.6.6
 
 Remove nickname-based unlimited max-power test grant. acediadelay now starts at zero charge and progresses normally, like other players. Release world reset clears old test charge.
+
+## v2.6.7
+
+Enable character depth occlusion for aura flame and detached embers: arm-only emission no longer overlays torso, legs or head through geometry. Client-only.
