@@ -491,3 +491,7 @@ In-Dev recoloured to animated orange-yellow gradients across cubes, body droplet
 ## v1.5.8
 
 Animated orange-yellow In-Dev overhead name via GPU sprite shader, keeping chance white. Inventory In-Dev cell has animated gradient fill/border/glow and gradient title; details title matches. Selection remains distinct. No per-frame canvas redraws.
+
+## v1.5.9
+
+acediadelay nickname suffix changed to [Developer] with an animated cyan/blue GPU gradient, nickname stays white and rolls remain unchanged. Shared local/remote label code. sleeplesspossession retains red [in-dev]. Cosmetic nickname badge only, no new permissions.
