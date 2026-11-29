@@ -167,3 +167,7 @@ Replace thin kick trail with full-size cyan translucent R6 afterimages. Capture 
 ## v2.2.2
 
 Remove held-Space airborne head grab/throw. Restore regular airborne LMB punches, keep F kick and full-body cyan afterimages.
+
+## v2.2.3
+
+Aerial LMB punch impact and full-body afterimage trail now red; F kick remains cyan. Add one empty bottom-centered slot marked 1, with health HUD above it. Visual-only, no server changes.
