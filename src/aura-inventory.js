@@ -9,8 +9,8 @@ export function pickAura(random=Math.random){
  return AURAS.at(-1);
 }
 export function initAuraInventory({onEquip=()=>{}}={}){
- const counts=Object.fromEntries(AURAS.map(a=>[a.name,1]));
- let nextItemId=1;const items=AURAS.map(a=>({id:nextItemId++,aura:a.name}));
+ const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
+ let nextItemId=1;const items=[];
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
  const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0;
@@ -32,7 +32,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
    const state=document.createElement('span');state.className='slot-state';state.textContent=equipped===item.id?'EQUIPPED':'EQUIP';
    row.dataset.itemId=String(item.id);row.dataset.aura=a.name;button.append(icon,name,odds,state);button.addEventListener('click',()=>{equipped=equipped===item.id?null:item.id;onEquip(equipped?a:null,equipped?index:-1);render();});row.append(button);list.append(row);
   }
-  const slots=Math.max(16,Math.ceil((owned.length+1)/4)*4);for(let i=owned.length;i<slots;i++){const empty=document.createElement('div');empty.className='aura-slot empty-slot';empty.setAttribute('aria-hidden','true');list.append(empty);}
+  const slots=Math.max(36,Math.ceil((owned.length+9)/9)*9);for(let i=owned.length;i<slots;i++){const empty=document.createElement('div');empty.className='aura-slot empty-slot';empty.setAttribute('aria-hidden','true');list.append(empty);}
  }
  function setOpen(open){panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
