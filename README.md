@@ -139,3 +139,7 @@ Dead zombies removed at death+80s: 60s wait, 5s fade to black, 15s fully black. 
 ## v2.1.4
 
 Allow validated punches against living ragdolled/recovering targets. Each hit applies normal damage rules, renewed knockback and ragdoll timer. Dead/zero-health targets excluded. Active non-severing re-hits preserve existing physical pose rather than resetting upright.
+
+## v2.1.5
+
+Airborne strong punches can reach airborne ragdolls: horizontal range 3.2 and vertical tolerance 4.5 (ground unchanged 1.95 / 1.25). Facing, cooldown, alive-target validation, doubled aerial damage and renewed launch retained.
