@@ -279,3 +279,7 @@ Rebalance landings toward visible earth chunks: 80+2*speed debris capped at 220,
 ## v2.5.0
 
 Fix overlarge minimum debris burst. Nonlinear impact scaling: force=clamp((speed-2)/28), debris 4+floor(force²*100+max(0,speed-30)), cap180. Small contacts only a few chunks/one dust puff, large impacts retain large bursts. Minimum size intensity lowered .8 to .4.
+
+## v2.5.1
+
+Terrain impact VFX combine contact speed, accumulated horizontal root travel and launch speed. Carry contribution ramps over first 12 units and decays on repeated contacts. Higher debris cap240 and size intensity3.5 for long powerful throws; weak short falls retain small bursts. Client-only.
