@@ -1,3 +1,4 @@
+import {applyCameraShake} from './camera-shake.js';
 import {createDashEffects} from './dash-effects.js';
 import {barragePose,barrageStunPose} from './barrage.js';
 import {smoothArmPose} from './pose-smoothing.js';
@@ -93,7 +94,7 @@ try{
  }
 
  function prepareCamera(){target.set(player.position.x,player.position.y+1.705,player.position.z);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
- function render(){prepareCamera();if(!document.hidden)renderer.render(scene,camera);}
+ function render(){prepareCamera();applyCameraShake(camera);if(!document.hidden)renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
  document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);if(shiftLock)player.rotation.y=yaw;});

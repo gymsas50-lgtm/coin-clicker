@@ -1,0 +1,4 @@
+import * as THREE from 'three';
+let strength=0,until=0,start=0;const seen=new Map();
+export function shakeImpact(key,amount,duration=180){if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const now=performance.now();if(seen.has(key))return;seen.set(key,now);for(const[id,time]of seen)if(now-time>10000)seen.delete(id);strength=Math.min(.2,Math.max(strength,amount));start=now;until=now+duration;}
+export function applyCameraShake(camera){const now=performance.now();if(now>=until){strength=0;return;}const u=(until-now)/Math.max(1,until-start),a=strength*u*u,t=now*.001;const offset=new THREE.Vector3(Math.sin(t*113)*a,Math.sin(t*137+1.3)*a*.7,0).applyQuaternion(camera.quaternion);camera.position.add(offset);camera.rotateZ(Math.sin(t*97)*a*.035);camera.updateMatrixWorld();}

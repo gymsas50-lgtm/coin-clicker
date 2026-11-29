@@ -471,3 +471,7 @@ Hide player model/nameplate and arm flame during dash, retain dark trail. Replic
 ## v2.9.8
 
 Dash cooldown reduced to 1.5 seconds on client/server and HUD refill.
+
+## v2.9.9
+
+Brief distance/force-scaled camera shake for strong combat and hard terrain impacts. Perfect dash strongest; ordinary steps/jumps/Barrage ticks excluded. Capped non-stacking amplitude, smooth decay, respects reduced-motion preference.
