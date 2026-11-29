@@ -21,13 +21,33 @@ export function createAuraEffects(player){
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
+  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,4,3,0],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,2,3,0],[5,5,4,2],[1,3,2,0]],shapes=new Float32Array(count),angles=new Float32Array(count);
+  seeds.forEach((s,i)=>{shapes[i]=shapeMixes[index][i%4];angles[i]=s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
+  geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   material.onBeforeCompile=shader=>{
-   shader.vertexShader='attribute float particleSize; attribute float particleAlpha; varying float vParticleAlpha;\n'+shader.vertexShader;
-   shader.vertexShader=shader.vertexShader.replace('void main() {','void main() { vParticleAlpha = particleAlpha;').replace('gl_PointSize = size;','gl_PointSize = size * particleSize;');
-   shader.fragmentShader='varying float vParticleAlpha;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
+   shader.vertexShader='attribute float particleSize; attribute float particleAlpha; attribute float particleShape; attribute float particleAngle; varying float vParticleAlpha; varying float vParticleShape; varying float vParticleAngle;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('void main() {','void main() { vParticleAlpha = particleAlpha; vParticleShape = particleShape; vParticleAngle = particleAngle;').replace('gl_PointSize = size;','gl_PointSize = size * particleSize;');
+   shader.fragmentShader='varying float vParticleAlpha; varying float vParticleShape; varying float vParticleAngle;\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_particle_fragment>',`
+    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    float cs=cos(vParticleAngle),sn=sin(vParticleAngle);
+    p=mat2(cs,-sn,sn,cs)*p;
+    float radius=length(p),mask=0.0;
+    if(vParticleShape<0.5){mask=exp(-radius*radius*5.0)*(1.0-smoothstep(0.8,1.0,radius));}
+    else if(vParticleShape<1.5){
+     float angle=atan(p.y,p.x);float edge=.42+.43*pow(.5+.5*cos(angle*5.0),2.0);
+     mask=(1.0-smoothstep(edge-.05,edge+.015,radius))*(.55+.45*exp(-radius*radius*4.0));
+    }else if(vParticleShape<2.5){mask=(1.0-smoothstep(.65,.75,abs(p.x)+abs(p.y)))*(.65+.35*exp(-radius*radius*4.0));}
+    else if(vParticleShape<3.5){float edge=min(abs(p.x),abs(p.y));mask=(1.0-smoothstep(.06,.14,edge))*(1.0-smoothstep(.18,.9,max(abs(p.x),abs(p.y))));}
+    else if(vParticleShape<4.5){float d=length(vec2(p.x*4.0,p.y));mask=(1.0-smoothstep(.4,.9,d))*exp(-abs(p.x)*3.0);}
+    else{float d=max(abs(p.x),abs(p.y));mask=(1.0-smoothstep(.43,.51,d))*.85;}
+    diffuseColor.a *= mask;
+    if(diffuseColor.a<0.003)discard;
+   `);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
   };
-  material.customProgramCacheKey=()=> 'lifetime-aura-particles-v2';
+  material.customProgramCacheKey=()=> 'shaped-aura-particles-v3';
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';points.frustumCulled=false;group.add(points);update(0);
  }
  function update(dt){if(!points)return;time+=dt;if(theme===13){highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
