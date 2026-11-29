@@ -275,3 +275,7 @@ Replace cone mountains and plain wall with instanced stepped 8-unit voxel mounta
 ## v2.4.9
 
 Rebalance landings toward visible earth chunks: 80+2*speed debris capped at 220, larger .2–.5 base chunks. Dust reduced to 5+.18*speed capped16 (rock 10+.35*speed capped30), smaller and more transparent so debris stays visible.
+
+## v2.5.0
+
+Fix overlarge minimum debris burst. Nonlinear impact scaling: force=clamp((speed-2)/28), debris 4+floor(force²*100+max(0,speed-30)), cap180. Small contacts only a few chunks/one dust puff, large impacts retain large bursts. Minimum size intensity lowered .8 to .4.
