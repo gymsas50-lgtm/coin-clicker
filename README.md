@@ -175,3 +175,7 @@ Aerial LMB punch impact and full-body afterimage trail now red; F kick remains c
 ## v2.2.4
 
 Clean bottom health bar without HEALTH label/panel, centered current/max text inside. All nameplates include current/max health within taller bar, damped fill and trailing damage layer; texture redraws only when rounded display state changes. Client-only.
+
+## v2.2.5
+
+White damage trails overhead and local HUD. Server power: ground-hit kill gives one stack (cap 5), next successful aerial hit/kick consumes all, +25% damage/horizontal knockback per stack, vertical lift scales sqrt(boost). Misses keep charge, player revive resets it. Replicated power renders gold/white hand particles with intensity per stack.
