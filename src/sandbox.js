@@ -52,10 +52,11 @@ try{
  }
 
  function render(){player.getObjectByName('Head').getWorldPosition(target);sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
- renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==0||document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
+ renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+ renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
  document.addEventListener('mousemove',e=>{if(!dragging||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);render();});
  function stopOrbit(){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}
- addEventListener('pointerup',e=>{if(e.button===0)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',stopOrbit);
+ addEventListener('pointerup',e=>{if(e.button===2)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',stopOrbit);
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement)dragging=false;});
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance+e.deltaY*.004,2.5,8);render();},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();

@@ -227,3 +227,7 @@ Auto Roll starts automatically on successful nickname login (can be disabled man
 ## v0.9.2
 
 Removed solid aura ornaments; particle effects retained. Camera orbits the head position. Aura name/chance is fixed immediately above nickname. Saved nicknames log in automatically; private per-tab sessions resume across reloads, disconnected players expire via heartbeat timeout. Inventory progress remains unsaved.
+
+## v0.9.3
+
+Camera orbit and pressed cursor now use held right mouse button instead of left. Suppress context menu on game canvas; left clicks remain available for UI.
