@@ -447,3 +447,7 @@ Q dash follows camera-relative WASD direction or facing when idle. 0.22s at spee
 ## v2.9.2
 
 Dash cooldown countdown/refill above aura bar. Dark fading body afterimages during fast non-ragdoll movement, local and remote; 280ms lifetime, 32-ghost cap, teleport filtering.
+
+## v2.9.3
+
+Punch begun during dash launches its target along locked dash direction with minimal vertical lift and a black trail. Launch speed 11+1.1 per aura stack; ground friction limits distance. Server dash window/cooldown tracks client activation, no extra charge consumption.

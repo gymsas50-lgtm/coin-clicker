@@ -7,7 +7,7 @@ const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
  let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,flightDistance=0,contactCount=0,previousRoot=null,lastTerrainSegment=null,lastWallEffect=-Infinity,stuckRoot=null,wallPending=null,groundRest=0,settled=false,settledAt=null,recoveryStart=null,simulatedSteps=0;
- function reset(){settledAt=null;recoveryStart=null;stuckRoot=null;wallPending=null;model.userData.wallStuck=false;for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
+ function reset(){model.userData.dashStrikeTrail=false;settledAt=null;recoveryStart=null;stuckRoot=null;wallPending=null;model.userData.wallStuck=false;for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function physicsStep(hit){
   if(settled)return;
   world.step(1/240);
@@ -48,7 +48,7 @@ export function createRagdoll(model){
   if(!hit||hit.id===completedId)return false;
   // Every viewer starts a new server hit from the same canonical state.
   if(active&&lastHit&&hit.id!==lastHit.id)reset();
-  lastHit=hit;
+  lastHit=hit;model.userData.dashStrikeTrail=!!hit.dashStrike&&now<hit.until;
   // Recovery is authoritative: the server already includes landing and
   // the player-only grounded delay. Never add a viewer-local settle gate.
   if(!hit.dead&&!model.userData.deadState&&now>=hit.until)recoveryStart=hit.until;
