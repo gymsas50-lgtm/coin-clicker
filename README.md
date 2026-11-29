@@ -39,3 +39,7 @@ Fix RMB orbit cursor: preserve its screen position while pointer lock captures r
 ## v1.8.9
 
 Responsive movement: fixed 120 Hz simulation, immediate facing/stride response and no animation drift after release. Tighter jump (gravity 28, impulse 7.4, near-original height), horizontal avatar capsule separation. Remote avatars retain snapshot interpolation but remove extra position/yaw/limb damping; interpolation delay 75ms instead of 140ms, sync interval approximately 60ms. Camera zoom/Shift Lock and RMB cursor behavior retained. This is a kinematic character controller, not a full rigid-body engine.
+
+## v1.9.0
+
+Restore smooth visual facing, walk/jump blending and limb poses; mild remote movement interpolation smoothing. Retain fixed 120 Hz controller, precise input/stop, gravity 28 / jump impulse 7.4, avatar separation and reduced network buffering. Visual damping does not add horizontal movement drift.

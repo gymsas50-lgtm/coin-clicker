@@ -47,17 +47,17 @@ try{
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
   previousPlayerPosition.copy(player.position);
-  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y=angle;}
+  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-18*dt));}
   // Horizontal capsule separation: avatars cannot pass straight through one another.
   for(const peer of multiplayer.peers.values()){const other=peer.avatar.position;if(Math.abs(player.position.y-other.y)>1.65)continue;const dx=player.position.x-other.x,dz=player.position.z-other.z,d=Math.hypot(dx,dz),min=.65;if(d<min){const push=min-d;player.position.x+=(d>.0001?dx/d:1)*push;player.position.z+=(d>.0001?dz/d:0)*push;}}
   player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);
   if(shiftLock)player.rotation.y=yaw;
   const travelled=Math.hypot(player.position.x-previousPlayerPosition.x,player.position.z-previousPlayerPosition.z),actualSpeed=dt>0?Math.min(4.5,travelled/dt):0,airborne=player.position.y>.002;
-  walkBlend=actualSpeed/4.5;
-  airBlend=airborne?1:0;
+  walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,14,dt);
+  airBlend=THREE.MathUtils.damp(airBlend,airborne?1:0,airborne?16:20,dt);
   if(!airborne)walkPhase+=travelled*3.1;
   limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
-   limb.rotation.x=angle;
+   limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,angle,24,dt);
    limb.position.y=(arm?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;
   });
  }
