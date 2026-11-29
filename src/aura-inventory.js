@@ -49,17 +49,20 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
  roll.addEventListener('click',()=>{
   if(busy||document.body.classList.contains('login-open'))return;clearTimeout(autoTimer);busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
-  const boosted=(rollCount+1)%10===0,aura=boosted?pickLuckyAura():pickAura(),duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
+  const boosted=(rollCount+1)%10===0,aura=boosted?pickLuckyAura():pickAura(),duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let finished=false,completionTimer;let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
   clearTimeout(resultTimer);result.hidden=false;result.classList.remove('settling','revealed');result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='';resultStatus.textContent='';resultChance.textContent='';resultName.textContent='';
   function frame(now){
+   if(finished)return;
    const elapsed=now-start,progress=Math.min(1,elapsed/duration);roll.style.setProperty('--cooldown',String(1-progress));
    if(progress>=.93&&progress<1)result.classList.add('settling');
    if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultName.style.color=preview.color;resultChance.textContent='';resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
    if(progress<1){requestAnimationFrame(frame);return;}
+   finished=true;clearTimeout(completionTimer);
    counts[aura.name]++;items.push({id:nextItemId++,aura:aura.name,rolledAt:rollCount+1,luck:boosted?2:1});rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
    result.classList.remove('spinning','settling');result.classList.add('revealed');result.setAttribute('aria-live','polite');resultTitle.textContent='';resultName.classList.remove('flip');resultName.textContent=aura.name;resultName.style.color=aura.color;resultChance.textContent=chance(aura);resultStatus.textContent='';
    busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling','lucky-roll');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);queueAuto();
   }
+  completionTimer=setTimeout(()=>frame(performance.now()),duration);
   requestAnimationFrame(frame);
  });
  function consumeIngredients(recipe){

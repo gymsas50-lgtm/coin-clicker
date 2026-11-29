@@ -215,3 +215,7 @@ Removed temporary test aura grants: all players start with empty inventories and
 ## v0.8.9
 
 Smaller unoutlined nicknames with a second line showing completed Rolls. Local count updates on roll completion; remote counts use multiplayer snapshots. Tag textures redraw only when counts change.
+
+## v0.9.0
+
+Roll completion uses an independent timer as well as visual animation frames, with an exactly-once completion guard. Auto rolls continue when rendering pauses in background tabs. Browser throttling may slow timers; discarded/frozen tabs and closed browsers cannot run client-side rolls.
