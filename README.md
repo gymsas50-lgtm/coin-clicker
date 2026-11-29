@@ -391,3 +391,7 @@ Barrage visual strikes now use six separated high/mid/low lanes, independent sta
 ## v2.7.8
 
 All six barrage arms share an 8Hz cycle with evenly staggered phases; removed per-arm frequency differences, kept distinct target lanes. Client-only.
+
+## v2.7.9
+
+Ground angular braking applies to every ragdoll, not only aerial launches. Strong yaw damping and .3s stable-ground settle freeze eliminate persistent ground spinning; re-hit resets settle and wakes physics. Air tumble retained. Client-only.

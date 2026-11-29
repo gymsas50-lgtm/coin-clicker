@@ -6,18 +6,19 @@ export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hi
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
- let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,flightDistance=0,contactCount=0,previousRoot=null,lastTerrainSegment=null,lastWallEffect=-Infinity,stuckRoot=null,wallPending=null;
+ let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,flightDistance=0,contactCount=0,previousRoot=null,lastTerrainSegment=null,lastWallEffect=-Infinity,stuckRoot=null,wallPending=null,groundRest=0,settled=false;
  function reset(){stuckRoot=null;wallPending=null;model.userData.wallStuck=false;for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function physicsStep(hit){
+  if(settled)return;
   world.step(1/240);
-  if(!hit.aerial)return;
   // Brake the whole articulated body once the torso/head lands, not when a
   // dangling foot briefly brushes the floor during takeoff.
   const grounded=world.contacts.some(c=>{const a=c.bi,b=c.bj;return (a.userData?.terrain==='ground'&&(b===bodies.Torso||b===bodies.Head))||(b.userData?.terrain==='ground'&&(a===bodies.Torso||a===bodies.Head));});
   const center=bodies.Torso;
-  if(grounded&&center.velocity.y<1.5){for(const body of Object.values(bodies)){body.angularVelocity.scale(Math.exp(-24/240),body.angularVelocity);body.velocity.x*=Math.exp(-14/240);body.velocity.z*=Math.exp(-14/240);body.angularDamping=.8;}}
+  if(grounded&&Math.abs(center.velocity.y)<1.5){groundRest+=1/240;for(const body of Object.values(bodies)){body.angularVelocity.scale(Math.exp(-40/240),body.angularVelocity);body.angularVelocity.y*=Math.exp(-35/240);body.velocity.x*=Math.exp(-18/240);body.velocity.z*=Math.exp(-18/240);body.angularDamping=.95;}if(groundRest>.3&&Object.values(bodies).every(b=>Math.abs(b.velocity.y)<1.5)){settled=true;for(const body of Object.values(bodies)){body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);}}}else{groundRest=0;}
  }
  function initialize(hit,now){
+  groundRest=0;settled=false;
   stuckRoot=null;wallPending=null;
   flightDistance=0;contactCount=0;lastTerrainSegment=null;lastWallEffect=-Infinity;previousRoot=new THREE.Vector3(hit.x,hit.y,hit.z);
   world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.broadphase.axisIndex=0;world.solver.iterations=32;world.solver.tolerance=1e-7;
@@ -51,7 +52,7 @@ export function createRagdoll(model){
    if(world&&!recoveryPoses&&!hit.severPart){
     // Re-hit a fallen body without recreating it in the upright spawn pose.
     for(const body of Object.values(bodies)){body.wakeUp();body.velocity.x+=hit.vx-lastHit.vx;body.velocity.z+=hit.vz-lastHit.vz;body.velocity.y=Math.max(body.velocity.y,hit.vy);if(hit.aerial){const speed=Math.hypot(hit.vx,hit.vz)||1;body.angularVelocity.set(hit.vz/speed*14,5,-hit.vx/speed*14);body.angularDamping=.18;body.linearDamping=.15;}}
-    id=hit.id;accumulator=0;flightDistance=0;contactCount=0;lastTerrainSegment=null;lastWallEffect=-Infinity;previousRoot=new THREE.Vector3(hit.x,hit.y,hit.z);
+    id=hit.id;accumulator=0;groundRest=0;settled=false;flightDistance=0;contactCount=0;lastTerrainSegment=null;lastWallEffect=-Infinity;previousRoot=new THREE.Vector3(hit.x,hit.y,hit.z);
    }else reset();
   }
   lastHit=hit;
