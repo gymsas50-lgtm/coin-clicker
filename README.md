@@ -319,3 +319,7 @@ Remove max-charge full dismemberment. Zombie lethal hits at any stage detach jus
 ## v2.6.0
 
 Dead ragdolls lodge torso in rock on physical impact or boundary reflection, retain fallen limbs and terrain VFX. Living targets bounce normally. Zombie corpse remains until timed removal, player corpse until recovery/revival. Client-only.
+
+## v2.6.1
+
+Move colored kill counter below nickname and above overhead HP bar. Client-only.
