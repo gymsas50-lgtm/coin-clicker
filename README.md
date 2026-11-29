@@ -327,3 +327,7 @@ Move colored kill counter below nickname and above overhead HP bar. Client-only.
 ## v2.6.2
 
 Reduce rock debris size multiplier 3.5 to 1.7, dust and ground debris unchanged. Client-only.
+
+## v2.6.3
+
+Rebuild hand aura with GPU-animated local flame/shape instances (per-frame time uniforms, no 30Hz matrix stepping), smooth hand-velocity lag and independently emitted world-space embers. Seeded variable lifetimes, soft fade edges and gentle drift instead of synchronous spinning. Stage colors, arm-only coverage and density preserved.
