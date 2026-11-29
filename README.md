@@ -495,3 +495,7 @@ Equipped bat replaces alternating fist/kick poses with right-handed windup, hori
 ## v3.0.4
 
 Corrected bat stance arm pitch to face forward instead of backward; adjusted supporting arm and swing pitch.
+
+## v3.0.5
+
+Bat rests in raised shoulder pose, winds up and swings then returns. Short world-space swept ribbon follows bat during attacks, colored by aura stage or grey without charge. Shared local/remote animation and capped disposable ribbon segments.

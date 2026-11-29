@@ -7,12 +7,14 @@ const mix=THREE.MathUtils.lerp;
 export function applyPunchPose(model,age,armIndex){
  const torso=model.getObjectByName('Torso'),head=model.getObjectByName('Head');
  const active=age>=0&&age<PUNCH_DURATION;age*=.64/PUNCH_DURATION;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
+ model.userData.batSwing=false;
  if(model.userData.hasBat){
+  model.userData.batSwing=active&&age>.07&&age<.5;
   // Right-handed horizontal bat swing, never the alternating fist jab.
   const wind=ease(age/.19),swing=ease((age-.19)/.105),twist=weight*mix(-.52*wind,.7,swing);
   torso.rotation.set(.035*weight,twist,-.045*weight);head.rotation.set(0,-twist*.35,0);
   for(const name of ['Left Arm','Right Arm']){const arm=model.getObjectByName(name),right=name==='Right Arm',sign=right?1:-1;
-   if(right)arm.rotation.set(.65+weight*mix(-.2*wind,.25,swing),twist+weight*mix(-.95*wind,1.35,swing),-.28+weight*mix(-.35*wind,.4,swing));
+   if(right)arm.rotation.set(1.8+weight*mix(.35*wind,-1.05,swing),twist+weight*mix(-.7*wind,1.1,swing),-.18+weight*mix(-.3*wind,.45,swing));
    else arm.rotation.set(.25+weight*.3,twist*.35,-.12-weight*.2);
    pivot.set(sign*.54,.36,0).applyAxisAngle(up,twist);pivot.y+=1.08;offset.set(0,-.36,0).applyQuaternion(arm.quaternion);arm.position.copy(pivot).add(offset);
   }
