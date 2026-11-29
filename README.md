@@ -543,3 +543,7 @@ ERROR particles now form an irregular soft ellipsoidal cloud with radial density
 ## v1.7.1
 
 ERROR and 404 spawn as separate text sprites, with independent lifetimes, positions and per-word glitch clocks.
+
+## v1.7.2
+
+ERROR black particles removed. Particle budget capped at 4200 at full quality; unchanged ticks skip resampling. New aura samplers bypass legacy body/switch calculations, reusing output object to avoid per-particle garbage allocations. Split body, independent ERROR/404 text and nickname glitches retained.
