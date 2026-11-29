@@ -13,7 +13,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  let nextItemId=1;const items=[];
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
- const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0;
+ const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null;
  const autoButton=document.querySelector('#auto-roll');
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
@@ -24,16 +24,21 @@ export function initAuraInventory({onEquip=()=>{}}={}){
   total.textContent=sum+' auras · '+unique+'/'+AURAS.length+' types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
   for(const item of owned){
    const a=AURAS.find(a=>a.name===item.aura);
-   const index=AURAS.indexOf(a),row=document.createElement('div');row.className='aura-row aura-slot owned'+(equipped===item.id?' equipped':'');row.style.setProperty('--aura-color',a.color);
-   const button=document.createElement('button');button.type='button';button.className='equip-button slot-click';button.setAttribute('aria-label',(equipped===item.id?'Unequip ':'Equip ')+a.name);button.setAttribute('aria-pressed',String(equipped===item.id));
+   const index=AURAS.indexOf(a),row=document.createElement('div');row.className='aura-row aura-slot owned'+(equipped===item.id?' equipped':'')+(selected===item.id?' selected':'');row.style.setProperty('--aura-color',a.color);
+   const button=document.createElement('button');button.type='button';button.className='equip-button slot-click';button.setAttribute('aria-label','View '+a.name);button.setAttribute('aria-pressed',String(selected===item.id));
    const icon=document.createElement('span');icon.className='slot-icon';icon.textContent=symbols[index];icon.setAttribute('aria-hidden','true');
    const name=document.createElement('strong');name.textContent=a.name;name.style.color=a.color;
    const odds=document.createElement('small');odds.textContent=chance(a);odds.title='Rarity weight: 1/N. Drop probability is normalized across all auras.';
-   const state=document.createElement('span');state.className='slot-state';state.textContent=equipped===item.id?'EQUIPPED':'EQUIP';
-   row.dataset.itemId=String(item.id);row.dataset.aura=a.name;button.append(icon,name,odds,state);button.addEventListener('click',()=>{equipped=equipped===item.id?null:item.id;onEquip(equipped?a:null,equipped?index:-1);render();});row.append(button);list.append(row);
+   const state=document.createElement('span');state.className='slot-state';state.textContent=equipped===item.id?'EQUIPPED':'VIEW';
+   row.dataset.itemId=String(item.id);row.dataset.aura=a.name;button.append(icon,name,odds,state);button.addEventListener('click',()=>{selected=item.id;render();});row.append(button);list.append(row);
   }
   const slots=Math.max(36,Math.ceil((owned.length+9)/9)*9);for(let i=owned.length;i<slots;i++){const empty=document.createElement('div');empty.className='aura-slot empty-slot';empty.setAttribute('aria-hidden','true');list.append(empty);}
+  renderDetails();
  }
+ const detailEmpty=document.querySelector('#detail-empty'),detailContent=document.querySelector('#detail-content'),equipButton=document.querySelector('#detail-equip'),deleteButton=document.querySelector('#detail-delete');
+ function renderDetails(){const item=items.find(i=>i.id===selected);detailEmpty.hidden=!!item;detailContent.hidden=!item;if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);document.querySelector('#detail-icon').textContent=symbols[AURAS.indexOf(aura)];document.querySelector('#detail-name').textContent=aura.name;document.querySelector('#detail-name').style.color=aura.color;document.querySelector('#detail-icon').style.color=aura.color;document.querySelector('#detail-chance').textContent=chance(aura);document.querySelector('#detail-roll').textContent='#'+item.rolledAt.toLocaleString('en-US');equipButton.textContent=equipped===item.id?'Unequip':'Equip';}
+ equipButton.addEventListener('click',()=>{const item=items.find(i=>i.id===selected);if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);equipped=equipped===item.id?null:item.id;onEquip(equipped?aura:null,equipped?AURAS.indexOf(aura):-1);render();});
+ deleteButton.addEventListener('click',()=>{const index=items.findIndex(i=>i.id===selected);if(index<0)return;const item=items[index];if(equipped===item.id){equipped=null;onEquip(null,-1);}counts[item.aura]--;items.splice(index,1);selected=null;render();});
  function setOpen(open){panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
@@ -46,7 +51,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
    if(progress>=.93&&progress<1)result.classList.add('settling');
    if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultName.style.color=preview.color;resultChance.textContent='';resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
    if(progress<1){requestAnimationFrame(frame);return;}
-   counts[aura.name]++;items.push({id:nextItemId++,aura:aura.name});rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
+   counts[aura.name]++;items.push({id:nextItemId++,aura:aura.name,rolledAt:rollCount+1});rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
    result.classList.remove('spinning','settling');result.classList.add('revealed');result.setAttribute('aria-live','polite');resultTitle.textContent='';resultName.classList.remove('flip');resultName.textContent=aura.name;resultName.style.color=aura.color;resultChance.textContent=chance(aura);resultStatus.textContent='';
    busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);queueAuto();
   }

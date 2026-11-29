@@ -1,6 +1,6 @@
 {
   "name": "empty-drive",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "private": true,
   "description": "Stationary third-person player on an empty stage",
   "scripts": {
