@@ -383,3 +383,7 @@ Skill1 Barrage: Digit1 on ground, 3s stationary six-arm rapid punches, server 2H
 ## v2.7.6
 
 Barrage contact applies 240ms refreshed hitstun: victim root/yaw locked server+client, attacks/skills blocked and NPC AI paused. Attacker orientation fixed during skill. Six arms strike from radial high/low/side origins. Replicated cyan/gold impact ring flashes.
+
+## v2.7.7
+
+Barrage visual strikes now use six separated high/mid/low lanes, independent staggered frequencies, fast eased extension and slower retract, outward curved approach. Hit flashes scatter across body height rather than one center. Damage/timing unchanged. Client-only.
