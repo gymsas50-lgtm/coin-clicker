@@ -83,3 +83,7 @@ Stable ragdoll recovery: 320ms monotonic pose blend from final physical pose to 
 ## v2.0.0
 
 Health UI: compact green bar above every nickname (including local avatar), bottom-centered local HEALTH HUD with numeric 100 / 100 and accessible progress semantics. Redraw nameplates only when health changes. Server exposes hp/maxHp; currently fixed at 100, no damage/death rules introduced.
+
+## v2.0.1
+
+Smaller overhead health bars below nicknames. One shared server-controlled R6 zombie, green palette, pursues nearby players at 2.3 units/s, stops before attacks (320ms stationary preparation plus 180ms punch contact windup = 500ms), alternates punches, obeys range/facing validation, can knock back and be knocked into full ragdoll. Recovers normally and waits before attacking again. HP remains display-only. NPC excluded from player count.
