@@ -239,3 +239,7 @@ Smooth frame-rate-independent damped camera zoom, normalized wheel units, unchan
 ## v0.9.5
 
 Local per-nickname progress saves: aura copies, roll count, equipped aura, gloves and equipped glove. Restored on login before auto roll starts; local browser storage only, not cross-device accounts. Craft station moved to (-22,0,-24). Grass replaced with green baseplate and 15,625 instanced raised circular studs.
+
+## v0.9.6
+
+Replaced raised stud geometry with a repeating painted stud texture on a single flat ground plane. No physical studs or displacement.

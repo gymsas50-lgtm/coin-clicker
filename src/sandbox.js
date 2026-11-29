@@ -16,10 +16,10 @@ try{
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
  scene.add(new THREE.HemisphereLight(0xe8f2ff,0x777b72,2));
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun,sun.target);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x4d803b,roughness:.9}));floor.name='Grass stud baseplate';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
- const studGeometry=new THREE.CylinderGeometry(.15,.15,.075,12),studMaterial=new THREE.MeshStandardMaterial({color:0x588b43,roughness:.8});
- const studs=new THREE.InstancedMesh(studGeometry,studMaterial,15625);studs.name='Grass studs';const studMatrix=new THREE.Matrix4();let studIndex=0;
- for(let x=0;x<125;x++)for(let z=0;z<125;z++){studMatrix.makeTranslation(-49.6+x*.8,.0375,-49.6+z*.8);studs.setMatrixAt(studIndex++,studMatrix);}studs.receiveShadow=true;scene.add(studs);
+ const studCanvas=document.createElement('canvas');studCanvas.width=studCanvas.height=128;const studCtx=studCanvas.getContext('2d');studCtx.fillStyle='#4d803b';studCtx.fillRect(0,0,128,128);
+ studCtx.fillStyle='#416e32';studCtx.beginPath();studCtx.arc(64,66,24,0,Math.PI*2);studCtx.fill();studCtx.fillStyle='#609449';studCtx.beginPath();studCtx.arc(64,62,24,0,Math.PI*2);studCtx.fill();studCtx.strokeStyle='#73a458';studCtx.lineWidth=2;studCtx.beginPath();studCtx.arc(64,62,22,Math.PI,Math.PI*1.85);studCtx.stroke();
+ const studTexture=new THREE.CanvasTexture(studCanvas);studTexture.colorSpace=THREE.SRGBColorSpace;studTexture.wrapS=studTexture.wrapT=THREE.RepeatWrapping;studTexture.repeat.set(125,125);studTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:studTexture,roughness:.9}));floor.name='Flat grass stud texture';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const craftingStation=createCraftingStation(scene);
  const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);
