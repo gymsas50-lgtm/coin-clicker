@@ -85,7 +85,7 @@ async function multiplayer(req,res,pathname){
  }
  const player=sessions.get(data.id);if(!player||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!crypto.timingSafeEqual(Buffer.from(player.token),Buffer.from(data.token)))return json(res,401,{error:'Session expired. Please join again.'});
  if(pathname==='/api/multiplayer/leave'){sessions.delete(player.id);return json(res,200,{ok:true});}
- if(pathname==='/api/multiplayer/skill'){refreshCombat(player,now);if(player.hp===0||player.hitStun&&now<player.hitStun.until||player.state.y>.15||player.state.ragdoll&&now<(player.state.ragdoll.recoverUntil||player.state.ragdoll.until+320))return json(res,409,{error:'Stand on the ground to use Barrage.'});if(now<(player.skillReadyAt||0))return json(res,429,{error:'Skill cooling down'});const a=player.state;player.barrage={start:now,until:now+3000,x:a.x,y:a.y,z:a.z,yaw:a.yaw};player.skillReadyAt=now+12000;player.seen=now;player.attackSequence=-1;return json(res,200,{players:roster(),serverTime:now,combatVersion:2});}
+ if(pathname==='/api/multiplayer/skill')return json(res,410,{error:'Skill removed'});
  const directPunch=pathname==='/api/multiplayer/punch';if(!directPunch&&pathname!=='/api/multiplayer/sync')return json(res,404,{error:'Not found'});
  if(!directPunch&&now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
  const state=data.state;if(!state||!['x','y','z','yaw'].every(k=>Number.isFinite(state[k]))||!Array.isArray(state.limbs)||state.limbs.length!==4||!state.limbs.every(Number.isFinite))return json(res,400,{error:'Invalid player state'});

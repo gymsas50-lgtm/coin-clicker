@@ -479,3 +479,7 @@ Brief distance/force-scaled camera shake for strong combat and hard terrain impa
 ## v3.0.0
 
 Very hard rock collisions (normal impact speed >=30) shake every observing player regardless of distance. Other impacts retain distance falloff; reduced-motion preference still respected.
+
+## v3.0.1
+
+Removed Barrage keybind/HUD and disabled skill endpoint. Added 22 deterministic wooden bat ground props at identical map positions for every client; decorative only, no pickup/combat yet.
