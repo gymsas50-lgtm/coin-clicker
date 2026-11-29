@@ -299,3 +299,7 @@ Sleep moon orbit now rises and falls smoothly: center height 0.9–3.0 instead o
 ## v1.1.0
 
 Sleep lunar trail now samples actual historical moon world positions (2.6 seconds), including player motion, delayed following and vertical orbit. Interpolated path with widening dust and fading tail; no rigid attachment.
+
+## v1.1.1
+
+Sleep sphere now mixes volumetric interior particles with surface shell. Trail uses tangent-aligned layers: bright narrow core, lavender dust ribbon and wider purple twinkling sparks, softly twisted along the actual historical world trajectory with tapered fading.
