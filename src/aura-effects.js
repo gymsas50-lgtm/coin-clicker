@@ -4,6 +4,7 @@ export function createAuraEffects(player,{quality=1}={}){
  const highlightMaterial=new THREE.MeshBasicMaterial({color:0xff912e,side:THREE.BackSide,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});
  const tintMaterial=new THREE.MeshBasicMaterial({color:0xffa13b,transparent:true,opacity:.09,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});
  const auraLight=new THREE.PointLight(0xffffff,0,6,2);auraLight.name='Aura coloured radiance';auraLight.position.set(0,1.15,0);auraLight.visible=false;group.add(auraLight);
+ const shardVertices=[[0,.28],[.14,0],[0,-.28],[-.14,0]];
  const devBlue=new THREE.Color('#2854ff'),devCyan=new THREE.Color('#49d9ff'),devPink=new THREE.Color('#ff83d4'),devTint=new THREE.Color();
  const lightBase=new THREE.Color(),lightAccent=new THREE.Color();
  const highlights=[];
@@ -18,7 +19,7 @@ export function createAuraEffects(player,{quality=1}={}){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Prismatic genesis','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Prismatic aurora','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;timeStrike=-1;moonHistory.length=0;player.getWorldPosition(moonCenter);player.getWorldPosition(timeAnchor);player.getWorldQuaternion(timeRotation);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
@@ -61,7 +62,7 @@ export function createAuraEffects(player,{quality=1}={}){
   for(const key of ['position','particleAlpha','particleSize'])geometry.attributes[key].setUsage(THREE.DynamicDrawUsage);if(index===17||index===13)geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,0),12);points.frustumCulled=true;group.add(points);update(0);
  }
- function update(dt,visible=true){if(!points)return;time+=dt;if(theme===18){player.getWorldPosition(timeCurrent);player.getWorldQuaternion(timeTargetRotation);timeAnchor.lerp(timeCurrent,1-Math.exp(-4*dt));timeRotation.slerp(timeTargetRotation,1-Math.exp(-4.5*dt));timeInverse.copy(timeTargetRotation).invert();group.userData.timeLag=timeAnchor.distanceTo(timeCurrent);const strike=Math.floor(time/(Math.PI*2/.8));if(strike>0&&strike!==timeStrike){timeStrike=strike;player.getWorldPosition(strikeOrigin);strikeOrigin.y+=1.05;}group.userData.timeStrikes=Math.max(0,strike);}auraLight.intensity=(2.1+rarity*3.4)*(1+Math.sin(time*1.5)*.09+Math.sin(time*2.7)*.035);auraLight.color.copy(lightBase).lerp(lightAccent,.25+.2*Math.sin(time*.7));auraLight.position.y=1.05+Math.sin(time*1.1)*.08;if(theme===17){player.getWorldPosition(moonWorld);moonCenter.lerp(moonWorld,1-Math.exp(-3.2*dt));player.getWorldQuaternion(playerWorldRotation);inversePlayerRotation.copy(playerWorldRotation).invert();moonLocal.copy(moonCenter).sub(moonWorld).applyQuaternion(inversePlayerRotation);group.userData.moonLag=moonLocal.length();moonHistory.push({t:time,x:moonCenter.x+Math.cos(time*.48)*1.15,y:moonCenter.y+1.95+Math.sin(time*.72)*1.05,z:moonCenter.z+Math.sin(time*.48)*1.15});while(moonHistory.length>2&&moonHistory[1].t<time-3)moonHistory.shift();group.userData.moonTrailSamples=moonHistory.length;}if(theme===13){const shift=.5+.5*Math.sin(time*.3);auraLight.color.copy(shift<.5?devBlue:devCyan).lerp(shift<.5?devCyan:devPink,shift<.5?shift*2:(shift-.5)*2);highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
+ function update(dt,visible=true){if(!points)return;time+=dt;if(theme===18||theme===13){player.getWorldPosition(timeCurrent);player.getWorldQuaternion(timeTargetRotation);timeAnchor.lerp(timeCurrent,1-Math.exp(-4*dt));timeRotation.slerp(timeTargetRotation,1-Math.exp(-4.5*dt));timeInverse.copy(timeTargetRotation).invert();group.userData.timeLag=timeAnchor.distanceTo(timeCurrent);if(theme===13)group.userData.inDevLag=group.userData.timeLag;const strike=Math.floor(time/(Math.PI*2/.8));if(strike>0&&strike!==timeStrike){timeStrike=strike;player.getWorldPosition(strikeOrigin);strikeOrigin.y+=1.05;}group.userData.timeStrikes=Math.max(0,strike);}auraLight.intensity=(2.1+rarity*3.4)*(1+Math.sin(time*1.5)*.09+Math.sin(time*2.7)*.035);auraLight.color.copy(lightBase).lerp(lightAccent,.25+.2*Math.sin(time*.7));auraLight.position.y=1.05+Math.sin(time*1.1)*.08;if(theme===17){player.getWorldPosition(moonWorld);moonCenter.lerp(moonWorld,1-Math.exp(-3.2*dt));player.getWorldQuaternion(playerWorldRotation);inversePlayerRotation.copy(playerWorldRotation).invert();moonLocal.copy(moonCenter).sub(moonWorld).applyQuaternion(inversePlayerRotation);group.userData.moonLag=moonLocal.length();moonHistory.push({t:time,x:moonCenter.x+Math.cos(time*.48)*1.15,y:moonCenter.y+1.95+Math.sin(time*.72)*1.05,z:moonCenter.z+Math.sin(time*.48)*1.15});while(moonHistory.length>2&&moonHistory[1].t<time-3)moonHistory.shift();group.userData.moonTrailSamples=moonHistory.length;}if(theme===13){const shift=.5+.5*Math.sin(time*.3);auraLight.color.copy(shift<.5?devBlue:devCyan).lerp(shift<.5?devCyan:devPink,shift<.5?shift*2:(shift-.5)*2);highlightMaterial.opacity=.7+Math.sin(time*2)*.12;tintMaterial.opacity=.08+Math.sin(time*2)*.02;}const t=time,p=points.geometry.attributes.position,alpha=points.geometry.attributes.particleAlpha,size=points.geometry.attributes.particleSize;
   if(!visible)return;
   const burstActive=theme===18&&timeStrike>0&&time%(Math.PI*2/.8)<.32;
   for(let i=0;i<seeds.length;i++){if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0&&(!burstActive||Math.floor(i/24)%4!==0)){alpha.setX(i,0);continue;}const s=seeds[i],a=s.phase,h=(s.u+t*(.1+s.w*.08))%1;let x=0,y=0,z=0,r=0,q=0,hand=0;
@@ -199,24 +200,25 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 13:{
-     const layer=i%8,side=Math.floor(i/8)%2?1:-1;
-     if(layer<2){ // Two tilted stellar streams cross in depth, without angular motifs.
-      const angle=s.u*Math.PI*2+t*(layer?-.38:.46),radius=.86+(s.v-.5)*.055,tilt=layer?-.62:.62;
-      x=Math.cos(angle)*radius;y=1.15+Math.sin(angle)*radius*Math.sin(tilt);z=Math.sin(angle)*radius*Math.cos(tilt);
-     }else if(layer===2){ // Bright drifting clusters form a loose shoulder constellation.
-      const star=Math.floor(s.u*7),angle=star/7*Math.PI*2+t*.13,cluster=s.v*s.v*.075;
-      x=Math.cos(angle)*.72+Math.cos(a)*cluster;y=1.58+Math.sin(angle*2)*.3+Math.sin(a)*cluster;z=Math.sin(angle)*.72;
-     }else if(layer===3){ // Rising blue aurora, spread around the whole avatar.
-      const age=(s.u+t*.2)%1,angle=a+t*.16;r=.48+Math.sin(age*Math.PI)*.42;
-      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.08+age*2.2;
-     }else if(layer===4){ // Soft ground nebula, not a geometric sigil.
-      const angle=s.u*Math.PI*2+t*.08;r=Math.sqrt(s.v)*1.05;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.04+s.w*.09+Math.sin(angle*3+t)*.015;
-     }else if(layer===5){ // Broad distant wisps replace wrist accessories.
-      const age=(s.u+t*.15)%1,angle=a+t*.12;r=1.05+age*.3;
-      x=Math.cos(angle)*r;y=.3+age*1.55;z=Math.sin(angle)*r;
-     }else if(layer===6){const age=(s.u+t*.17)%1,angle=a+t*.1;r=1.1+s.v*.25;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.45+age*1.4;}
-     else{ // Small floating particle crescent wisps near the head, not a solid crown.
-      const angle=s.u*Math.PI*1.3+t*.25;r=.32+s.v*.04;x=Math.cos(angle)*r;y=2.15+Math.sin(angle)*.12;z=Math.sin(angle)*r;}
+     const motif=i%10,side=Math.floor(i/10)%2?1:-1;
+     if(motif<4){ // Broad flowing aurora sheets; no circular paths.
+      const sheet=Math.floor(i/10)%3,u=s.u,v=s.v,drift=Math.sin(u*5.5-t*.8+sheet)*.16;
+      x=side*(.48+u*1.65)+drift;
+      y=.28+v*(1.35+Math.sin(u*Math.PI)*.9)+Math.sin(u*4-t*.65+sheet)*.12;
+      z=.24+sheet*.19+Math.sin(u*4.8-t*.65+sheet)*(.18+u*.24)+(s.w-.5)*.055;
+     }else if(motif<6){ // Faceted floating shards, outlined and filled with particles.
+      const shard=Math.floor(i/10)%7,angle=s.u*Math.PI*2,edge=Math.floor(s.u*4),f=s.u*4-edge;
+      const v0=shardVertices[edge],v1=shardVertices[(edge+1)%4],fill=motif===4?1:Math.sqrt(s.v);
+      const cx=Math.sin(shard*2.4)*1.65,cy=.65+(shard%3)*.72+Math.sin(t*.6+shard)*.14,cz=.35+Math.cos(shard*1.7)*.55,tilt=Math.sin(t*.3+shard)*.45;
+      const sx=(v0[0]*(1-f)+v1[0]*f)*fill,sy=(v0[1]*(1-f)+v1[1]*f)*fill;
+      x=cx+sx*Math.cos(tilt)-sy*Math.sin(tilt);y=cy+sx*Math.sin(tilt)+sy*Math.cos(tilt);z=cz+(s.w-.5)*.04;
+     }else if(motif<8){ // Comet ribbons sweep diagonally upward on either side.
+      const age=(s.u+t*.14)%1,lane=Math.floor(i/10)%3;
+      x=side*(.55+age*1.45)+Math.sin(age*5-t*.5+lane)*.1;
+      y=.15+age*2.65+lane*.1;z=.15+Math.sin(age*3+lane)*.4+(s.v-.5)*(.04+age*.12);
+     }else if(motif===8){ // A low cloud of stardust, not a floor sigil.
+      x=(s.u-.5)*3.5;z=(s.v-.5)*2;y=.05+s.w*.24+Math.sin(t*.6+s.phase)*.025;
+     }else{ x=(s.u-.5)*3.7;y=.35+s.v*2.5+Math.sin(t*.7+a)*.1;z=(s.w-.5)*1.6; }
      break;
     }
     case 14:{
@@ -282,7 +284,7 @@ export function createAuraEffects(player,{quality=1}={}){
    }else{size.setX(i,s.baseSize*(.82+Math.sin(t*1.8+a)*.18));}
    if(s.body)hand=s.bodyPart===2?-1:s.bodyPart===3?1:0;
    if((theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
-   if(theme===13&&!s.body){if(hand){x=hand*.54+(x-hand*.54)*1.65;y=1.08+(y-1.08)*1.4;z*=1.65;}else{x*=1.6;z*=1.6;y=y<.2?y:1.08+(y-1.08)*1.3;}}
+
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    if(i%37===0&&theme!==18){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
@@ -310,8 +312,8 @@ export function createAuraEffects(player,{quality=1}={}){
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0)fade=0;
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
    if(theme===13&&s.body)fade*=.18;
-   if(theme===13){x*=1.65;z*=1.65;y*=1.5;size.setX(i,size.getX(i)*1.3);const gradient=.5+.5*Math.sin(y*.65+Math.atan2(z,x)*.32-time*.3);if(gradient<.5)devTint.copy(devBlue).lerp(devCyan,gradient*2);else devTint.copy(devCyan).lerp(devPink,(gradient-.5)*2);points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
-   if(theme===18&&i%4!==0){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
+   if(theme===13){size.setX(i,size.getX(i)*1.3);const gradient=.5+.5*Math.sin(y*.65+Math.atan2(z,x)*.32-time*.3);if(gradient<.5)devTint.copy(devBlue).lerp(devCyan,gradient*2);else devTint.copy(devCyan).lerp(devPink,(gradient-.5)*2);points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
+   if((theme===18&&i%4!==0)||(theme===13&&!s.body)){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
     const age=time%(Math.PI*2/.8),duration=.32;
     if(timeStrike>0&&age<duration&&Math.floor(i/24)%4===0){const vertical=s.v*2-1,ring=Math.sqrt(1-vertical*vertical),speed=8+s.w*8,distance=age*speed*(1-age*.22),angle=s.phase;

@@ -419,3 +419,7 @@ Optimization pass without particle-count reductions: single RAF render instead o
 ## v1.4.0
 
 In-Dev Prismatic genesis: continuous animated blue→cyan→pink gradient across particle field, matching evolving light. Keeps large scale, reduced body clutter, no hand motifs, Special status and rarity 16. Dynamic colour buffers only updated when visible.
+
+## v1.4.1
+
+Complete In-Dev redesign as Prismatic aurora: broad wavy curtains, floating faceted particle shards, diagonal comet streams and diffuse stardust. No rings or hand ornaments. External details use delayed world-space position and rotation; subtle body emissions stay attached. Animated blue/cyan/pink gradient, large scale and full particle budget retained.
