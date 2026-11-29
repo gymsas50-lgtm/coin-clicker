@@ -575,3 +575,7 @@ doll orbiting flowers now share butterfly inertia. Body flower particles enlarge
 ## v1.7.9
 
 doll butterflies gain 6500 dedicated wing particles at full quality; no increase to trails, flowers or hat. Dedicated particles follow original phased wing animation and butterfly inertia, in the same particle batch.
+
+## v1.8.0
+
+Optimize doll without particle reduction: per-butterfly animation frames shared by all wing particles, seed trigonometry cached, immutable hat samples cached, reusable flight helper and color palette cache. Full 28802-particle budget preserved. Deterministic old/new sample comparison matches exactly; headless CPU benchmark improved from approximately 16–19ms to 7ms per update (not an overall FPS claim).
