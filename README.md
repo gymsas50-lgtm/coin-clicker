@@ -379,3 +379,7 @@ Scale the entire In-Dev particle field, not only secondary motifs: additional 1.
 ## v1.3.0
 
 In-Dev: remove hand/wrist motifs and arm body emissions, replace wrist details with distant broad wisps; reduce body-attached particle alpha to 18%. Large external aura retained.
+
+## v1.3.1
+
+Time aura now follows a damped world-space positional and rotational anchor, so all clocks and particles smoothly catch up after player movement/turns. Increased Time particle base from 470 to 1550 (~3x total). No solid geometry; retains head-origin particles and gradient.
