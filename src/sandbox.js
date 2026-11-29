@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {applyPunchPose,PUNCH_DURATION} from './punch-animation.js';
 import {initGameCursor} from './game-cursor.js';
 import {initMultiplayer} from './multiplayer.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -32,8 +33,8 @@ try{
  const playerHead=player.getObjectByName('Head');
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
- let punchAge=1,punchArm=1,nextPunchArm=1;const punchDuration=.44;
- renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open')||punchAge<punchDuration)return;punchAge=0;punchArm=nextPunchArm;nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;});
+ let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
+ renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open')||punchAge<punchDuration)return;punchAge=0;punchId++;punchArm=nextPunchArm;nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;});
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();jumpRequested=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();jumpRequested=false;}});
  function setShiftLock(enabled){shiftLock=enabled;document.body.classList.toggle('shift-locked',enabled);document.dispatchEvent(new Event('shiftlockchange'));if(!enabled){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}}
@@ -60,11 +61,11 @@ try{
   if(!airborne)walkPhase+=travelled*3.1;
   punchAge+=dt;player.userData.punching=punchAge<punchDuration;
   limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
-   let targetAngle=angle,poseRate=24;
-   if(i===punchArm&&punchAge<punchDuration){const age=punchAge,ease=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);},wind=-.3,attack=age<.09?THREE.MathUtils.lerp(0,wind,ease(age/.09)):age<.18?THREE.MathUtils.lerp(wind,1.48,ease((age-.09)/.09)):1.48,weight=ease(age/.035)*(1-ease((age-.23)/.21));targetAngle=THREE.MathUtils.lerp(angle,attack,weight);poseRate=52;}
-   limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,targetAngle,poseRate,dt);
+   limb.rotation.set(THREE.MathUtils.damp(limb.userData.baseAngle||0,angle,24,dt),0,0);limb.userData.baseAngle=limb.rotation.x;
    limb.position.y=(arm?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;
   });
+  player.userData.locomotionPose=limbs.map(l=>l.userData.baseAngle||0);player.userData.punchAge=Math.min(1,punchAge);player.userData.punchId=punchId;player.userData.punchArm=punchArm;
+  applyPunchPose(player,punchAge,punchArm);
  }
 
  function prepareCamera(){playerHead.getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}

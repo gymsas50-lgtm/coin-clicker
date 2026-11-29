@@ -47,3 +47,7 @@ Restore smooth visual facing, walk/jump blending and limb poses; mild remote mov
 ## v1.9.1
 
 Left-click punch animation: alternating arms, wind-up, forward strike and smooth recovery, 0.44 second no-overlap cooldown. Works while walking/jumping, uses existing replicated limb poses so remote players see it. Canvas-only input, no attack on login/UI clicks. Cosmetic only: no damage or knockback.
+
+## v1.9.2
+
+Full upper-body R6 punch: 0.2s anticipation with torso/shoulder coil, 85ms strike, guarded offhand, counter-rotating head, slight stance and smooth follow-through/recovery; alternate arms, 0.64s cycle. Camera anchor/root position never animated. Locomotion and punch layers replicated separately (bounded age, arm, sequence), same analytic pose locally/remotely. No damage or knockback.
