@@ -503,3 +503,7 @@ Bat rests in raised shoulder pose, winds up and swings then returns. Short world
 ## v3.0.6
 
 Reworked bat choreography with five key poses: shoulder rest, load, snap, follow-through and return. Bat orientation solved independently in character space with grip anchored to hand, correcting upright-overhead resting bat. Coordinated torso/head/offhand motion and aura ribbon retained.
+
+## v3.0.7
+
+Bat swing lengthened to 0.78s with 0.32s server contact and 0.75s minimum attack interval. Right elbow angled outward instead of into head; wider windup, fast contact and distinct follow-through/recovery. Unarmed cadence unchanged.

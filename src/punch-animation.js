@@ -7,17 +7,17 @@ const worldBatEuler=new THREE.Euler(),worldBatQuaternion=new THREE.Quaternion();
 // Analytic, layered over the locomotion pose. No root/head position changes.
 export function applyPunchPose(model,age,armIndex){
  const torso=model.getObjectByName('Torso'),head=model.getObjectByName('Head');
- const active=age>=0&&age<PUNCH_DURATION;age*=.64/PUNCH_DURATION;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
+ const duration=model.userData.hasBat?.78:PUNCH_DURATION;const active=age>=0&&age<duration;age*=.64/duration;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
  model.userData.batSwing=false;
  if(model.userData.hasBat){
   const t=active?age/.64:0;
   // Pose-to-pose choreography: shoulder rest, load, snap, follow-through, rest.
   const frames=[
-   [0,1.72,-.18,-.68,0,1.43,.08,-.12],
-   [.32,1.94,-.72,-.9,-.48,1.32,-.65,-.3],
-   [.53,.92,.85,-.28,.64,-.22,1.12,.18],
-   [.7,1.04,1.12,-.12,.8,-.5,1.6,.25],
-   [1,1.72,-.18,-.68,0,1.43,.08,-.12]
+   [0,1.35,-.12,.55,0,1.48,.08,-.12],
+   [.34,1.6,-.85,.85,-.42,1.35,-.85,-.25],
+   [.49,1.1,.65,.35,.58,-.22,1.12,.18],
+   [.67,.95,.95,.3,.68,-.5,1.6,.25],
+   [1,1.35,-.12,.55,0,1.48,.08,-.12]
   ];
   let left=frames[0],right=frames[1];for(let i=1;i<frames.length;i++){right=frames[i];left=frames[i-1];if(t<=right[0])break;}
   const u=ease((t-left[0])/(right[0]-left[0])),v=i=>mix(left[i],right[i],u),twist=v(4);
