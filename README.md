@@ -255,3 +255,7 @@ Landing VFX on ragdoll ground impact: chunky dirt/grass debris with ballistic tr
 ## v2.4.4
 
 Richer landings: 44 debris chunks +32 dust puffs, debris settles and stops moving/rotating at ground, stays up to 22s with final 2.2s shrink. Dust larger/denser, 3.2s lifetime. 1400-particle safety cap, shared geometry/materials.
+
+## v2.4.5
+
+Fix blood particle ReferenceError (moveTime was scoped only to debris simulation) interrupting multiplayer update and player movement each frame. Blood uses its own elapsed time again. Client-only hotfix.
