@@ -195,3 +195,7 @@ Eight flame aura stages per 5 ground hits up to 40: white/green arms, blue/cyan 
 ## v2.2.9
 
 Aura density grows every hit (22+4*hits per active body part), mixed flames, elongated sparks, diamond shards and four-point stars with local flicker/twist. Four instanced pools, bounded at 12000 visible particles. Stage colors and body coverage unchanged. Client-only.
+
+## v2.3.0
+
+Charged aerial damage interpolates from normal aerial damage to exactly 100 at eight stacks (zombie damage); PvP zero damage unchanged. Normal ground attacks unchanged. Aura shader clips each particle to owning body-part local bounds using per-instance inverse limb matrix, preserving part-relative motion and depth occlusion.
