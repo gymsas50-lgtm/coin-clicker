@@ -463,3 +463,7 @@ In-Dev Crimson reactor redesign: a rotating red-black particle cube encloses the
 ## v1.5.1
 
 Removed In-Dev outer cube entirely. Twelve independently spinning small particle cubes now float 2.05–2.45 units horizontally from player, connected by red discharges. Reassigned former outer-shell particles to miniature cube edges; body droplets unchanged.
+
+## v1.5.2
+
+In-Dev cubes discharge into random air targets every 0.6s, not into other cubes. Per-cube targets are picked once per strike, not jittered each frame; 0.24s soft discharge envelope and impact sparks. Added triangle shards, crescent flecks and hollow sparks to impact particle mix; attached red droplets unchanged.
