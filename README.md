@@ -355,3 +355,7 @@ Restore full-quality remote auras, per-frame effects, original visibility range,
 ## v1.2.4
 
 Shift Lock avatar rotation now instantly matches camera yaw, including mouse events, without angular damping. Normal non-lock turning remains smooth.
+
+## v1.2.5
+
+In-Dev visual rework: orange diagnostic scanning bands, drifting particle code rows, animated-arm wrist gyros, floor circuitry, glitched head brackets and rising sparks. Particle-only, retains Special stacking, rarity 16 and orange lighting.

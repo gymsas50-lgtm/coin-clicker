@@ -14,11 +14,11 @@ export function createAuraEffects(player,{quality=1}={}){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Amber holographic flux','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Developer diagnostics','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;moonHistory.length=0;player.getWorldPosition(moonCenter);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
-  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,650,820,1100,650,1140,470],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
+  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,850,820,1100,650,1140,470],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
   seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=1;const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   if(index===17)seeds.forEach(s=>{const azimuth=s.u*Math.PI*2,vertical=s.v*2-1,radius=.6+Math.random()*.055,ring=Math.sqrt(1-vertical*vertical);s.moonX=Math.cos(azimuth)*ring*radius;s.moonY=vertical*radius;s.moonZ=Math.sin(azimuth)*ring*radius;});
@@ -192,26 +192,26 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 13:{
-     if(i%5<2){
-      // Two counter-flowing orange streams wrap the avatar, shedding sparks.
-      const strand=i%2,phase=s.u*Math.PI*5+t*(strand?-.65:.65);
-      r=.63+Math.sin(s.u*Math.PI*2+t*.8)*.09+(s.w-.5)*.12;
-      x=Math.cos(phase+strand*Math.PI)*r;z=Math.sin(phase+strand*Math.PI)*r;y=.1+s.u*2.15;
-     }else if(i%5===2){
-      // Segmented hexagonal sigil drawn with tiny glowing particles.
-      const edge=Math.floor(s.u*6),f=s.u*6-edge,rot=t*.12;
-      const a0=edge*Math.PI/3+rot,a1=(edge+1)*Math.PI/3+rot;
-      x=(Math.cos(a0)*(1-f)+Math.cos(a1)*f)*.98;
-      z=(Math.sin(a0)*(1-f)+Math.sin(a1)*f)*.98;y=.045+(s.w-.5)*.025;
-     }else if(i%5===3){
-      // Angular holographic brackets float on either side, not a solid cage.
-      const side=i%2?1:-1,segment=Math.floor(s.v*3),f=s.u;
-      x=side*(segment===1?1.02:.8+f*.22);y=segment===0?1.72:segment===2?.55:.55+f*1.17;
-      y+=Math.sin(t*1.2)*.07;z=-.05+(s.w-.5)*.045;
-     }else{
-      const life=(s.u+t*(.18+s.w*.1))%1,angle=a+t*.35;
-      r=.42+life*.55;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.15+life*2.1;
-     }
+     const layer=i%8,side=Math.floor(i/8)%2?1:-1,glitch=Math.sin(Math.floor(t*7+s.w*5)*13.7)>.8?.08:0;
+     if(layer<2){ // Fragmented horizontal scanning bands climb the body.
+      const height=(s.u+t*.16)%1,angle=Math.floor(s.v*24)/24*Math.PI*2+t*.12;
+      r=.57+(s.w-.5)*.07;x=Math.cos(angle)*r+glitch;y=.12+height*2.05;z=Math.sin(angle)*r;
+     }else if(layer===2){ // Particle code rows drift behind the shoulders.
+      const row=Math.floor(s.v*10),cell=Math.floor(s.u*18),tick=Math.floor(t*3+row*.7);
+      x=(cell-8.5)*.075+Math.sin(tick*2.3+row)*.05;y=.55+row*.145;z=.46+(s.w-.5)*.025;
+      if((cell+row+tick)%4===0)y+=.025;
+     }else if(layer===3){ // Two live holographic wrist gyros follow animated arms.
+      hand=side;const angle=s.u*Math.PI*2+t*side*1.5;r=.17+s.v*.035;
+      x=side*.55+Math.cos(angle)*r;y=.82+Math.sin(angle)*r;z=-.05+(s.w-.5)*.03;
+     }else if(layer===4){ // Angular circuit paths along the floor, with flowing pulses.
+      const track=Math.floor(s.v*4),f=(s.u+t*.12)%1,angle=track*Math.PI/2;
+      const xx=f<.5?.3+f*1.4:1,zz=f<.5?.22:.22+(f-.5)*.9;
+      x=xx*Math.cos(angle)-zz*Math.sin(angle);z=xx*Math.sin(angle)+zz*Math.cos(angle);y=.035+s.w*.015;
+     }else if(layer===5){ // Four corner brackets frame the head, never a solid box.
+      const corner=Math.floor(s.v*4),sx=corner%2?1:-1,sy=corner<2?1:-1,f=s.u;
+      x=sx*(f<.5?.38:.38-(f-.5)*.28)+glitch;y=1.74+sy*(f<.5?.3-f*.28:.3);z=.03+(s.w-.5)*.025;
+     }else if(layer===6){const age=(s.u+t*.5)%1;hand=side;x=side*(.56+age*.25);y=.8+age*.5;z=-.1-age*.25+(s.v-.5)*.08;}
+     else{const age=(s.u+t*.23)%1,angle=a+t*.2;r=.6+age*.35;x=Math.cos(angle)*r;y=.15+age*1.9;z=Math.sin(angle)*r;}
      break;
     }
     case 14:{
