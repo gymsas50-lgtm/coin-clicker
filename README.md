@@ -191,3 +191,7 @@ One power stack per five successful ground hits, capped at 25 hits/5 stacks. Han
 ## v2.2.8
 
 Eight flame aura stages per 5 ground hits up to 40: white/green arms, blue/cyan arms+torso, purple/red arms+torso+legs, black-red/black full body. Local-space rising tapered flame geometry replaces orbiting points; depth testing prevents through-body overlay. Normal blending supports black flames. Narrow 0–40 power bar above health. Power stacks now cap at eight, aerial consumption unchanged; VFX opacity clamped.
+
+## v2.2.9
+
+Aura density grows every hit (22+4*hits per active body part), mixed flames, elongated sparks, diamond shards and four-point stars with local flicker/twist. Four instanced pools, bounded at 12000 visible particles. Stage colors and body coverage unchanged. Client-only.
