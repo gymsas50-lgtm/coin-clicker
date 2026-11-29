@@ -52,8 +52,8 @@ try{
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
   previousPlayerPosition.copy(player.position);
-  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));}
-  if(shiftLock&&!moving){const delta=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-18*dt));}
+  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-14*dt));}
+  if(shiftLock)player.rotation.y=yaw;
   const travelled=Math.hypot(player.position.x-previousPlayerPosition.x,player.position.z-previousPlayerPosition.z),actualSpeed=dt>0?Math.min(4.5,travelled/dt):0,airborne=player.position.y>.002;
   walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,10,dt);
   airBlend=THREE.MathUtils.damp(airBlend,airborne?1:0,airborne?12:16,dt);
@@ -67,7 +67,7 @@ try{
  function render(){player.getObjectByName('Head').getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
- document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);render();});
+ document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);if(shiftLock)player.rotation.y=yaw;render();});
  function stopOrbit(){dragging=false;if(!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}
  addEventListener('pointerup',e=>{if(e.button===2)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',()=>{setShiftLock(false);stopOrbit();});
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement){dragging=false;setShiftLock(false);}});

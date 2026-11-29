@@ -351,3 +351,7 @@ Multiplayer smoothing/performance: ~14Hz RTT-adjusted sequential sync, timestamp
 ## v1.2.3
 
 Restore full-quality remote auras, per-frame effects, original visibility range, coloured lights and avatar shadows. Keep network snapshot interpolation improvements; no remote visual quality reduction.
+
+## v1.2.4
+
+Shift Lock avatar rotation now instantly matches camera yaw, including mouse events, without angular damping. Normal non-lock turning remains smooth.
