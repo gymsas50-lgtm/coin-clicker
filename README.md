@@ -595,3 +595,7 @@ All 23 auras now have dedicated tree-native VFX: root patterns, sap/trunk effect
 ## v1.8.4
 
 Tree aura density increased to 2.1x prior budgets: 1.65x main motifs plus dedicated root veins, branch motes, canopy detail and falling accents. Tree-style-specific flowers/crystals/snow/glitch details. Login always places player 2.8 units in front of own tree, including session resumption; background reconnect preserves movement. Progress unchanged.
+
+## v1.8.5
+
+Tree particle projection scale increased 3x, minimum point footprint 2.5px, opacity boosted 15% with clamping. Particle count unchanged.
