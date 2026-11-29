@@ -219,3 +219,7 @@ Aura emits across each active part lower face rather than one compact point. Wid
 ## v2.3.5
 
 Accelerating per-hit aura density 80+16*h+floor(1.15*h*h) per enabled part, from 97 to 2560 particles. Maximum stage full-body coverage ~15360 particles per avatar, increased stage size overlap. Four 16384-instance pools, 60000 total safety limit. Client-only.
+
+## v2.3.6
+
+Aura CPU updates capped ~30Hz, removed unused inverse-matrix attributes/writes, GPU uploads limited to active instance ranges. Full-charge trail uses high-intensity additive color. Lethal full-charge zombie hits detach all five joints, independent limb impulses and no detached-part COM correction.
