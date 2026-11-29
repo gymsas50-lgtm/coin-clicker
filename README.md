@@ -99,3 +99,7 @@ Two shared zombies (no automatic replacements; corpses retained). Dead zombie hi
 ## v2.0.4
 
 Aerial hits double existing damage (player to zombie 10–20, ground still 5–10; PvP damage remains zero), stronger horizontal launch 17 vs 7 and vertical 12.5 vs 11. Shared physical tumbling impulse on all body parts with lower torso spin damping. Improved white impact VFX: two expanding rings, soft radial flash and twelve fading streaks, no camera shake.
+
+## v2.0.5
+
+Replenish zombies after 5s death delay, capped at two living NPCs, keeping all corpses and delayed blackening. Unique IDs per spawn. Aerial ragdoll starts with coherent whole-body angular velocity plus tangential linear velocities about body COM, preventing joints canceling spin; lower airborne linear damping preserves launch.
