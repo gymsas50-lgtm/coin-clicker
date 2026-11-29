@@ -8,18 +8,17 @@ try{
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
  scene.add(new THREE.HemisphereLight(0xe8f2ff,0x777b72,2));
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xa2a7aa,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=256;const grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#486635';grassCtx.fillRect(0,0,256,256);
+ let seed=9273;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const grassColors=['#3d5a2c','#54743d','#63834a','#456431','#385328','#597941'];
+ for(let i=0;i<16000;i++){const x=random()*256,y=random()*256;grassCtx.strokeStyle=grassColors[Math.floor(random()*grassColors.length)];grassCtx.lineWidth=.6+random()*.8;grassCtx.beginPath();grassCtx.moveTo(x,y);grassCtx.lineTo(x+(random()-.5)*3,y-1-random()*4);grassCtx.stroke();}
+ const grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.colorSpace=THREE.SRGBColorSpace;grassTexture.wrapS=grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(65,65);grassTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({map:grassTexture,roughness:1}));floor.name='Grass';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const player=new THREE.Group();player.name='Player';scene.add(player);
  const gray=new THREE.MeshStandardMaterial({color:0xa6a6a6,roughness:.82,metalness:0});
  function part(name,size,pos){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),gray);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;player.add(mesh);return mesh;}
  // Six rigid block parts with classic R6 proportions, scaled to human height.
  part('Torso',[.72,.72,.36],[0,1.08,0]);
  const head=new THREE.Mesh(new RoundedBoxGeometry(.55,.53,.51,4,.075),gray);head.name='Head';head.position.set(0,1.705,0);head.castShadow=true;head.receiveShadow=true;player.add(head);
- const faceCanvas=document.createElement('canvas');faceCanvas.width=faceCanvas.height=256;const ctx=faceCanvas.getContext('2d');ctx.fillStyle='#292c30';
- for(const x of [87,169]){ctx.beginPath();ctx.ellipse(x,89,10,15,0,0,Math.PI*2);ctx.fill();}
- ctx.strokeStyle='#292c30';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.arc(128,119,47,.2*Math.PI,.8*Math.PI);ctx.stroke();
- const faceTexture=new THREE.CanvasTexture(faceCanvas);faceTexture.colorSpace=THREE.SRGBColorSpace;
- const face=new THREE.Mesh(new THREE.PlaneGeometry(.42,.4),new THREE.MeshBasicMaterial({map:faceTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false}));face.name='Smile';face.position.set(0,0,-.256);face.rotation.y=Math.PI;head.add(face);
  part('Left Arm',[.36,.72,.36],[-.54,1.08,0]);
  part('Right Arm',[.36,.72,.36],[.54,1.08,0]);
  part('Left Leg',[.36,.72,.36],[-.18,.36,0]);
