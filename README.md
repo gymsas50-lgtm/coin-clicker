@@ -291,3 +291,7 @@ Reduce strong landing debris count by roughly half (cap100). Debris gravity 9 vs
 ## v2.5.3
 
 Remove purple-stage area damage/knockback. All punches and kicks affect exactly one validated target regardless of charge; nearby entities remain untouched. Charged damage, single-target launch, auras and trails unchanged. Reduces simultaneous ragdoll/VFX load.
+
+## v2.5.4
+
+Cubic mountain perimeter level at 24 units, no stepped rows. Front edge moved to89.6 to match terrain colliders. Detect authoritative boundary reflection as rock impact as well as physical contacts, avoiding missed debris when reflected root turns before limb contact; 180ms wall VFX dedupe. Client-only.
