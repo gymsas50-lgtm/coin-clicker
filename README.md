@@ -399,3 +399,7 @@ Time miniature orbiting clocks now also spin independently around their own cent
 ## v1.3.5
 
 Halved visible particles in small orbiting Time clocks using a stable thinning mask. Large rear clock and body effects unchanged; small clock axial rotation retained.
+
+## v1.3.6
+
+Time hour-strike burst: each full revolution of the rear clock fast hand (2π/0.8 seconds) triggers a blue/pink radial particle explosion from the player. World-space origin, expanding sparks, gravity and 1.1s fade; uses previously thinned clock particles without increasing buffers.
