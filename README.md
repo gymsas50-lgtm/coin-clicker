@@ -435,3 +435,7 @@ In-Dev external gradient changed from red/white to red/black, using normal alpha
 ## v1.4.4
 
 In-Dev external effects now translate rather than orbit: crossing curved wavefronts, launching comet wedges, falling rain, rolling ground mist and upward fanned jets. Each fades in/out over its travel lifecycle. Red-black palette, inertial external anchor and non-lagged red body droplets preserved. Removed rotating floor accents for this aura.
+
+## v1.4.5
+
+Monster Ravager rework: breathing shoulder spines, torn climbing venom sheets, animated-arm claw slashes, outward poison bursts and crawling ground fissures. Green/red, rarity 96. Secret Veil of the unknown rework: three jagged star-rifts, rising shards, diagonal meteor shower and folded stardust mist; violet/pink/ice palette, no hand effects, rarity 64. Both particle-only, saved aura identities unchanged.

@@ -18,7 +18,7 @@ export function createAuraEffects(player,{quality=1}={}){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Crimson surge','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Veil of the unknown','Crimson surge','Emerald fortune','Ravager','Midnight vessel','Lunar slumber','Chromatic time'];
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;timeStrike=-1;moonHistory.length=0;player.getWorldPosition(moonCenter);player.getWorldPosition(timeAnchor);player.getWorldQuaternion(timeRotation);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
@@ -27,11 +27,11 @@ export function createAuraEffects(player,{quality=1}={}){
   seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=[0,0,1,2,3,4,5,4,5][Math.floor(i/4)%9];const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   if(index===17)seeds.forEach(s=>{const azimuth=s.u*Math.PI*2,vertical=s.v*2-1,radius=.6+Math.random()*.055,ring=Math.sqrt(1-vertical*vertical);s.moonX=Math.cos(azimuth)*ring*radius;s.moonY=vertical*radius;s.moonZ=Math.sin(azimuth)*ring*radius;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
-  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#b76aff','#ff72b5','#b2d5ff'],['#bc072c','#ff3e59','#08050a'],['#23ca83','#9df7ba','#ffd86b'],['#3cff58','#a1f52b','#ff3046'],['#02040c','#071b52','#125eff'],['#a988ed','#d6baff','#eee1ff'],['#3085ff','#aa7cfa','#ff80cf']];
+  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#8d55f0','#ff8bcf','#cbe8ff'],['#bc072c','#ff3e59','#08050a'],['#23ca83','#9df7ba','#ffd86b'],['#3cff58','#a1f52b','#ff3046'],['#02040c','#071b52','#125eff'],['#a988ed','#d6baff','#eee1ff'],['#3085ff','#aa7cfa','#ff80cf']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);if(index===15)tint.copy(palette[i%3]).multiplyScalar(.8+s.w*.2);if(index===18)tint.copy(palette[0]).lerp(palette[2],s.u);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
-  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,4,1,2],[0,1,3,4],[1,3,2,0],[2,4,1,0],[0,4,0,2],[0,1,0,3],[0,2,0,4]],shapes=new Float32Array(count),angles=new Float32Array(count);
+  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,1,4,3],[0,1,3,4],[1,3,2,0],[2,4,1,0],[0,4,0,2],[0,1,0,3],[0,2,0,4]],shapes=new Float32Array(count),angles=new Float32Array(count);
   seeds.forEach((s,i)=>{shapes[i]=index===13&&s.body?6:shapeMixes[index][i%4];angles[i]=index===13&&s.body?0:s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
   geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:index===16||index===13?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -170,33 +170,20 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 12:{
-     const layer=i%10;
-     if(layer<3){
-      // Seven pointed peaks form an elevated astral crown, not a rear halo.
-      const angle=s.u*Math.PI*2+t*.12,tooth=Math.pow(.5+.5*Math.cos(angle*7),2.5);
-      r=.38+s.v*.025;x=Math.cos(angle)*r;z=Math.sin(angle)*r;
-      y=2.14+tooth*.4+s.w*.025+Math.sin(t*.9)*.045;
-     }else if(layer<5){
-      // Five columns of ascending stars form a spacious surrounding storm.
-      const column=Math.floor(i/10)%5,height=(s.u+t*.12)%1,angle=column*Math.PI*2/5+t*.1;
-      r=1.02+Math.sin(height*8+t+column)*.13;
-      x=Math.cos(angle)*r+(s.v-.5)*.08;z=Math.sin(angle)*r+(s.w-.5)*.08;y=.08+height*2.55;
-     }else if(layer<7){
-      // Falling starlight with diagonal, tapering meteor trails.
-      const meteor=Math.floor(i/10)%11,head=(t*.24+meteor*.173)%1,tail=s.u*.16;
-      const fall=(head-tail+1)%1,angle=meteor*2.399;
-      x=Math.cos(angle)*(1.05+fall*.2)+fall*.18;
-      z=Math.sin(angle)*(1.05+fall*.2)-fall*.15;y=2.7-fall*2.55;
-      x+=(s.v-.5)*.025;z+=(s.w-.5)*.025;
-     }else if(layer<9){
-      // A three-armed spiral galaxy sweeps the ground beneath the avatar.
-      const arm=Math.floor(i/10)%3,rad=.18+s.u*1.04,angle=arm*Math.PI*2/3+rad*4-t*.16;
-      x=Math.cos(angle)*rad+(s.v-.5)*.065;z=Math.sin(angle)*rad+(s.w-.5)*.065;y=.045+Math.sin(rad*5+t)*.014;
-     }else{
-      // Airborne satellites travel above shoulder height, away from the hands.
-      const angle=a+t*.24;r=.64+s.w*.28;x=Math.cos(angle)*r;z=Math.sin(angle)*r;
-      y=1.85+Math.sin(angle*2+t*.3)*.2;
-     }
+     const layer=i%10,side=Math.floor(i/10)%2?1:-1;
+     if(layer<4){ // Three jagged star-rifts breathe open behind and beside the avatar.
+      const rift=Math.floor(i/10)%3,u=s.u,width=Math.sin(u*Math.PI)*(.15+.07*Math.sin(t*.65+rift)),edge=layer%2?1:-1;
+      const centerX=(rift-1)*.9+Math.sin(u*5+rift)*.11;
+      x=centerX+edge*width+(s.v-.5)*.025;y=.3+u*(rift===1?2.8:2.2);z=.55+Math.sin(u*4+t*.4+rift)*.16+(s.w-.5)*.035;
+     }else if(layer<6){ // Shards of starlight rise from the rifts, then scatter sideways.
+      const age=(s.u+t*.22)%1,lane=Math.floor(i/10)%3;
+      x=(lane-1)*.9+side*age*age*.7+(s.v-.5)*.08;y=.45+age*2.65;z=.5-age*.4+(s.w-.5)*.18;
+     }else if(layer<8){ // Distinct diagonal meteor showers, not an orbiting ring.
+      const meteor=Math.floor(i/10)%9,head=(t*.31+meteor*.127)%1,tail=s.u*.2,fall=(head-tail+1)%1;
+      x=(meteor%3-1)*1.05+fall*.7+(s.v-.5)*.03;y=3.25-fall*3.1;z=(Math.floor(meteor/3)-1)*.65-fall*.25+(s.w-.5)*.03;
+     }else if(layer===8){ // A drifting mist carpet with travelling luminous folds.
+      x=(s.u-.5)*3.1;z=(s.v-.5)*2.6;y=.04+s.w*.09+Math.pow(.5+.5*Math.sin(x*3-t*1.2+z),5)*.16;
+     }else{const age=(s.u+t*.16)%1;x=side*(.65+age*.9);y=1.9+age*.8;z=(s.v-.5)*1.3;}
      break;
     }
     case 13:{
@@ -234,28 +221,24 @@ export function createAuraEffects(player,{quality=1}={}){
     }
 
     case 15:{
-     const layer=i%10,side=Math.floor(i/10)%2?1:-1,pulse=.5+.5*Math.sin(t*1.7);
-     if(layer<2){ // Living maw: elliptical jaws behind the shoulders.
-      const angle=s.u*Math.PI*2,jaw=.48+pulse*.09;
-      x=Math.cos(angle)*(.68+s.v*.045);y=1.38+Math.sin(angle)*jaw;z=.52+(s.w-.5)*.09;
-     }else if(layer===2){ // Uneven tapering teeth point into the open maw.
-      const tooth=Math.floor(s.u*14),angle=(tooth+.5)/14*Math.PI*2,length=s.v*(.12+(tooth%3)*.035);
-      x=Math.cos(angle)*(.65-length);y=1.38+Math.sin(angle)*(.48+pulse*.09-length);z=.5+(s.w-.5)*.035;
-     }else if(layer<5){ // Four breathing tendrils reach around the sides.
-      const branch=Math.floor(i/20)%2,f=s.u,spread=(s.v-.5)*.065*(1-f);
-      x=side*(.48+Math.sin(f*2.2)*(.55+branch*.18))+spread;
-      y=1.42+f*(branch?.8:-.95)+Math.sin(f*5-t*1.4)*.1*f;z=.35-Math.sin(f*Math.PI)*.45+Math.cos(f*5-t)*.07;
-     }else if(layer===5||layer===6){ // Animated claws cling to each moving hand.
-      hand=side;const claw=Math.floor(i/20)%3,f=s.u,spread=(s.v-.5)*.035*(1-f);
-      x=side*(.5+claw*.07+Math.sin(f*1.8)*.2)+spread;y=.88-f*.43;z=-.15-f*.35+Math.sin(f*Math.PI)*.12;
-     }else if(layer===7){ // Toxic puddle, broken into irregular veins.
-      const angle=s.u*Math.PI*2+t*.09;r=.55+s.v*.6+Math.sin(angle*5+t)*.08;
-      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.035+Math.sin(angle*7-t)*.015;
-     }else if(layer===8){const age=(s.u+t*.3)%1,angle=a-t*.2;r=.6+age*.5;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.07+Math.sin(age*Math.PI)*.65;
-     }else{ // Jagged crown of small thorns, not a solid accessory.
-      const spike=Math.floor(s.u*7),angle=spike/7*Math.PI*2,f=s.v;
-      x=Math.cos(angle)*(.24+f*.14);z=Math.sin(angle)*(.24+f*.14);y=1.94+f*(.22+(spike%2)*.18)+(s.w-.5)*.035;
-     }
+     const layer=i%10,side=Math.floor(i/10)%2?1:-1;
+     if(layer<3){ // Living shoulder spines taper and flex like a creature's back.
+      const spine=Math.floor(i/10)%3,u=s.u,taper=1-u;
+      x=side*(.42+u*(.65+spine*.18))+(s.v-.5)*.09*taper;
+      y=1.48+Math.sin(u*Math.PI*.72)*(.65+spine*.15)+Math.sin(t*1.2+spine+u*3)*u*.075;
+      z=.18+spine*.15+u*u*.26+(s.w-.5)*.07*taper;
+     }else if(layer<5){ // Torn venom sheets climb the sides, never forming a rear mouth.
+      const age=(s.u+t*.23)%1,fold=Math.sin(age*7-t*1.3+s.v*2);
+      x=side*(.62+age*.7+fold*.12);y=.1+age*2.25;z=(s.v-.5)*.75+fold*.07;
+     }else if(layer===5){ // Three short claw slashes follow each animated arm.
+      hand=side;const claw=Math.floor(i/20)%3,u=(s.u+t*.38)%1;
+      x=side*(.5+claw*.065+u*.16);y=.94-u*.45;z=-.13-u*.46+(s.v-.5)*.035;
+     }else if(layer<8){ // Bursts of poison fan outward and fall, leaving a low trail.
+      const age=(s.u+t*.36)%1,lane=Math.floor(i/10)%5;
+      x=side*(.35+age*(.9+s.v*.6));y=.45+age*(1.1+lane*.12)-age*age*1.35;z=(s.w-.5)*1.2+age*(lane-2)*.22;
+     }else if(layer===8){ // Crawling luminous fissures travel beneath the feet.
+      const age=(s.u+t*.22)%1;x=side*(.2+age*1.35);z=(s.v-.5)*1.6+Math.sin(age*8+s.phase)*.07;y=.035+s.w*.025;
+     }else{const age=(s.u+t*.25)%1;x=(s.v-.5)*1.5;y=.15+age*1.8;z=(s.w-.5)*.8;}
      break;
     }
 
@@ -282,7 +265,7 @@ export function createAuraEffects(player,{quality=1}={}){
    if((theme===13||theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
 
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
-   if(i%37===0&&theme!==18&&theme!==13){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
+   if(i%37===0&&theme!==18&&theme!==13&&theme!==12&&theme!==15){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
    if(theme===17){const category=Math.floor(i/6)%5;
     if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=1.95+Math.sin(t*.72)*1.05;let mx=s.moonX,my=s.moonY,mz=s.moonZ;
