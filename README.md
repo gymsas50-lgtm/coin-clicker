@@ -363,3 +363,7 @@ In-Dev visual rework: orange diagnostic scanning bands, drifting particle code r
 ## v1.2.6
 
 Removed In-Dev angular four-track floor pattern entirely. Replaced with a soft circular particle band without spokes, corners or hooked paths.
+
+## v1.2.7
+
+In-Dev replaced with Azure genesis: blue/icy palette, tilted particle orbital streams, shoulder constellations, rising aurora, soft floor nebula, animated-arm pulses and head wisps. Removed diagnostic brackets/code/circuits. Blue inventory outline, label and emitted light. Existing In-Dev identity, saves, Special and rarity 16 retained. Particle-only.

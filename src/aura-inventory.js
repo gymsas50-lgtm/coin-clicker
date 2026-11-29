@@ -1,5 +1,5 @@
 export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24],['Monster',96],['ogru',74],['sleep',124],['time',199]].map(([name,denominator])=>({name,denominator,weight:1/denominator,special:name==='In-Dev'}));
-const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ff982e','#83ef75','#68ef65','#246aff','#bb9aff','#8a9dff'];
+const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#429dff','#83ef75','#68ef65','#246aff','#bb9aff','#8a9dff'];
 AURAS.forEach((a,i)=>a.color=AURA_COLORS[i]);
 const TOTAL_WEIGHT=AURAS.reduce((sum,a)=>sum+a.weight,0);
 export function pickAura(random=Math.random){
