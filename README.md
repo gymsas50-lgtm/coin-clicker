@@ -355,3 +355,7 @@ Stencil body-part mask: visible arms mark1, torso/head/legs mark2. Hand flames o
 ## v2.6.9
 
 Fix screenshot head-cutout artifact: aura outer flame uses ordinary depth occlusion, separate shared-uniform pass overlays only visible arm stencil pixels. Remove inverse head/body cutout stencil. Flame rise shortened to arm length, direction primarily arm-local with small world buoyancy component, preserving base tracking and curved inertial tips.
+
+## v2.7.0
+
+Aura particles mix primary/darker same-hue variants, luminous core and expanded soft additive halo pass sharing instance geometry/uniforms. Existing arm overlay mask retained; no screen-wide bloom/postprocess. Client-only.
