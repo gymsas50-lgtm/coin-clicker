@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createDayNight} from './day-night.js';
 import {initGameCursor} from './game-cursor.js';
 import {initMultiplayer} from './multiplayer.js';
 import {initEquipment} from './equipment.js';
@@ -14,7 +15,7 @@ try{
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=new THREE.Fog(0xc5d5e2,30,100);
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
- scene.add(new THREE.HemisphereLight(0xe8f2ff,0x777b72,2));
+ const ambient=new THREE.HemisphereLight(0xe8f2ff,0x777b72,2);scene.add(ambient);
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun,sun.target);
  const studCanvas=document.createElement('canvas');studCanvas.width=studCanvas.height=128;const studCtx=studCanvas.getContext('2d');studCtx.fillStyle='#304f29';studCtx.fillRect(0,0,128,128);
  studCtx.fillStyle='#263f21';studCtx.beginPath();studCtx.arc(64,66,24,0,Math.PI*2);studCtx.fill();studCtx.fillStyle='#3c6031';studCtx.beginPath();studCtx.arc(64,62,24,0,Math.PI*2);studCtx.fill();studCtx.strokeStyle='#4b713d';studCtx.lineWidth=2;studCtx.beginPath();studCtx.arc(64,62,22,Math.PI,Math.PI*1.85);studCtx.stroke();
@@ -64,6 +65,7 @@ try{
  const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,getLuckBonus:()=>equipment?.luck||0,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  equipment=initEquipment({player,inventory,station:craftingStation});
  const multiplayer=initMultiplayer({scene,player,inventory,equipment});
- let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);
- window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer};
+ const dayNight=createDayNight({scene,sun,ambient,renderer});dayNight.update(multiplayer.serverNow);
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);
+ window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer,dayNight};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

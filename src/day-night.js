@@ -1,0 +1,7 @@
+import * as THREE from 'three';
+export function createDayNight({scene,sun,ambient,renderer}){
+ const cycle=20*60*1000,nightSky=new THREE.Color('#080e25'),daySky=new THREE.Color('#b9d8ef'),duskSky=new THREE.Color('#c37d80'),daySun=new THREE.Color('#fff1d6'),duskSun=new THREE.Color('#ffa775'),nightSun=new THREE.Color('#95adff'),dayAmbient=new THREE.Color('#e8f2ff'),nightAmbient=new THREE.Color('#788fc2');let lastText='';
+ const display=document.querySelector('#world-time');
+ return{update(now){const phase=((now%cycle)+cycle)%cycle/cycle,hours=phase*24,altitude=Math.sin((phase-.25)*Math.PI*2),daylight=THREE.MathUtils.smoothstep(altitude,-.16,.35),twilight=(1-THREE.MathUtils.smoothstep(Math.abs(altitude),.03,.3));scene.background.copy(nightSky).lerp(daySky,daylight).lerp(duskSky,twilight*.5);scene.fog.color.copy(scene.background);ambient.color.copy(nightAmbient).lerp(dayAmbient,daylight);ambient.groundColor.setRGB(.12+daylight*.32,.15+daylight*.3,.23+daylight*.18);ambient.intensity=.55+daylight*1.45;sun.color.copy(nightSun).lerp(daySun,daylight).lerp(duskSun,twilight*.7);sun.intensity=.22+daylight*2.28;renderer.toneMappingExposure=.95+daylight*.15;
+ const hh=String(Math.floor(hours)).padStart(2,'0'),mm=String(Math.floor(hours%1*60)).padStart(2,'0'),period=hours<5||hours>=20?'NIGHT':hours<8?'DAWN':hours<17?'DAY':'DUSK',text=hh+':'+mm+' · '+period;if(text!==lastText){display.textContent=text;lastText=text;}return{hours,daylight,period};},cycleMinutes:20};
+}

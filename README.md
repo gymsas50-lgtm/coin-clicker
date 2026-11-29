@@ -315,3 +315,7 @@ Usual reworked as Crimson ember tempest: ember ground sigil, rising fire spirals
 ## v1.1.4
 
 Lucky visual rework: Emerald fortune. Particle-only heart-leaf clover ground seal, horseshoe crown, three orbiting coin charms, arm-following gold/emerald streams, rising sparks and a delicate floor ring. Richer particle budget. Rarity remains 24; no change to roll odds or glove bonuses.
+
+## v1.1.5
+
+Replaced controls hint above version with HH:MM world clock and DAY/DAWN/DUSK/NIGHT status. Smooth 20-minute day-night cycle changes sky, fog, ambient, directional lighting and exposure; night remains navigable and aura lights stand out. Absolute shared server time via multiplayer snapshots, no reset on reload.
