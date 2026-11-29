@@ -159,3 +159,7 @@ Move airborne kick to physical KeyF (works with Russian keyboard layout). Ignore
 ## v2.1.9
 
 110ms monochrome high-contrast impact frame on lethal aerial hit (including kick), limited to viewers within 24 units. One trigger per hit, no camera shake or repeating flash; skips old events/hidden tab, reduced contrast for prefers-reduced-motion. UI unaffected. Client-only.
+
+## v2.2.0
+
+Replace thin kick trail with full-size cyan translucent R6 afterimages. Capture six meshes in world space every 65ms, preserving exact limb poses and tumbling orientation; fade over 480ms. Shared source geometry, per-ghost material disposed, 80-ghost cap. Client-only.
