@@ -367,3 +367,7 @@ Raise aura overlay render order to110, overlay visible arms and surrounding silh
 ## v2.7.2
 
 Render additive aura halo after base arm overlay, with matching body exclusion stencil and disabled depth occlusion. Increase halo opacity .1 to .22 so flame inside arm silhouette retains visible glow. Client-only.
+
+## v2.7.3
+
+Replace seventh aura stage black/red with red/white/pink flame and spark palette; power bar stage name/color updated. Other stages unchanged. Client-only.
