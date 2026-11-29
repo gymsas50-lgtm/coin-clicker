@@ -311,3 +311,7 @@ Aura confined to both arms at all eight stages. Temporary test grant: nickname a
 ## v2.5.8
 
 Temporary acediadelay test hook keeps maximum charge on each authoritative combat refresh, instead of one-time grant. Other players retain normal accumulation/consumption.
+
+## v2.5.9
+
+Remove max-charge full dismemberment. Zombie lethal hits at any stage detach just one random limb/head. Player death behavior unchanged.
