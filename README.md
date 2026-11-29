@@ -243,3 +243,7 @@ Local per-nickname progress saves: aura copies, roll count, equipped aura, glove
 ## v0.9.6
 
 Replaced raised stud geometry with a repeating painted stud texture on a single flat ground plane. No physical studs or displacement.
+
+## v0.9.7
+
+Movement increased to 4.5, darker flat stud texture. Added ogru (74) with black/navy full-body shroud, dense blue/black body-following particles and blue eyes. Append-only aura index 16, normalized pool and multiplayer support.

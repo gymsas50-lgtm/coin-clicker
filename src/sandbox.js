@@ -16,8 +16,8 @@ try{
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
  scene.add(new THREE.HemisphereLight(0xe8f2ff,0x777b72,2));
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun,sun.target);
- const studCanvas=document.createElement('canvas');studCanvas.width=studCanvas.height=128;const studCtx=studCanvas.getContext('2d');studCtx.fillStyle='#4d803b';studCtx.fillRect(0,0,128,128);
- studCtx.fillStyle='#416e32';studCtx.beginPath();studCtx.arc(64,66,24,0,Math.PI*2);studCtx.fill();studCtx.fillStyle='#609449';studCtx.beginPath();studCtx.arc(64,62,24,0,Math.PI*2);studCtx.fill();studCtx.strokeStyle='#73a458';studCtx.lineWidth=2;studCtx.beginPath();studCtx.arc(64,62,22,Math.PI,Math.PI*1.85);studCtx.stroke();
+ const studCanvas=document.createElement('canvas');studCanvas.width=studCanvas.height=128;const studCtx=studCanvas.getContext('2d');studCtx.fillStyle='#304f29';studCtx.fillRect(0,0,128,128);
+ studCtx.fillStyle='#263f21';studCtx.beginPath();studCtx.arc(64,66,24,0,Math.PI*2);studCtx.fill();studCtx.fillStyle='#3c6031';studCtx.beginPath();studCtx.arc(64,62,24,0,Math.PI*2);studCtx.fill();studCtx.strokeStyle='#4b713d';studCtx.lineWidth=2;studCtx.beginPath();studCtx.arc(64,62,22,Math.PI,Math.PI*1.85);studCtx.stroke();
  const studTexture=new THREE.CanvasTexture(studCanvas);studTexture.colorSpace=THREE.SRGBColorSpace;studTexture.wrapS=studTexture.wrapT=THREE.RepeatWrapping;studTexture.repeat.set(125,125);studTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:studTexture,roughness:.9}));floor.name='Flat grass stud texture';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const craftingStation=createCraftingStation(scene);
@@ -45,7 +45,7 @@ try{
   const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
-  if(moving){previousPlayerPosition.copy(player.position);moveDirection.normalize();player.position.addScaledVector(moveDirection,3.4*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));walkPhase+=dt*9;}
+  if(moving){previousPlayerPosition.copy(player.position);moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));walkPhase+=dt*9;}
   walkBlend=THREE.MathUtils.damp(walkBlend,moving?1:0,12,dt);
   limbs.forEach((limb,i)=>{const swing=Math.sin(walkPhase+(i===0||i===3?0:Math.PI))*.5*walkBlend;limb.rotation.x=swing;limb.position.y=(i<2?1.44:.72)-Math.cos(swing)*.36;limb.position.z=-Math.sin(swing)*.36;});
  }

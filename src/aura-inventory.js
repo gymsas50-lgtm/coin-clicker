@@ -1,5 +1,5 @@
-export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24],['Monster',96]].map(([name,denominator])=>({name,denominator,weight:1/denominator,special:name==='In-Dev'}));
-const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ff982e','#83ef75','#68ef65'];
+export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24],['Monster',96],['ogru',74]].map(([name,denominator])=>({name,denominator,weight:1/denominator,special:name==='In-Dev'}));
+const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ff982e','#83ef75','#68ef65','#246aff'];
 AURAS.forEach((a,i)=>a.color=AURA_COLORS[i]);
 const TOTAL_WEIGHT=AURAS.reduce((sum,a)=>sum+a.weight,0);
 export function pickAura(random=Math.random){
@@ -20,7 +20,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return '1 in '+a.denominator;}
- const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜'];
+ const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜','◈'];
  function render(){
   document.dispatchEvent(new Event('progress-change'));
   const remaining=10-rollCount%10;document.querySelector('#luck-status').textContent=remaining===1?'NEXT ROLL · 2× LUCK':(rollCount%10)+' / 10 · 2× LUCK';document.querySelector('#luck-fill').style.width=(rollCount%10/10*100)+'%';document.querySelector('#luck-meter').classList.toggle('ready',remaining===1);
