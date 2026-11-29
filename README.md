@@ -419,3 +419,7 @@ Ragdoll simulation follows absolute server hit age with fixed 240Hz steps rather
 ## v2.8.5
 
 Recovery animation and completion use server until/recoverUntil for every viewer. Removed client-local physical-settle gate which could leave the owner lying after server recovery. Server landing/bounce and player-only one-second delay retained.
+
+## v2.8.6
+
+Enabled regular player-versus-player punch damage: 5–10 base HP, aerial double damage and existing charge scaling. Zombie attack and Barrage damage unchanged.
