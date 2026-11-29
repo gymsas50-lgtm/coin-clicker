@@ -423,3 +423,7 @@ Recovery animation and completion use server until/recoverUntil for every viewer
 ## v2.8.6
 
 Enabled regular player-versus-player punch damage: 5–10 base HP, aerial double damage and existing charge scaling. Zombie attack and Barrage damage unchanged.
+
+## v2.8.7
+
+Removed exponential in-air knockback drag. Shared ballistic flight keeps horizontal momentum, ground sliding uses constant friction deceleration 18 units/s². Updated wall/fall speed estimates; removed rigid body linear air damping.
