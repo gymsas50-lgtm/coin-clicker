@@ -301,6 +301,7 @@ export function createAuraEffects(player,{quality=1}={}){
     else{const angle=kind===8?-t*.8-clock:-t*.16-clock,radius=s.u*(kind===8?.72:.5);px=Math.sin(angle)*radius;py=Math.cos(angle)*radius;}
     if(small){const spin=t*(.7+clock*.08)+clock*.65,tilt=t*.5+clock*.8,rx=px*Math.cos(spin)-py*Math.sin(spin),ry=px*Math.sin(spin)+py*Math.cos(spin);x=cx+rx*Math.cos(tilt)*scale;y=cy+ry*scale;z=cz+rx*Math.sin(tilt)*scale+(s.w-.5)*.025;}else{x=cx+px*scale;y=cy+py*scale;z=cz+(s.w-.5)*.025;}fade=.9;size.setX(i,kind<6?(small?.85:1.15):(small?.45:.65));
    }
+   if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0)fade=0;
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
    if(theme===13&&s.body)fade*=.18;
    if(theme===13){x*=1.65;z*=1.65;y*=1.5;size.setX(i,size.getX(i)*1.3);}

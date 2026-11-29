@@ -395,3 +395,7 @@ Time: thicker particle clock rims (radial band + larger rim particles), body emi
 ## v1.3.4
 
 Time miniature orbiting clocks now also spin independently around their own centers and turn in 3D, including rims/ticks/hands. Large rear clock stays stable; orbit and follow lag retained.
+
+## v1.3.5
+
+Halved visible particles in small orbiting Time clocks using a stable thinning mask. Large rear clock and body effects unchanged; small clock axial rotation retained.
