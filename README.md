@@ -143,3 +143,7 @@ Allow validated punches against living ragdolled/recovering targets. Each hit ap
 ## v2.1.5
 
 Airborne strong punches can reach airborne ragdolls: horizontal range 3.2 and vertical tolerance 4.5 (ground unchanged 1.95 / 1.25). Facing, cooldown, alive-target validation, doubled aerial damage and renewed launch retained.
+
+## v2.1.6
+
+Airborne RMB kick: distinct right-leg windup/extension and balancing arms, replicated as punchArm=2; shares attack cooldown, strong aerial damage/reach/launch. Ground RMB orbit unchanged, air RMB does not request camera pointer lock. Kick impact uses cyan crescent arcs vs white full punch rings.

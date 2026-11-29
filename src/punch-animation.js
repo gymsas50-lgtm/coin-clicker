@@ -7,6 +7,13 @@ const mix=THREE.MathUtils.lerp;
 export function applyPunchPose(model,age,armIndex){
  const torso=model.getObjectByName('Torso'),head=model.getObjectByName('Head');
  const active=age>=0&&age<PUNCH_DURATION;age*=.64/PUNCH_DURATION;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
+ if(armIndex===2){
+  const wind=ease(age/.2),strike=ease((age-.2)/.085);
+  torso.rotation.set(-.18*weight,-.25*weight,.07*weight);head.rotation.set(.08*weight,.12*weight,0);
+  for(const name of ['Left Arm','Right Arm']){const limb=model.getObjectByName(name),side=name==='Left Arm'?-1:1;limb.rotation.set(-.5*weight,0,side*.55*weight);pivot.set(side*.54,1.44,0);offset.set(0,-.36,0).applyQuaternion(limb.quaternion);limb.position.copy(pivot).add(offset);}
+  for(const name of ['Left Leg','Right Leg']){const leg=model.getObjectByName(name),right=name==='Right Leg';leg.rotation.set(weight*(right?mix(-.65*wind,1.65,strike):-.35),0,(right?.08:-.12)*weight);pivot.set(right?.18:-.18,.72,0);offset.set(0,-.36,0).applyQuaternion(leg.quaternion);leg.position.copy(pivot).add(offset);}
+  return;
+ }
  const side=armIndex===1?1:-1,wind=ease(age/.2),strike=ease((age-.2)/.085);
  const twist=weight*side*mix(-.32*wind,.27,strike);
  torso.rotation.set(weight*mix(-.025,.055,strike),twist,weight*side*mix(-.035,.025,strike));
