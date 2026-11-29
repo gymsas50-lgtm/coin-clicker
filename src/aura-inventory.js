@@ -20,7 +20,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  function chance(a){return '1 in '+a.denominator;}
  const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘'];
  function render(){
-  const sum=items.length,owned=items,unique=AURAS.filter(a=>counts[a.name]>0).length;
+  const sum=items.length,owned=[...items].sort((a,b)=>AURAS.find(x=>x.name===b.aura).denominator-AURAS.find(x=>x.name===a.aura).denominator||a.id-b.id),unique=AURAS.filter(a=>counts[a.name]>0).length;
   total.textContent=sum+' auras · '+unique+'/'+AURAS.length+' types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
   for(const item of owned){
    const a=AURAS.find(a=>a.name===item.aura);
