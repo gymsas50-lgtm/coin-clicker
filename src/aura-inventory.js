@@ -9,8 +9,8 @@ export function pickAura(random=Math.random){
  return AURAS.at(-1);
 }
 export function initAuraInventory({onEquip=()=>{}}={}){
- const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
- let nextItemId=1;const items=[];
+ const counts=Object.fromEntries(AURAS.map(a=>[a.name,1]));
+ let nextItemId=1;const items=AURAS.map(a=>({id:nextItemId++,aura:a.name,rolledAt:0,testGrant:true}));
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
  const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null,tab='auras';
@@ -39,7 +39,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
   renderDetails();
  }
  const detailEmpty=document.querySelector('#detail-empty'),detailContent=document.querySelector('#detail-content'),equipButton=document.querySelector('#detail-equip'),deleteButton=document.querySelector('#detail-delete');
- function renderDetails(){const item=items.find(i=>i.id===selected);detailEmpty.hidden=!!item;detailContent.hidden=!item;if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);document.querySelector('#detail-icon').textContent=symbols[AURAS.indexOf(aura)];document.querySelector('#detail-name').textContent=aura.name;document.querySelector('#detail-name').style.color=aura.color;document.querySelector('#detail-icon').style.color=aura.color;document.querySelector('#detail-chance').textContent=chance(aura);document.querySelector('#detail-roll').textContent='#'+item.rolledAt.toLocaleString('en-US');equipButton.textContent=equipped===item.id?'Unequip':'Equip';document.querySelector('#detail-stack-row').hidden=!aura.special;document.querySelector('#detail-stack').textContent=counts[aura.name];deleteButton.textContent=aura.special?'Delete ×1':'Delete';}
+ function renderDetails(){const item=items.find(i=>i.id===selected);detailEmpty.hidden=!!item;detailContent.hidden=!item;if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);document.querySelector('#detail-icon').textContent=symbols[AURAS.indexOf(aura)];document.querySelector('#detail-name').textContent=aura.name;document.querySelector('#detail-name').style.color=aura.color;document.querySelector('#detail-icon').style.color=aura.color;document.querySelector('#detail-chance').textContent=chance(aura);document.querySelector('#detail-roll').textContent=item.testGrant?'Test grant':'#'+item.rolledAt.toLocaleString('en-US');equipButton.textContent=equipped===item.id?'Unequip':'Equip';document.querySelector('#detail-stack-row').hidden=!aura.special;document.querySelector('#detail-stack').textContent=counts[aura.name];deleteButton.textContent=aura.special?'Delete ×1':'Delete';}
  equipButton.addEventListener('click',()=>{const item=items.find(i=>i.id===selected);if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);equipped=equipped===item.id?null:item.id;onEquip(equipped?aura:null,equipped?AURAS.indexOf(aura):-1);render();});
  deleteButton.addEventListener('click',()=>{const index=items.findIndex(i=>i.id===selected);if(index<0)return;const item=items[index];if(equipped===item.id){equipped=null;onEquip(null,-1);}counts[item.aura]--;items.splice(index,1);selected=null;render();});
  function setOpen(open){if(open&&document.pointerLockElement)document.exitPointerLock();panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
