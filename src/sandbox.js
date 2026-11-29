@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createAuraEffects} from './aura-effects.js';
 import {initAuraInventory} from './aura-inventory.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 try{
@@ -32,6 +33,8 @@ try{
  for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>dragging=false);
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance+e.deltaY*.004,2.5,8);render();},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
- const inventory=initAuraInventory();
- window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory};
+ const auraEffects=createAuraEffects(player);
+ const inventory=initAuraInventory({onEquip:(aura,index)=>auraEffects.equip(aura,index)});
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;auraEffects.update(dt);render();}requestAnimationFrame(animate);
+ window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}
