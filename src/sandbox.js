@@ -34,7 +34,7 @@ try{
  part('Left Leg',[.36,.72,.36],[-.18,.36,0]);
  part('Right Leg',[.36,.72,.36],[.18,.36,0]);
  // Third-person movement follows the camera heading.
- let yaw=.45,pitch=.22,distance=4.7,dragging=false,lastX=0,lastY=0;
+ let yaw=.45,pitch=.22,distance=4.7,zoomTarget=4.7,dragging=false,lastX=0,lastY=0;
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,verticalVelocity=0,jumpRequested=false;
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
@@ -58,13 +58,13 @@ try{
  function stopOrbit(){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}
  addEventListener('pointerup',e=>{if(e.button===2)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',stopOrbit);
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement)dragging=false;});
- renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance+e.deltaY*.004,2.5,8);render();},{passive:false});
+ renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);zoomTarget=THREE.MathUtils.clamp(zoomTarget+delta*.004,2.5,8);},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
  const auraEffects=createAuraEffects(player);
  let equipment=null;
  const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  equipment=initEquipment({player,inventory,station:craftingStation});
  const multiplayer=initMultiplayer({scene,player,inventory,equipment});
- let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

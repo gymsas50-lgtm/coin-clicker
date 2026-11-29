@@ -231,3 +231,7 @@ Removed solid aura ornaments; particle effects retained. Camera orbits the head 
 ## v0.9.3
 
 Camera orbit and pressed cursor now use held right mouse button instead of left. Suppress context menu on game canvas; left clicks remain available for UI.
+
+## v0.9.4
+
+Smooth frame-rate-independent damped camera zoom, normalized wheel units, unchanged 2.5–8 distance limits. HUD version now reads exactly in-dev v0.9.4; orbit hint corrected to RMB.
