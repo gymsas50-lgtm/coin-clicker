@@ -9,7 +9,7 @@ export function pickAura(random=Math.random){
  return AURAS.at(-1);
 }
 export function initAuraInventory({onEquip=()=>{}}={}){
- const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
+ const counts=Object.fromEntries(AURAS.map(a=>[a.name,1]));
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
  const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0;
@@ -17,7 +17,22 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return '1 in '+a.denominator;}
- function render(){const sum=Object.values(counts).reduce((s,n)=>s+n,0);total.textContent=sum+' auras · '+AURAS.filter(a=>counts[a.name]>0).length+'/13 types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();for(const a of AURAS){const row=document.createElement('div');row.className='aura-row'+(counts[a.name]?' owned':'');const label=document.createElement('div'),name=document.createElement('strong'),odds=document.createElement('small'),amount=document.createElement('span');name.textContent=a.name;name.style.color=counts[a.name]?a.color:'';odds.title='Rarity weight: 1/N. Drop probability is normalized across all auras.';odds.textContent=chance(a);amount.textContent=counts[a.name]?'×'+counts[a.name]:'—';label.append(name,odds);const actions=document.createElement('div');actions.className='aura-actions';const equip=document.createElement('button');equip.type='button';equip.className='equip-button';equip.textContent=equipped===a.name?'Unequip':'Equip';equip.disabled=!counts[a.name];equip.setAttribute('aria-label',(equipped===a.name?'Unequip ':'Equip ')+a.name);equip.addEventListener('click',()=>{equipped=equipped===a.name?null:a.name;onEquip(equipped?a:null,equipped?AURAS.indexOf(a):-1);render();});if(equipped===a.name)row.classList.add('equipped');actions.append(amount,equip);row.append(label,actions);list.append(row);}}
+ const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉'];
+ function render(){
+  const sum=Object.values(counts).reduce((s,n)=>s+n,0),owned=AURAS.filter(a=>counts[a.name]>0);
+  total.textContent=sum+' auras · '+owned.length+'/13 types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
+  for(const a of owned){
+   const index=AURAS.indexOf(a),row=document.createElement('div');row.className='aura-row aura-slot owned'+(equipped===a.name?' equipped':'');row.style.setProperty('--aura-color',a.color);
+   const button=document.createElement('button');button.type='button';button.className='equip-button slot-click';button.setAttribute('aria-label',(equipped===a.name?'Unequip ':'Equip ')+a.name);button.setAttribute('aria-pressed',String(equipped===a.name));
+   const icon=document.createElement('span');icon.className='slot-icon';icon.textContent=symbols[index];icon.setAttribute('aria-hidden','true');
+   const name=document.createElement('strong');name.textContent=a.name;name.style.color=a.color;
+   const odds=document.createElement('small');odds.textContent=chance(a);odds.title='Rarity weight: 1/N. Drop probability is normalized across all auras.';
+   const amount=document.createElement('span');amount.className='slot-count';amount.textContent='×'+counts[a.name];
+   const state=document.createElement('span');state.className='slot-state';state.textContent=equipped===a.name?'EQUIPPED':'EQUIP';
+   button.append(icon,name,odds,amount,state);button.addEventListener('click',()=>{equipped=equipped===a.name?null:a.name;onEquip(equipped?a:null,equipped?index:-1);render();});row.append(button);list.append(row);
+  }
+  const slots=Math.max(16,Math.ceil((owned.length+1)/4)*4);for(let i=owned.length;i<slots;i++){const empty=document.createElement('div');empty.className='aura-slot empty-slot';empty.setAttribute('aria-hidden','true');list.append(empty);}
+ }
  function setOpen(open){panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
