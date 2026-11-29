@@ -12,6 +12,20 @@ export function initAuraInventory(){
  function render(){const sum=Object.values(counts).reduce((s,n)=>s+n,0);total.textContent=sum+' аур · '+AURAS.filter(a=>counts[a.name]>0).length+'/13 видов';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();for(const a of AURAS){const row=document.createElement('div');row.className='aura-row'+(counts[a.name]?' owned':'');const label=document.createElement('div'),name=document.createElement('strong'),odds=document.createElement('small'),amount=document.createElement('span');name.textContent=a.name;odds.title='Независимая проверка. При нескольких успехах выдаётся самая редкая аура; пустой розыгрыш повторяется. Это не итоговый шанс получения.';odds.textContent=chance(a)+' · проверка';amount.textContent=counts[a.name]?'×'+counts[a.name]:'—';label.append(name,odds);row.append(label,amount);list.append(row);}}
  function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
- roll.addEventListener('click',()=>{if(busy)return;busy=true;roll.disabled=true;roll.textContent='ROLLING';const aura=pickAura();counts[aura.name]++;try{localStorage.setItem(key,JSON.stringify(counts));storageWarning=false;}catch{storageWarning=true;}render();clearTimeout(resultTimer);result.hidden=false;document.querySelector('#result-name').textContent=aura.name;document.querySelector('#result-chance').textContent=chance(aura)+' · шанс проверки';document.querySelector('#result-status').textContent=storageWarning?'Добавлено · сохранение в браузере недоступно':'Добавлено в инвентарь';setTimeout(()=>{busy=false;roll.disabled=false;roll.textContent='ROLL';},650);resultTimer=setTimeout(()=>result.hidden=true,4000);});
+ const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
+ roll.addEventListener('click',()=>{
+  if(busy)return;busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
+  const aura=pickAura(),duration=3000,start=performance.now();let nextChange=0,index=Math.floor(Math.random()*AURAS.length);
+  clearTimeout(resultTimer);result.hidden=false;result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='ВЫБИРАЕМ АУРУ';resultStatus.textContent='';
+  function frame(now){
+   const elapsed=now-start,progress=Math.min(1,elapsed/duration);roll.style.setProperty('--cooldown',String(1-progress));
+   if(elapsed>=nextChange&&progress<1){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultChance.textContent=chance(preview);resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
+   if(progress<1){requestAnimationFrame(frame);return;}
+   counts[aura.name]++;try{localStorage.setItem(key,JSON.stringify(counts));storageWarning=false;}catch{storageWarning=true;}render();
+   result.classList.remove('spinning');result.setAttribute('aria-live','polite');resultTitle.textContent='ПОЛУЧЕНА АУРА';resultName.classList.remove('flip');resultName.textContent=aura.name;resultChance.textContent=chance(aura)+' · шанс проверки';resultStatus.textContent=storageWarning?'Добавлено · сохранение в браузере недоступно':'Добавлено в инвентарь';
+   busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);
+  }
+  requestAnimationFrame(frame);
+ });
  render();return{auras:AURAS,get counts(){return{...counts};}};
 }
