@@ -507,3 +507,7 @@ Global player progress reset to epoch v3. Remove previous v1/v2 nickname saves o
 ## v1.6.2
 
 Top-right rolls counter replaced with live translucent server player list: nicknames, total rolls, descending ranking, self highlight, Developer/in-dev badges, online count, scrolling and collapse. Updates only when roster/counts change; local rolls update immediately and remote values come from sync. Existing internal roll-count DOM anchor retained hidden for compatibility.
+
+## v1.6.3
+
+Special auras cannot be deleted or consumed as crafting ingredients. Protected detail button and handler guard. RNG weights unchanged.
