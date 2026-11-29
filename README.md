@@ -439,3 +439,7 @@ In-Dev external effects now translate rather than orbit: crossing curved wavefro
 ## v1.4.5
 
 Monster Ravager rework: breathing shoulder spines, torn climbing venom sheets, animated-arm claw slashes, outward poison bursts and crawling ground fissures. Green/red, rarity 96. Secret Veil of the unknown rework: three jagged star-rifts, rising shards, diagonal meteor shower and folded stardust mist; violet/pink/ice palette, no hand effects, rarity 64. Both particle-only, saved aura identities unchanged.
+
+## v1.4.6
+
+In-Dev Crimson metamorphosis: travelling silk fans unfold and collapse, accelerating comet ribbons branch and flex, falling meteor flecks spread, rolling fog swells and fountain plumes open outward. Lifecycle-driven particle size/opacity with soft per-layer pulses. Keeps red-black gradient, external positional/rotational inertia, attached red body droplets, no rings and no solid objects.
