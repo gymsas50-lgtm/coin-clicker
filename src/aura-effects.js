@@ -203,10 +203,9 @@ export function createAuraEffects(player,{quality=1}={}){
      }else if(layer===3){ // Two live holographic wrist gyros follow animated arms.
       hand=side;const angle=s.u*Math.PI*2+t*side*1.5;r=.17+s.v*.035;
       x=side*.55+Math.cos(angle)*r;y=.82+Math.sin(angle)*r;z=-.05+(s.w-.5)*.03;
-     }else if(layer===4){ // Angular circuit paths along the floor, with flowing pulses.
-      const track=Math.floor(s.v*4),f=(s.u+t*.12)%1,angle=track*Math.PI/2;
-      const xx=f<.5?.3+f*1.4:1,zz=f<.5?.22:.22+(f-.5)*.9;
-      x=xx*Math.cos(angle)-zz*Math.sin(angle);z=xx*Math.sin(angle)+zz*Math.cos(angle);y=.035+s.w*.015;
+     }else if(layer===4){ // Soft circular glow: no angular spokes or hooked paths.
+      const angle=s.u*Math.PI*2,radius=.65+s.v*.2;
+      x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.035+s.w*.025+Math.sin(t*.9+s.phase)*.008;
      }else if(layer===5){ // Four corner brackets frame the head, never a solid box.
       const corner=Math.floor(s.v*4),sx=corner%2?1:-1,sy=corner<2?1:-1,f=s.u;
       x=sx*(f<.5?.38:.38-(f-.5)*.28)+glitch;y=1.74+sy*(f<.5?.3-f*.28:.3);z=.03+(s.w-.5)*.025;

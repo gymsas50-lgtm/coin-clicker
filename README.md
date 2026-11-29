@@ -359,3 +359,7 @@ Shift Lock avatar rotation now instantly matches camera yaw, including mouse eve
 ## v1.2.5
 
 In-Dev visual rework: orange diagnostic scanning bands, drifting particle code rows, animated-arm wrist gyros, floor circuitry, glitched head brackets and rising sparks. Particle-only, retains Special stacking, rarity 16 and orange lighting.
+
+## v1.2.6
+
+Removed In-Dev angular four-track floor pattern entirely. Replaced with a soft circular particle band without spokes, corners or hooked paths.
