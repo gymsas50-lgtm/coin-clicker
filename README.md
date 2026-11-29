@@ -367,3 +367,7 @@ Removed In-Dev angular four-track floor pattern entirely. Replaced with a soft c
 ## v1.2.7
 
 In-Dev replaced with Azure genesis: blue/icy palette, tilted particle orbital streams, shoulder constellations, rising aurora, soft floor nebula, animated-arm pulses and head wisps. Removed diagnostic brackets/code/circuits. Blue inventory outline, label and emitted light. Existing In-Dev identity, saves, Special and rarity 16 retained. Particle-only.
+
+## v1.2.8
+
+Enlarged In-Dev outer effects: 1.6x horizontal spread, 1.3x vertical spread around torso. Hand pulses expand around arm anchors rather than drifting off the animated hands. Body emissions, name label and other auras unchanged.

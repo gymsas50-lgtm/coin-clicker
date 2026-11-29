@@ -275,6 +275,7 @@ export function createAuraEffects(player,{quality=1}={}){
    }else{size.setX(i,s.baseSize*(.82+Math.sin(t*1.8+a)*.18));}
    if(s.body)hand=s.bodyPart===2?-1:s.bodyPart===3?1:0;
    if((theme===16||theme===17)&&s.bodyPart>=4){const leg=player.getObjectByName(s.bodyPart===4?'Left Leg':'Right Leg');handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
+   if(theme===13&&!s.body){if(hand){x=hand*.54+(x-hand*.54)*1.65;y=1.08+(y-1.08)*1.4;z*=1.65;}else{x*=1.6;z*=1.6;y=y<.2?y:1.08+(y-1.08)*1.3;}}
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    if(i%37===0&&theme!==18){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
