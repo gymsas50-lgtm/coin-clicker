@@ -43,3 +43,7 @@ Responsive movement: fixed 120 Hz simulation, immediate facing/stride response a
 ## v1.9.0
 
 Restore smooth visual facing, walk/jump blending and limb poses; mild remote movement interpolation smoothing. Retain fixed 120 Hz controller, precise input/stop, gravity 28 / jump impulse 7.4, avatar separation and reduced network buffering. Visual damping does not add horizontal movement drift.
+
+## v1.9.1
+
+Left-click punch animation: alternating arms, wind-up, forward strike and smooth recovery, 0.44 second no-overlap cooldown. Works while walking/jumping, uses existing replicated limb poses so remote players see it. Canvas-only input, no attack on login/UI clicks. Cosmetic only: no damage or knockback.
