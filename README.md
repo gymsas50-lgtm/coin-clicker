@@ -59,3 +59,7 @@ Punch cycle/cooldown reduced from 0.64s to 0.44s, uniformly retimed to preserve 
 ## v1.9.4
 
 Hold LMB to repeat punches; release/blur/cancel/hidden tab stops repeating. Server validates punch sequence and cooldown (410ms minimum), close frontal target (1.75 units, facing cone and vertical tolerance), then issues authoritative 1.6s knockback/ragdoll descriptor. Victim sync cannot override flight. Local and remote characters render joint-constrained Verlet skeletons with gravity, floor contact and loose limbs; recover to walking afterwards. No HP damage. Existing movement remains client-owned, so this is not a fully cheat-proof combat system.
+
+## v1.9.5
+
+Replace point-mass visual ragdoll with Cannon ES rigid bodies: box torso/limbs, spherical head, physical self-collision (including connected parts), floor contact/friction and cone/twist-limited shoulders/hips/neck. Fixed 240 Hz ragdoll solver with 32 iterations and late-hit catch-up. Existing server hit validation and recovery unchanged. Physics bundled offline, no runtime CDN.

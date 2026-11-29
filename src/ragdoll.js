@@ -1,19 +1,37 @@
 import * as THREE from 'three';
+import * as CANNON from 'cannon-es';
 export function sampleKnockback(hit,now,out){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),travel=(1-Math.exp(-2*t))/2;const flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28;let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return out.set(THREE.MathUtils.clamp(hit.x+hit.vx*travel,-89.28,89.28),Math.max(0,y),THREE.MathUtils.clamp(hit.z+hit.vz*travel,-89.28,89.28));}
-const Y_AXIS=new THREE.Vector3(0,1,0);
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
-const rest=[[-.54,1.44,0],[.54,1.44,0],[-.18,.72,0],[.18,.72,0],[-.54,.72,0],[.54,.72,0],[-.18,0,0],[.18,0,0],[0,1.44,0],[0,1.705,0]];
-const links=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2],[0,8],[1,8],[8,9],[0,4],[1,5],[2,6],[3,7]];
 export function createRagdoll(model){
- const nodes=rest.map((p,i)=>({p:new THREE.Vector3(...p),prev:new THREE.Vector3(...p),radius:i===9?.265:i===6||i===7?.08:.15}));const constraints=links.map(([a,b])=>({a,b,length:new THREE.Vector3(...rest[a]).distanceTo(new THREE.Vector3(...rest[b]))}));
- const delta=new THREE.Vector3(),vel=new THREE.Vector3(),top=new THREE.Vector3(),bottom=new THREE.Vector3(),up=new THREE.Vector3(),right=new THREE.Vector3(),forward=new THREE.Vector3(),matrix=new THREE.Matrix4(),root=new THREE.Vector3();const partCache=Object.fromEntries(Object.keys(canonical).map(n=>[n,model.getObjectByName(n)]));let id=null,wasActive=false,acc=0;
- function reset(){for(const[name,p]of Object.entries(partCache)){p.position.set(...canonical[name]);p.rotation.set(0,0,0);p.userData.baseAngle=0;}model.userData.ragdollActive=false;wasActive=false;}
- function bone(name,a,b){const part=partCache[name];part.position.copy(nodes[a].p).add(nodes[b].p).multiplyScalar(.5);up.copy(nodes[a].p).sub(nodes[b].p).normalize();part.quaternion.setFromUnitVectors(Y_AXIS,up);}
- return{update(hit,dt,now){if(!hit||now>=hit.until){if(wasActive){if(hit)model.position.copy(sampleKnockback(hit,hit.until,root));reset();}return false;}model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));model.rotation.y=hit.yaw;
- if(id!==hit.id){id=hit.id;acc=0;const dx=hit.vx*Math.cos(hit.yaw)-hit.vz*Math.sin(hit.yaw),dz=hit.vx*Math.sin(hit.yaw)+hit.vz*Math.cos(hit.yaw);nodes.forEach((n,i)=>{n.p.set(...rest[i]);n.prev.copy(n.p).addScaledVector(delta.set(dx*(.2+i*.025),i%2?1.4:-.6,dz*(.2+i*.025)), -1/120);});}wasActive=true;
- acc=Math.min(.1,acc+dt);while(acc>=1/120){acc-=1/120;for(const n of nodes){vel.copy(n.p).sub(n.prev).multiplyScalar(.985);n.prev.copy(n.p);n.p.add(vel);n.p.y-=22/14400;}
- for(let iteration=0;iteration<7;iteration++){for(const c of constraints){const a=nodes[c.a].p,b=nodes[c.b].p;delta.copy(b).sub(a);const len=delta.length();if(len>.00001){delta.multiplyScalar((len-c.length)/len*.5);a.add(delta);b.sub(delta);}}for(const n of nodes){const floor=-model.position.y+n.radius;if(n.p.y<floor){n.p.y=floor;n.prev.x=THREE.MathUtils.lerp(n.prev.x,n.p.x,.35);n.prev.z=THREE.MathUtils.lerp(n.prev.z,n.p.z,.35);}}}
- // Keep the visual skeleton close to the authoritative knockback trajectory.
- bottom.copy(nodes[2].p).add(nodes[3].p).multiplyScalar(.5);const correctionX=-bottom.x*.025,correctionZ=-bottom.z*.025;for(const n of nodes){n.p.x+=correctionX;n.p.z+=correctionZ;n.prev.x+=correctionX;n.prev.z+=correctionZ;}}
- top.copy(nodes[0].p).add(nodes[1].p).multiplyScalar(.5);bottom.copy(nodes[2].p).add(nodes[3].p).multiplyScalar(.5);up.copy(top).sub(bottom).normalize();right.copy(nodes[1].p).sub(nodes[0].p).normalize();forward.crossVectors(right,up).normalize();right.crossVectors(up,forward).normalize();matrix.makeBasis(right,up,forward);partCache.Torso.position.copy(top).add(bottom).multiplyScalar(.5);partCache.Torso.quaternion.setFromRotationMatrix(matrix);partCache.Head.position.copy(nodes[9].p);partCache.Head.quaternion.copy(partCache.Torso.quaternion);bone('Left Arm',0,4);bone('Right Arm',1,5);bone('Left Leg',2,6);bone('Right Leg',3,7);return true;},reset};
+ const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
+ let world=null,bodies=null,id=null,active=false,accumulator=0;
+ function reset(){for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;world=null;bodies=null;active=false;accumulator=0;}
+ function initialize(hit,now){
+  world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=32;world.solver.tolerance=1e-7;
+  world.defaultContactMaterial.friction=.65;world.defaultContactMaterial.restitution=.035;world.defaultContactMaterial.contactEquationStiffness=1e7;world.defaultContactMaterial.contactEquationRelaxation=4;
+  const floor=new CANNON.Body({mass:0,shape:new CANNON.Plane()});floor.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(floor);
+  bodies={};const yaw=new CANNON.Quaternion();yaw.setFromEuler(0,hit.yaw,0);const offset=new CANNON.Vec3();
+  for(const[name,pos]of Object.entries(canonical)){
+   const head=name==='Head',torso=name==='Torso',leg=name.includes('Leg'),shape=head?new CANNON.Sphere(.265):new CANNON.Box(torso?new CANNON.Vec3(.355,.355,.175):new CANNON.Vec3(.175,.355,.175));
+   const body=new CANNON.Body({mass:torso?4:head?1.25:leg?1.5:1.1,shape,linearDamping:.8,angularDamping:.42,allowSleep:true,sleepSpeedLimit:.08,sleepTimeLimit:.4});
+   yaw.vmult(new CANNON.Vec3(...pos),offset);body.position.set(hit.x+offset.x,hit.y+offset.y,hit.z+offset.z);body.quaternion.copy(yaw);body.velocity.set(hit.vx,hit.vy,hit.vz);
+   const side=name.startsWith('Left')?-1:1;body.angularVelocity.set(-hit.vz*.28,side*(leg?.4:.8),hit.vx*.28+side*.65);world.addBody(body);bodies[name]=body;
+  }
+  function joint(name,pivotA,pivotB,axisA,axisB,angle,twist){const constraint=new CANNON.ConeTwistConstraint(bodies.Torso,bodies[name],{pivotA:new CANNON.Vec3(...pivotA),pivotB:new CANNON.Vec3(...pivotB),axisA:new CANNON.Vec3(...axisA),axisB:new CANNON.Vec3(...axisB),angle,twistAngle:twist,maxForce:1e5,collideConnected:true});world.addConstraint(constraint);}
+  for(const side of [-1,1]){
+   const name=side<0?'Left':'Right';joint(name+' Arm',[side*.365,.30,0],[-side*.175,.30,0],[side*.3,-Math.sqrt(.91),0],[0,-1,0],1.18,.5);
+   joint(name+' Leg',[side*.18,-.36,0],[0,.36,0],[side*.12,-Math.sqrt(.9856),0],[0,-1,0],.8,.25);
+  }
+  joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
+  // Catch up late-arriving hit descriptors without a sudden upright spawn.
+  const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)world.step(1/240);
+  id=hit.id;accumulator=0;
+ }
+ return{update(hit,dt,now){
+  if(!hit||now>=hit.until){if(active){if(hit)model.position.copy(sampleKnockback(hit,hit.until,root));reset();}return false;}
+  let justCreated=false;if(id!==hit.id||!world){initialize(hit,now);justCreated=true;}active=true;model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));model.rotation.y=hit.yaw;inverse.copy(model.quaternion).invert();
+  if(!justCreated){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){world.step(1/240);accumulator-=1/240;}}
+  for(const[name,body]of Object.entries(bodies)){const part=parts[name];worldPosition.set(body.position.x,body.position.y,body.position.z).sub(model.position).applyQuaternion(inverse);worldRotation.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);part.position.copy(worldPosition);part.quaternion.copy(inverse).multiply(worldRotation);}
+  return true;
+ },reset,get physics(){return world;},get bodies(){return bodies;}};
 }
