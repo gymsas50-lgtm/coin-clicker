@@ -431,3 +431,7 @@ Removed exponential in-air knockback drag. Shared ballistic flight keeps horizon
 ## v2.8.8
 
 Dark burgundy wall splatter at replicated lethal/dead player wall pins. Procedural irregular decal with droplets and short drips; persists through respawn, fades at 50–60 seconds, capped at 64. Client-only, no external assets.
+
+## v2.8.9
+
+Player death poses remain as static corpse snapshots after revival. Independent cloned materials darken at 60–65s after observed death; remove at 80s, cap 40. Living respawn colors untouched. Client-local history, not replayed to late joins.
