@@ -9,7 +9,7 @@ export function pickAura(random=Math.random){
  return AURAS.at(-1);
 }
 export function pickLuckyAura(random=Math.random){const first=pickAura(random),second=pickAura(random);return second.denominator>first.denominator?second:first;}
-export function initAuraInventory({onEquip=()=>{}}={}){
+export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  const counts=Object.fromEntries(AURAS.map(a=>[a.name,1]));
  let nextItemId=1;const items=AURAS.map(a=>({id:nextItemId++,aura:a.name,rolledAt:0,testGrant:true}));
  // Remove the former save; rolls now exist only for this page session.
@@ -49,7 +49,7 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
  roll.addEventListener('click',()=>{
   if(busy)return;clearTimeout(autoTimer);busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
-  const boosted=(rollCount+1)%10===0,aura=boosted?pickLuckyAura():pickAura(),duration=3000,start=performance.now();let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
+  const boosted=(rollCount+1)%10===0,aura=boosted?pickLuckyAura():pickAura(),duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
   clearTimeout(resultTimer);result.hidden=false;result.classList.remove('settling','revealed');result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='';resultStatus.textContent='';resultChance.textContent='';resultName.textContent='';
   function frame(now){
    const elapsed=now-start,progress=Math.min(1,elapsed/duration);roll.style.setProperty('--cooldown',String(1-progress));
@@ -62,5 +62,10 @@ export function initAuraInventory({onEquip=()=>{}}={}){
   }
   requestAnimationFrame(frame);
  });
- render();return{auras:AURAS,get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
+ function consumeIngredients(recipe){
+  const remove=[];for(const [name,amount] of Object.entries(recipe)){const candidates=items.filter(i=>i.aura===name).sort((a,b)=>Number(a.id===equipped)-Number(b.id===equipped));if(candidates.length<amount)return false;remove.push(...candidates.slice(0,amount));}
+  const ids=new Set(remove.map(i=>i.id));if(ids.has(equipped)){equipped=null;onEquip(null,-1);}if(ids.has(selected))selected=null;
+  for(let i=items.length-1;i>=0;i--)if(ids.has(items[i].id)){counts[items[i].aura]--;items.splice(i,1);}render();return true;
+ }
+ render();return{auras:AURAS,consumeIngredients,get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
 }
