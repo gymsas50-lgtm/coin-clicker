@@ -39,7 +39,7 @@ export function createAuraEffects(player,{quality=1}={}){
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);if(index===15)tint.copy(palette[i%3]).multiplyScalar(.8+s.w*.2);if(index===18)tint.copy(palette[0]).lerp(palette[2],s.u);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
   const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,1,4,3],[0,1,3,4],[1,3,2,0],[2,4,1,0],[0,4,0,2],[0,1,0,3],[0,2,0,4],[1,3,2,0],[0,4,0,4],[0,0,1,0],[5,4,3,5]],shapes=new Float32Array(count),angles=new Float32Array(count);
-  seeds.forEach((s,i)=>{shapes[i]=index===13?(s.body?6:i%12===11?[7,8,9,1][Math.floor(i/12)%4]:shapeMixes[index][i%4]):shapeMixes[index][i%4];angles[i]=index===13&&s.body?0:s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
+  seeds.forEach((s,i)=>{shapes[i]=index===13?(s.body?6:i%12===11?[7,8,9,1][Math.floor(i/12)%4]:shapeMixes[index][i%4]):shapeMixes[index][i%4];if(index===21){if(i%10===6)shapes[i]=10;else if(i%10<4)shapes[i]=Math.floor(i/120)%5<2?(i%5===0?3:0):0;}angles[i]=index===13&&s.body?0:s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
   geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:index===16||index===13||index===20||index===22?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   material.onBeforeCompile=shader=>{
@@ -62,13 +62,13 @@ export function createAuraEffects(player,{quality=1}={}){
     else if(vParticleShape<6.5){float yy=p.y*.8;float width=.31*(1.0-smoothstep(-.1,.8,yy));float d=length(vec2(p.x/max(.07,width), (yy+.15)*1.55));mask=(1.0-smoothstep(.82,1.0,d))*.95;}
     else if(vParticleShape<7.5){float d=max(abs(p.x)*.866+p.y*.5,-p.y);mask=(1.0-smoothstep(.4,.49,d))*.92;}
     else if(vParticleShape<8.5){float outer=1.0-smoothstep(.62,.72,radius);float inner=smoothstep(.43,.51,length(p-vec2(.24,.04)));mask=outer*inner*.9;}
-    else{mask=(1.0-smoothstep(.64,.73,radius))*smoothstep(.42,.5,radius)*.9;}
+    else if(vParticleShape<9.5){mask=(1.0-smoothstep(.64,.73,radius))*smoothstep(.42,.5,radius)*.9;}else{float petal=.48+.23*cos(atan(p.y,p.x)*5.0);mask=1.0-smoothstep(petal-.06,petal+.04,radius);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,.87,.58),1.0-smoothstep(.12,.22,radius));}
     diffuseColor.a *= mask;
     if(diffuseColor.a<0.003)discard;
    `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
   };
-  material.customProgramCacheKey=()=> 'shaped-aura-particles-v5';
+  material.customProgramCacheKey=()=> 'shaped-aura-particles-v6';
   for(const key of ['position','particleAlpha','particleSize'])geometry.attributes[key].setUsage(THREE.DynamicDrawUsage);if(index===17||index===13||index===19||index>=20)geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,0),12);points.frustumCulled=true;group.add(points);update(0);
  }

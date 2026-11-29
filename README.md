@@ -563,3 +563,7 @@ doll butterflies: filled upper/lower wings with pale outlines, body/antennae det
 ## v1.7.6
 
 doll butterfly effects strengthened: denser, larger, longer-lived pink/blue trails with white twinkles and gentle spiral spread. Particle budget unchanged.
+
+## v1.7.7
+
+doll: body-emitted five-petal flower particles without positional lag; butterflies and star trails have smoothed world-position and rotation inertia. Hat remains directly attached. Existing particle budget retained.
