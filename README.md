@@ -499,3 +499,7 @@ Corrected bat stance arm pitch to face forward instead of backward; adjusted sup
 ## v3.0.5
 
 Bat rests in raised shoulder pose, winds up and swings then returns. Short world-space swept ribbon follows bat during attacks, colored by aura stage or grey without charge. Shared local/remote animation and capped disposable ribbon segments.
+
+## v3.0.6
+
+Reworked bat choreography with five key poses: shoulder rest, load, snap, follow-through and return. Bat orientation solved independently in character space with grip anchored to hand, correcting upright-overhead resting bat. Coordinated torso/head/offhand motion and aura ribbon retained.
