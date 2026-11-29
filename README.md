@@ -439,3 +439,7 @@ Player death poses remain as static corpse snapshots after revival. Independent 
 ## v2.9.0
 
 Zombie attacks independently roll 25% for aerial-equivalent damage/launch without jumping. Strong zombie base damage 6–12 HP, launch 34 horizontal/12.5 vertical, no player charge bonus. Existing windup retained.
+
+## v2.9.1
+
+Q dash follows camera-relative WASD direction or facing when idle. 0.22s at speed 26, 3s cooldown, no invulnerability or damage. Interrupted/blocked by ragdoll, stun, Barrage and respawn. Existing arena/character collision clamps retained.
