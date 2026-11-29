@@ -455,3 +455,7 @@ In-Dev enlarged 1.55x horizontally / 1.3x vertically externally; body anchors un
 ## v1.4.9
 
 Round In-Dev outer storm into a filled ellipsoidal envelope: square-to-disc horizontal mapping and smoothly tapered top/bottom. Preserves red-black palette, particle budget, moving motifs, external inertia and attached body droplets.
+
+## v1.5.0
+
+In-Dev Crimson reactor redesign: a rotating red-black particle cube encloses the player; six independently moving/spinning smaller particle cubes sit inside, exchanging bright red branching lightning discharges and sparks. Soft synchronized discharge pulses every 2.4 seconds; red light responds. No solid aura meshes. Removed storm and oval-envelope designs; cube enclosure stays centered on player, attached red droplets retained.
