@@ -30,7 +30,7 @@ const sessions=new Map(),joinLimits=new Map(),MAX_PLAYERS=32,SESSION_TTL=20000;
 const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster','ogru','sleep','time']);
 function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now-p.seen>SESSION_TTL)sessions.delete(id);for(const [ip,rate] of joinLimits)if(now-rate.start>60000)joinLimits.delete(ip);}
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
-function roster(){return [...sessions.values()].map(p=>({id:p.id,nickname:p.nickname,...p.state}));}
+function roster(){return [...sessions.values()].map(p=>({id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state}));}
 function readBody(req){return new Promise((resolve,reject)=>{let size=0,body='',failed=false;req.on('data',chunk=>{size+=chunk.length;if(size>8192){failed=true;return;}body+=chunk;});req.on('end',()=>{if(failed)return reject(new Error('Request too large'));try{resolve(JSON.parse(body));}catch{reject(new Error('Invalid JSON'));}});req.on('error',reject);});}
 async function multiplayer(req,res,pathname){
  if(req.method!=='POST')return json(res,405,{error:'POST required'});

@@ -343,3 +343,7 @@ Shift toggles shoulder-camera pointer lock with centered dot and camera-facing a
 ## v1.2.1
 
 Crafting UI redesigned as wide translucent Workshop with side-by-side Swift/Lucky recipe cards (single column on mobile), bonuses, ingredient counts and craft buttons. Shared semi-transparent glass styling across inventory, equipment, login and HUD controls; readable opaque text and preserved selected/disabled states.
+
+## v1.2.2
+
+Multiplayer smoothing/performance: ~14Hz RTT-adjusted sequential sync, timestamped snapshot interpolation with 140ms buffer and capped 100ms extrapolation; interpolated limb poses. Remote auras use 24% particle budget, 30/15Hz effects updates by distance, 25m aura visibility and 10m light range. Remote mesh shadows disabled; own aura unchanged.
