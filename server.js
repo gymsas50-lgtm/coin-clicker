@@ -53,7 +53,7 @@ async function multiplayer(req,res,pathname){
  if(now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
  const state=data.state;if(!state||!['x','y','z','yaw'].every(k=>Number.isFinite(state[k]))||!Array.isArray(state.limbs)||state.limbs.length!==4||!state.limbs.every(Number.isFinite))return json(res,400,{error:'Invalid player state'});
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- player.state={x:clamp(state.x,-49.28,49.28),y:clamp(state.y,0,5),z:clamp(state.z,-49.28,49.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),aura:auraNames.has(state.aura)?state.aura:null,glove:state.glove===true,rolls:Number.isSafeInteger(state.rolls)?clamp(state.rolls,0,1e9):0};player.seen=now;player.lastSync=now;
+ player.state={x:clamp(state.x,-49.28,49.28),y:clamp(state.y,0,5),z:clamp(state.z,-49.28,49.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),aura:auraNames.has(state.aura)?state.aura:null,glove:state.glove===true,luckGlove:state.luckGlove===true,rolls:Number.isSafeInteger(state.rolls)?clamp(state.rolls,0,1e9):0};player.seen=now;player.lastSync=now;
  return json(res,200,{players:roster(),serverTime:now});
 }
 const server=http.createServer((req,res)=>{

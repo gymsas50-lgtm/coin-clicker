@@ -61,7 +61,7 @@ try{
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
  const auraEffects=createAuraEffects(player);
  let equipment=null;
- const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
+ const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,getLuckBonus:()=>equipment?.luck||0,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  equipment=initEquipment({player,inventory,station:craftingStation});
  const multiplayer=initMultiplayer({scene,player,inventory,equipment});
  let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();auraEffects.update(dt);multiplayer.update(dt);render();}requestAnimationFrame(animate);

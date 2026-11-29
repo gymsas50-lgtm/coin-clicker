@@ -9,7 +9,7 @@ export function pickAura(random=Math.random){
  return AURAS.at(-1);
 }
 export function pickLuckyAura(random=Math.random){const first=pickAura(random),second=pickAura(random);return second.denominator>first.denominator?second:first;}
-export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
+export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1,getLuckBonus=()=>0}={}){
  const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
  let nextItemId=1;const items=[],discovered=new Set();
  // Remove the former save; rolls now exist only for this page session.
@@ -50,7 +50,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
  roll.addEventListener('click',()=>{
   if(busy||document.body.classList.contains('login-open'))return;clearTimeout(autoTimer);busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
-  const boosted=(rollCount+1)%10===0,aura=boosted?pickLuckyAura():pickAura(),duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let finished=false,completionTimer;let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
+  const boosted=(rollCount+1)%10===0;let aura=boosted?pickLuckyAura():pickAura();if(getLuckBonus()>0&&Math.random()<getLuckBonus()){const extra=pickAura();if(extra.denominator>aura.denominator)aura=extra;}const duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let finished=false,completionTimer;let nextChange=0,index=Math.floor(Math.random()*AURAS.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
   clearTimeout(resultTimer);result.hidden=false;result.classList.remove('settling','revealed');result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='';resultStatus.textContent='';resultChance.textContent='';resultName.textContent='';
   function frame(now){
    if(finished)return;

@@ -259,3 +259,7 @@ Removed auto-equip solely because no aura is worn. Only first discoveries or a d
 ## v1.0.0
 
 White nicknames with a red [in-dev] suffix for acediadelay and sleeplesspossession (case-insensitive). Shared local/remote label rendering; other names unchanged. Cosmetic only, nickname login is not authenticated.
+
+## v1.0.1
+
+Lucky Glove recipe: 2 Lucky, 2 Standard, 5 Simple, 1 Common. Left-hand slot independent from Swift Glove; saves and remote visuals supported. +5% luck means a 5% chance per roll for one extra normalized draw, keeping rarer outcome, including tenth-roll bonuses. Copies do not stack.
