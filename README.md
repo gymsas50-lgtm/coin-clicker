@@ -327,3 +327,7 @@ Daytime (06:00–18:00) lasts 180 real seconds; nighttime (18:00–06:00) lasts 
 ## v1.1.7
 
 Monster rework: Venom maw. Green/red particle-only breathing toothed maw behind shoulders, four rippling side tendrils, animated-arm claws, toxic ground veins, drifting venom and thorn crown. Keeps rarity 96, coloured lighting and full-body emissions.
+
+## v1.1.8
+
+Normalized R6 locomotion: distance-driven stride synchronized with 4.5 movement speed, actual displacement blending (no walking in place at blocked walls), stronger leg stride and softer arms, smoothed limb transitions, dedicated airborne pose and smooth landing recovery. Existing pose replication and arm particle attachments retained.

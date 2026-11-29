@@ -36,7 +36,7 @@ try{
  // Third-person movement follows the camera heading.
  let yaw=.45,pitch=.22,distance=4.7,zoomTarget=4.7,dragging=false,lastX=0,lastY=0;
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
- const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,verticalVelocity=0,jumpRequested=false;
+ const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();jumpRequested=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();jumpRequested=false;}});
  function updatePlayer(dt){
@@ -46,9 +46,16 @@ try{
   const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
-  if(moving){previousPlayerPosition.copy(player.position);moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));walkPhase+=dt*9;}
-  walkBlend=THREE.MathUtils.damp(walkBlend,moving?1:0,12,dt);
-  limbs.forEach((limb,i)=>{const swing=Math.sin(walkPhase+(i===0||i===3?0:Math.PI))*.5*walkBlend;limb.rotation.x=swing;limb.position.y=(i<2?1.44:.72)-Math.cos(swing)*.36;limb.position.z=-Math.sin(swing)*.36;});
+  previousPlayerPosition.copy(player.position);
+  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));}
+  const travelled=Math.hypot(player.position.x-previousPlayerPosition.x,player.position.z-previousPlayerPosition.z),actualSpeed=dt>0?Math.min(4.5,travelled/dt):0,airborne=player.position.y>.002;
+  walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,10,dt);
+  airBlend=THREE.MathUtils.damp(airBlend,airborne?1:0,airborne?12:16,dt);
+  if(!airborne)walkPhase+=travelled*3.1;
+  limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?-.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
+   limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,angle,20,dt);
+   limb.position.y=(arm?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;
+  });
  }
 
  function render(){player.getObjectByName('Head').getWorldPosition(target);sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
