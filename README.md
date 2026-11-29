@@ -375,3 +375,7 @@ Enlarged In-Dev outer effects: 1.6x horizontal spread, 1.3x vertical spread arou
 ## v1.2.9
 
 Scale the entire In-Dev particle field, not only secondary motifs: additional 1.65x horizontal and 1.5x vertical scale, 1.3x particle size. Avatar and overhead label remain original size.
+
+## v1.3.0
+
+In-Dev: remove hand/wrist motifs and arm body emissions, replace wrist details with distant broad wisps; reduce body-attached particle alpha to 18%. Large external aura retained.
