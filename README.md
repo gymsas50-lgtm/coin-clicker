@@ -435,3 +435,7 @@ Dark burgundy wall splatter at replicated lethal/dead player wall pins. Procedur
 ## v2.8.9
 
 Player death poses remain as static corpse snapshots after revival. Independent cloned materials darken at 60–65s after observed death; remove at 80s, cap 40. Living respawn colors untouched. Client-local history, not replayed to late joins.
+
+## v2.9.0
+
+Zombie attacks independently roll 25% for aerial-equivalent damage/launch without jumping. Strong zombie base damage 6–12 HP, launch 34 horizontal/12.5 vertical, no player charge bonus. Existing windup retained.
