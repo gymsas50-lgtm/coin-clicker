@@ -283,3 +283,7 @@ All aura types now stack visually in inventory, including ordinary auras. One sl
 ## v1.0.6
 
 Sleep rework: filled particle crescent with rising lunar dust and curved orbit trail; moon orbits in world space and follows player with damped positional lag. Body particle allocation no longer selects only torso/one arm by modulo overlap; all six animated parts remain covered. Particle-only visuals.
+
+## v1.0.7
+
+Sleep moon is now a full particle sphere with animated purple/lavender colour shimmer. Preserves orbit, damped following, lunar dust and trail. No solid geometry.

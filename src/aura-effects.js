@@ -6,6 +6,7 @@ export function createAuraEffects(player){
  const highlights=[];
  const ogruMaterial=new THREE.MeshBasicMaterial({color:0x03091c,transparent:true,opacity:.86,depthWrite:false});const eyeMaterial=new THREE.MeshBasicMaterial({color:0x1684ff,toneMapped:false});const ogruShells=[];
  const eyes=new THREE.Group();eyes.name='ogru blue eyes';eyes.visible=false;const eyeGeometry=new THREE.BufferGeometry(),eyePositions=[];for(const side of [-1,1])for(let i=0;i<24;i++)eyePositions.push(side*.115+(i%8-3.5)*.012,.035+(Math.floor(i/8)-1)*.012,-.263);eyeGeometry.setAttribute('position',new THREE.Float32BufferAttribute(eyePositions,3));const eyePointsMaterial=new THREE.PointsMaterial({color:0x1684ff,size:.022,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});eyes.add(new THREE.Points(eyeGeometry,eyePointsMaterial));player.getObjectByName('Head').add(eyes);
+ const moonPurple=new THREE.Color('#8850e8'),moonLavender=new THREE.Color('#e5caff'),moonTint=new THREE.Color();
  const moonCenter=new THREE.Vector3(),moonLocal=new THREE.Vector3(),moonWorld=new THREE.Vector3(),inversePlayerRotation=new THREE.Quaternion(),playerWorldRotation=new THREE.Quaternion();
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
@@ -17,7 +18,7 @@ export function createAuraEffects(player){
   const counts=[130,190,260,240,520,240,380,550,620,850,480,780,900,650,650,950,650,570,470],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
   seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=1;const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
-  if(index===17)seeds.forEach(s=>{let x,y;do{x=(Math.random()-.5)*1.32;y=(Math.random()-.5)*1.32;}while(x*x+y*y>.4356||(x-.25)*(x-.25)+y*y<.2809);s.moonX=x;s.moonY=y;});
+  if(index===17)seeds.forEach(s=>{const azimuth=s.u*Math.PI*2,vertical=s.v*2-1,radius=.6+Math.random()*.055,ring=Math.sqrt(1-vertical*vertical);s.moonX=Math.cos(azimuth)*ring*radius;s.moonY=vertical*radius;s.moonZ=Math.sin(azimuth)*ring*radius;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
   const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#b76aff','#ff72b5','#b2d5ff'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b'],['#3cff58','#a1f52b','#ff3046'],['#02040c','#071b52','#125eff'],['#a988ed','#d6baff','#eee1ff'],['#3085ff','#aa7cfa','#ff80cf']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
@@ -270,8 +271,8 @@ export function createAuraEffects(player){
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
    if(theme===17){const category=Math.floor(i/6)%5;
-    if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=2.9+Math.sin(t*.8)*.16;let mx=s.moonX,my=s.moonY,mz=(s.w-.5)*.075;
-     if(category===2){fade=.85;size.setX(i,.65+s.w*.45);}
+    if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=2.9+Math.sin(t*.8)*.16;let mx=s.moonX,my=s.moonY,mz=s.moonZ;
+     if(category===2){const shimmer=.5+.5*Math.sin(t*1.6+s.moonY*4+s.phase*.25);moonTint.copy(moonPurple).lerp(moonLavender,shimmer);points.geometry.attributes.color.setXYZ(i,moonTint.r,moonTint.g,moonTint.b);fade=.78+shimmer*.2;size.setX(i,.9+s.w*.6);}
      else if(category===3){const age=(s.u+t*.24)%1,angle=s.phase+t*.25;mx+=Math.cos(angle)*age*.65;my+=age*.8;mz+=Math.sin(angle)*age*.5;fade=(1-age)*.65;size.setX(i,s.baseSize*.8);}
      else{const age=(s.u+t*.17)%1,angle=orbit-age*1.6;mx=(Math.cos(angle)-Math.cos(orbit))*moonRadius+(s.v-.5)*.2;my=(s.w-.5)*.28-age*.2;mz=(Math.sin(angle)-Math.sin(orbit))*moonRadius;fade=(1-age)*.75;size.setX(i,.65+s.v);}
      // World-space orbit and delayed anchor, converted back to the avatar's frame.
@@ -286,6 +287,7 @@ export function createAuraEffects(player){
    }
    alpha.setX(i,fade);p.setXYZ(i,x,y,z);
   }
+  if(theme===17)points.geometry.attributes.color.needsUpdate=true;
   p.needsUpdate=true;alpha.needsUpdate=true;size.needsUpdate=true;points.material.opacity=theme===5?.18+Math.sin(t*.7)*.03:.48+rarity*.35+Math.sin(t*1.6)*(.025+rarity*.06);
  }
  group.visible=false;return{group,equip,update,dispose(){equip(null,-1);ogruShells.forEach(o=>o.removeFromParent());eyes.children.forEach(o=>o.geometry.dispose());eyes.removeFromParent();ogruMaterial.dispose();eyeMaterial.dispose();eyePointsMaterial.dispose();highlights.forEach(o=>o.parent?.remove(o));highlightMaterial.dispose();tintMaterial.dispose();map.dispose();group.parent?.remove(group);}};
