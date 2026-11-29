@@ -20,7 +20,8 @@ try{
  const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);
  const gray=new THREE.MeshStandardMaterial({color:0xa6a6a6,roughness:.82,metalness:0});
- function part(name,size,pos){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),gray);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;player.add(mesh);return mesh;}
+ const armMaterial=gray.clone();armMaterial.color.set('#c9c9c9');const legMaterial=gray.clone();legMaterial.color.set('#686868');
+ function part(name,size,pos){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),name.includes('Arm')?armMaterial:name.includes('Leg')?legMaterial:gray);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;player.add(mesh);return mesh;}
  // Six rigid block parts with classic R6 proportions, scaled to human height.
  part('Torso',[.72,.72,.36],[0,1.08,0]);
  const head=new THREE.Mesh(new RoundedBoxGeometry(.55,.53,.51,4,.075),gray);head.name='Head';head.position.set(0,1.705,0);head.castShadow=true;head.receiveShadow=true;player.add(head);

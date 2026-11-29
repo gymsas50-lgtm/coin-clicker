@@ -51,3 +51,7 @@ Left-click punch animation: alternating arms, wind-up, forward strike and smooth
 ## v1.9.2
 
 Full upper-body R6 punch: 0.2s anticipation with torso/shoulder coil, 85ms strike, guarded offhand, counter-rotating head, slight stance and smooth follow-through/recovery; alternate arms, 0.64s cycle. Camera anchor/root position never animated. Locomotion and punch layers replicated separately (bounded age, arm, sequence), same analytic pose locally/remotely. No damage or knockback.
+
+## v1.9.3
+
+Punch cycle/cooldown reduced from 0.64s to 0.44s, uniformly retimed to preserve anticipation and recovery. Arms light grey #c9c9c9, legs dark grey #686868; torso and head retain #a6a6a6. Remote avatars share matching part materials.

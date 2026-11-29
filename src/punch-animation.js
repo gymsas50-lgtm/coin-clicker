@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-export const PUNCH_DURATION=.64;
+export const PUNCH_DURATION=.44;
 const up=new THREE.Vector3(0,1,0),offset=new THREE.Vector3(),pivot=new THREE.Vector3();
 const ease=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);};
 const mix=THREE.MathUtils.lerp;
 // Analytic, layered over the locomotion pose. No root/head position changes.
 export function applyPunchPose(model,age,armIndex){
  const torso=model.getObjectByName('Torso'),head=model.getObjectByName('Head');
- const active=age>=0&&age<PUNCH_DURATION,weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
+ const active=age>=0&&age<PUNCH_DURATION;age*=.64/PUNCH_DURATION;const weight=active?ease(age/.085)*(1-ease((age-.35)/.29)):0;
  const side=armIndex===1?1:-1,wind=ease(age/.2),strike=ease((age-.2)/.085);
  const twist=weight*side*mix(-.32*wind,.27,strike);
  torso.rotation.set(weight*mix(-.025,.055,strike),twist,weight*side*mix(-.035,.025,strike));
