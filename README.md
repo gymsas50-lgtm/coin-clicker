@@ -371,3 +371,7 @@ In-Dev replaced with Azure genesis: blue/icy palette, tilted particle orbital st
 ## v1.2.8
 
 Enlarged In-Dev outer effects: 1.6x horizontal spread, 1.3x vertical spread around torso. Hand pulses expand around arm anchors rather than drifting off the animated hands. Body emissions, name label and other auras unchanged.
+
+## v1.2.9
+
+Scale the entire In-Dev particle field, not only secondary motifs: additional 1.65x horizontal and 1.5x vertical scale, 1.3x particle size. Avatar and overhead label remain original size.

@@ -300,6 +300,7 @@ export function createAuraEffects(player,{quality=1}={}){
     else{const angle=kind===8?-t*.8-clock:-t*.16-clock,radius=s.u*(kind===8?.72:.5);px=Math.sin(angle)*radius;py=Math.cos(angle)*radius;}
     x=cx+px*scale;y=cy+py*scale;z=cz+(s.w-.5)*.025;fade=.9;size.setX(i,small?.4:.55);
    }
+   if(theme===13){x*=1.65;z*=1.65;y*=1.5;size.setX(i,size.getX(i)*1.3);}
    alpha.setX(i,fade);p.setXYZ(i,x,y,z);
   }
   if(theme===17)points.geometry.attributes.color.needsUpdate=true;
