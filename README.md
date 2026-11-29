@@ -535,3 +535,7 @@ ERROR overhead aura name/rarity label glitches in stepped position, rotation, op
 ## v1.6.9
 
 ERROR nickname glitch locally and remotely with reset when removed. Red/black particles respawn across randomized positions at staggered 30 Hz; normal transparency ensures black remains visible.
+
+## v1.7.0
+
+ERROR particles now form an irregular soft ellipsoidal cloud with radial density falloff, uneven lobes and ground fade. Removed flat vertical spawn bounds and horizontal quantized slices; retained rapid red-black glitches.
