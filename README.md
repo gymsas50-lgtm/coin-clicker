@@ -415,3 +415,7 @@ Visibility optimization without reducing visual quality: enable frustum culling 
 ## v1.3.9
 
 Optimization pass without particle-count reductions: single RAF render instead of extra mouse-event renders; up-to-date camera frustum before effects; closed inventory skips DOM rebuilding; recipe refresh is event-driven rather than per-frame JSON counts; save writes debounced/deduplicated with pagehide/hidden flush; cached limb references and aura metadata; lazy offscreen remote aura construction; dynamic GPU buffer hints; early skip for invisible Time burst particles; static floor/station local matrices frozen. Preserves full visible aura quality, save epoch and existing gameplay.
+
+## v1.4.0
+
+In-Dev Prismatic genesis: continuous animated blue→cyan→pink gradient across particle field, matching evolving light. Keeps large scale, reduced body clutter, no hand motifs, Special status and rarity 16. Dynamic colour buffers only updated when visible.
