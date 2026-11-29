@@ -19,7 +19,7 @@ export function createRagdoll(model){
   }
   function joint(name,pivotA,pivotB,axisA,axisB,angle,twist){const constraint=new CANNON.ConeTwistConstraint(bodies.Torso,bodies[name],{pivotA:new CANNON.Vec3(...pivotA),pivotB:new CANNON.Vec3(...pivotB),axisA:new CANNON.Vec3(...axisA),axisB:new CANNON.Vec3(...axisB),angle,twistAngle:twist,maxForce:1e5,collideConnected:true});world.addConstraint(constraint);}
   for(const side of [-1,1]){
-   const name=side<0?'Left':'Right';joint(name+' Arm',[side*.365,.30,0],[-side*.175,.30,0],[side*.15,-Math.sqrt(.9775),0],[0,-1,0],1.65,.9);
+   const name=side<0?'Left':'Right';joint(name+' Arm',[side*.56,.36,0],[0,.36,0],[side*.15,-Math.sqrt(.9775),0],[0,-1,0],1.65,.9);
    joint(name+' Leg',[side*.18,-.36,0],[0,.36,0],[side*.12,-Math.sqrt(.9856),0],[0,-1,0],.8,.25);
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
