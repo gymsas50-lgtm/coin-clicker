@@ -207,3 +207,7 @@ Aura renders as overlay (depth test off, render order 100), retains owner-local 
 ## v2.3.2
 
 Aura particle origins distributed throughout each owning body-part volume, no longer on four surface planes. Overlay rendering and local-bounds clipping retained, with rising local motion. Client-only.
+
+## v2.3.3
+
+Aura emits from one compact source on each enabled body part into a rising widening plume, extending past silhouettes. Remove local box clipping. Per-instance fade-in/out shader, tapered lifetime size, curved flicker, retained stage coverage/color and pose-relative transforms. Client-only.
