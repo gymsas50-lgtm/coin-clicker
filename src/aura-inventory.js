@@ -11,7 +11,7 @@ export function pickAura(random=Math.random){
 export function pickLuckyAura(random=Math.random){const first=pickAura(random),second=pickAura(random);return second.denominator>first.denominator?second:first;}
 export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  const counts=Object.fromEntries(AURAS.map(a=>[a.name,0]));
- let nextItemId=1;const items=[];
+ let nextItemId=1;const items=[],discovered=new Set();
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
  const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null,tab='auras';
@@ -59,7 +59,10 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
    if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultName.style.color=preview.color;resultChance.textContent='';resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
    if(progress<1){requestAnimationFrame(frame);return;}
    finished=true;clearTimeout(completionTimer);
-   counts[aura.name]++;items.push({id:nextItemId++,aura:aura.name,rolledAt:rollCount+1,luck:boosted?2:1});rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
+   const firstDrop=!discovered.has(aura.name),worn=items.find(i=>i.id===equipped),wornAura=AURAS.find(a=>a.name===worn?.aura),item={id:nextItemId++,aura:aura.name,rolledAt:rollCount+1,luck:boosted?2:1};
+   discovered.add(aura.name);counts[aura.name]++;items.push(item);
+   if(firstDrop||!wornAura||aura.denominator>wornAura.denominator){equipped=item.id;onEquip(aura,AURAS.indexOf(aura));}
+   rollCount++;document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();
    result.classList.remove('spinning','settling');result.classList.add('revealed');result.setAttribute('aria-live','polite');resultTitle.textContent='';resultName.classList.remove('flip');resultName.textContent=aura.name;resultName.style.color=aura.color;resultChance.textContent=chance(aura);resultStatus.textContent='';
    busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling','lucky-roll');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);queueAuto();
   }
@@ -71,5 +74,5 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
   const ids=new Set(remove.map(i=>i.id));if(ids.has(equipped)){equipped=null;onEquip(null,-1);}if(ids.has(selected))selected=null;
   for(let i=items.length-1;i>=0;i--)if(ids.has(items[i].id)){counts[items[i].aura]--;items.splice(i,1);}render();return true;
  }
- render();return{auras:AURAS,consumeIngredients,exportSave(){return{items,rollCount,equipped};},restoreSave(data){if(!data||!Array.isArray(data.items))return;items.length=0;for(const a of AURAS)counts[a.name]=0;rollCount=Number.isSafeInteger(data.rollCount)&&data.rollCount>=0?data.rollCount:0;nextItemId=1;for(const item of data.items){if(!AURAS.some(a=>a.name===item.aura))continue;const id=nextItemId++;items.push({...item,id});counts[item.aura]++;if(item.id===data.equipped)equipped=id;}const item=items.find(i=>i.id===equipped),index=AURAS.findIndex(a=>a.name===item?.aura);onEquip(index>=0?AURAS[index]:null,index);document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();},get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
+ render();return{auras:AURAS,consumeIngredients,exportSave(){return{items,rollCount,equipped,discovered:[...discovered]};},restoreSave(data){if(!data||!Array.isArray(data.items))return;items.length=0;equipped=null;discovered.clear();for(const name of (Array.isArray(data.discovered)?data.discovered:[]))if(AURAS.some(a=>a.name===name))discovered.add(name);for(const a of AURAS)counts[a.name]=0;rollCount=Number.isSafeInteger(data.rollCount)&&data.rollCount>=0?data.rollCount:0;nextItemId=1;for(const item of data.items){if(!AURAS.some(a=>a.name===item.aura))continue;const id=nextItemId++;items.push({...item,id});discovered.add(item.aura);counts[item.aura]++;if(item.id===data.equipped)equipped=id;}const item=items.find(i=>i.id===equipped),index=AURAS.findIndex(a=>a.name===item?.aura);onEquip(index>=0?AURAS[index]:null,index);document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();},get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
 }

@@ -247,3 +247,7 @@ Replaced raised stud geometry with a repeating painted stud texture on a single 
 ## v0.9.7
 
 Movement increased to 4.5, darker flat stud texture. Added ogru (74) with black/navy full-body shroud, dense blue/black body-following particles and blue eyes. Append-only aura index 16, normalized pool and multiplayer support.
+
+## v0.9.8
+
+Rolled auras auto-equip if first discovered, rarer than the currently equipped aura, or no aura is worn. First discoveries equip even if less rare. Discovery history persists after deleting/crafting copies and is saved per nickname; legacy saves seed discoveries from existing items.
