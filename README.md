@@ -95,3 +95,7 @@ Server-authoritative damage per accepted contact: player to zombie 5–10 inclus
 ## v2.0.3
 
 Two shared zombies (no automatic replacements; corpses retained). Dead zombie hides name/HP, stays in physical fallen pose, stops AI and cannot be hit. After 60 seconds fades to black over 5 seconds. Player airborne hit captured at accepted punch start; successful contact on player or zombie creates replicated expanding white ring and stronger upward arc (vy 11, horizontal 7). Existing damage ranges unchanged.
+
+## v2.0.4
+
+Aerial hits double existing damage (player to zombie 10–20, ground still 5–10; PvP damage remains zero), stronger horizontal launch 17 vs 7 and vertical 12.5 vs 11. Shared physical tumbling impulse on all body parts with lower torso spin damping. Improved white impact VFX: two expanding rings, soft radial flash and twelve fading streaks, no camera shake.
