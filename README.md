@@ -287,3 +287,7 @@ Sleep rework: filled particle crescent with rising lunar dust and curved orbit t
 ## v1.0.7
 
 Sleep moon is now a full particle sphere with animated purple/lavender colour shimmer. Preserves orbit, damped following, lunar dust and trail. No solid geometry.
+
+## v1.0.8
+
+Increased sleep particle budget (base 570 → 1140), densifying moon sphere, lunar trail and body effects; other auras unchanged.
