@@ -179,3 +179,7 @@ Clean bottom health bar without HEALTH label/panel, centered current/max text in
 ## v2.2.5
 
 White damage trails overhead and local HUD. Server power: ground-hit kill gives one stack (cap 5), next successful aerial hit/kick consumes all, +25% damage/horizontal knockback per stack, vertical lift scales sqrt(boost). Misses keep charge, player revive resets it. Replicated power renders gold/white hand particles with intensity per stack.
+
+## v2.2.6
+
+Charge gained per successful ground punch instead of kills; aerial consumption/cap unchanged. Hand particles computed in arm-local space and transformed by full mesh world matrix after pose/physics updates, follow all rotations. Depth-test disabled and render order raised for overlay effect.
