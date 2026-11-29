@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {initGameCursor} from './game-cursor.js';
+import {createCraftingStation} from './crafting-station.js';
 import {createAuraEffects} from './aura-effects.js';
 import {initAuraInventory} from './aura-inventory.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -18,6 +19,8 @@ try{
  for(let i=0;i<16000;i++){const x=random()*256,y=random()*256;grassCtx.strokeStyle=grassColors[Math.floor(random()*grassColors.length)];grassCtx.lineWidth=.6+random()*.8;grassCtx.beginPath();grassCtx.moveTo(x,y);grassCtx.lineTo(x+(random()-.5)*3,y-1-random()*4);grassCtx.stroke();}
  const grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.colorSpace=THREE.SRGBColorSpace;grassTexture.wrapS=grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(32.5,32.5);grassTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:grassTexture,roughness:1}));floor.name='Grass';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const craftingStation=createCraftingStation(scene);
+ const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);
  const gray=new THREE.MeshStandardMaterial({color:0xa6a6a6,roughness:.82,metalness:0});
  function part(name,size,pos){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),gray);mesh.name=name;mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;player.add(mesh);return mesh;}
@@ -41,7 +44,7 @@ try{
   const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
-  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,3.4*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));walkPhase+=dt*9;}
+  if(moving){previousPlayerPosition.copy(player.position);moveDirection.normalize();player.position.addScaledVector(moveDirection,3.4*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));player.rotation.y+=delta*(1-Math.exp(-14*dt));walkPhase+=dt*9;}
   walkBlend=THREE.MathUtils.damp(walkBlend,moving?1:0,12,dt);
   limbs.forEach((limb,i)=>{const swing=Math.sin(walkPhase+(i===0||i===3?0:Math.PI))*.5*walkBlend;limb.rotation.x=swing;limb.position.y=(i<2?1.44:.72)-Math.cos(swing)*.36;limb.position.z=-Math.sin(swing)*.36;});
  }
@@ -57,5 +60,5 @@ try{
  const auraEffects=createAuraEffects(player);
  const inventory=initAuraInventory({onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;updatePlayer(dt);auraEffects.update(dt);render();}requestAnimationFrame(animate);
- window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects};
+ window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}
