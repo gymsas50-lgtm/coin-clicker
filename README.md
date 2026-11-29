@@ -523,3 +523,7 @@ Rapid Glove: consume one Swift Glove, 3 Usual, 12 Simple and 3 Standard. Right-h
 ## v1.6.6
 
 New random auras: Speed (50), doll (159), ERROR (404). Speed monochrome full-body world-history afterimage; doll particle butterflies, flowers and pink-white hat; ERROR red glitch particles, transient ERROR 404 billboards and small reversible per-part positional jitter, never alters player movement. Multiplayer whitelist extended. Exclusive Developer excluded from roll previews regardless of array index. Normalized rarity-weight model retained.
+
+## v1.6.7
+
+Movement and jumping allowed while inventory, equipment or crafting is open. ERROR splits visual body meshes into offset glitch halves without moving Head camera anchor or actual body transforms. ERROR texts spawn stationary, flicker, stretch and distort; particles step at 12 Hz. Visual meshes and original materials restored on unequip.
