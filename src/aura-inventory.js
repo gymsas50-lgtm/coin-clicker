@@ -16,13 +16,14 @@ export function initAuraInventory(){
  roll.addEventListener('click',()=>{
   if(busy)return;busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
   const aura=pickAura(),duration=3000,start=performance.now();let nextChange=0,index=Math.floor(Math.random()*AURAS.length);
-  clearTimeout(resultTimer);result.hidden=false;result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='ВЫБИРАЕМ АУРУ';resultStatus.textContent='';
+  clearTimeout(resultTimer);result.hidden=false;result.classList.remove('settling','revealed');result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='ВЫБИРАЕМ АУРУ';resultStatus.textContent='';
   function frame(now){
    const elapsed=now-start,progress=Math.min(1,elapsed/duration);roll.style.setProperty('--cooldown',String(1-progress));
-   if(elapsed>=nextChange&&progress<1){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultChance.textContent=chance(preview);resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
+   if(progress>=.93&&progress<1)result.classList.add('settling');
+   if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%AURAS.length;const preview=AURAS[index];resultName.textContent=preview.name;resultChance.textContent=chance(preview);resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
    if(progress<1){requestAnimationFrame(frame);return;}
    counts[aura.name]++;try{localStorage.setItem(key,JSON.stringify(counts));storageWarning=false;}catch{storageWarning=true;}render();
-   result.classList.remove('spinning');result.setAttribute('aria-live','polite');resultTitle.textContent='ПОЛУЧЕНА АУРА';resultName.classList.remove('flip');resultName.textContent=aura.name;resultChance.textContent=chance(aura)+' · шанс проверки';resultStatus.textContent=storageWarning?'Добавлено · сохранение в браузере недоступно':'Добавлено в инвентарь';
+   result.classList.remove('spinning','settling');result.classList.add('revealed');result.setAttribute('aria-live','polite');resultTitle.textContent='ПОЛУЧЕНА АУРА';resultName.classList.remove('flip');resultName.textContent=aura.name;resultChance.textContent=chance(aura)+' · шанс проверки';resultStatus.textContent=storageWarning?'Добавлено · сохранение в браузере недоступно':'Добавлено в инвентарь';
    busy=false;roll.disabled=false;roll.textContent='ROLL';roll.classList.remove('rolling');roll.style.setProperty('--cooldown','0');resultTimer=setTimeout(()=>result.hidden=true,4000);
   }
   requestAnimationFrame(frame);
