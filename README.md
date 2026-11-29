@@ -339,3 +339,7 @@ Render-stage arm position/quaternion damping for local/remote standing avatars, 
 ## v2.6.5
 
 Aura base exactly follows rendered arm transform without emitter position/rotation inertia. Particle-age-squared drift retains lag only for emitted flame, detached sparks unchanged. Emission base widened just outside arm (.42/.4), slightly taller/larger flame. Client-only.
+
+## v2.6.6
+
+Remove nickname-based unlimited max-power test grant. acediadelay now starts at zero charge and progresses normally, like other players. Release world reset clears old test charge.
