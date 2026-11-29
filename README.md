@@ -383,3 +383,7 @@ In-Dev: remove hand/wrist motifs and arm body emissions, replace wrist details w
 ## v1.3.1
 
 Time aura now follows a damped world-space positional and rotational anchor, so all clocks and particles smoothly catch up after player movement/turns. Increased Time particle base from 470 to 1550 (~3x total). No solid geometry; retains head-origin particles and gradient.
+
+## v1.3.2
+
+Time head emissions remain anchored to the head without positional/rotational follow lag; only clock details retain lag. Doubled In-Dev outer particle budget (850 to 1700).
