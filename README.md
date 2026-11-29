@@ -503,3 +503,7 @@ Exclusive Developer aura for acediadelay only: cyan/blue gradient energy wings, 
 ## v1.6.1
 
 Global player progress reset to epoch v3. Remove previous v1/v2 nickname saves on client startup; reset inventory, equipment, rolls and discovery history. Nickname retained and new progress continues saving. Developer entitlement still grants exclusive aura on login.
+
+## v1.6.2
+
+Top-right rolls counter replaced with live translucent server player list: nicknames, total rolls, descending ranking, self highlight, Developer/in-dev badges, online count, scrolling and collapse. Updates only when roster/counts change; local rolls update immediately and remote values come from sync. Existing internal roll-count DOM anchor retained hidden for compatibility.
