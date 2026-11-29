@@ -487,3 +487,7 @@ Removed Barrage keybind/HUD and disabled skill endpoint. Added 22 deterministic 
 ## v3.0.2
 
 Empty slot 1 restored. E picks up nearby available bat with server ownership/distance checks; replicated hand bat and slot BAT indicator. Arm aura moved to bat emitter while equipped. Respawn releases bat to original ground position.
+
+## v3.0.3
+
+Equipped bat replaces alternating fist/kick poses with right-handed windup, horizontal swing and follow-through plus bat-ready idle stance. Shared animation renders for local and remote players; server forces right-handed equipped attacks.
