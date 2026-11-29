@@ -151,3 +151,7 @@ Airborne RMB kick: distinct right-leg windup/extension and balancing arms, repli
 ## v2.1.7
 
 Cyan fading flight trail behind kick-launched players and zombies, following torso world position including local victim. Samples every 22ms, fades over 550ms, emits up to 1.4s. Kick-only, skips large discontinuities, bounded segment count and material disposal. Client-only.
+
+## v2.1.8
+
+Move airborne kick to physical KeyF (works with Russian keyboard layout). Ignore key repeats and text input. Restore RMB camera orbit in air and on ground. Client-only.
