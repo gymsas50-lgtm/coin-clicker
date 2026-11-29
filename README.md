@@ -431,3 +431,7 @@ In-Dev Crimson reverie: red droplet-shaped particles attached to torso/head/both
 ## v1.4.3
 
 In-Dev external gradient changed from red/white to red/black, using normal alpha blending so dark particles remain visible. Red body droplets and external inertia unchanged; illumination remains red.
+
+## v1.4.4
+
+In-Dev external effects now translate rather than orbit: crossing curved wavefronts, launching comet wedges, falling rain, rolling ground mist and upward fanned jets. Each fades in/out over its travel lifecycle. Red-black palette, inertial external anchor and non-lagged red body droplets preserved. Removed rotating floor accents for this aura.

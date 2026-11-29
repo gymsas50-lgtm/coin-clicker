@@ -18,7 +18,7 @@ export function createAuraEffects(player,{quality=1}={}){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Crimson reverie','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Crimson surge','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;timeStrike=-1;moonHistory.length=0;player.getWorldPosition(moonCenter);player.getWorldPosition(timeAnchor);player.getWorldQuaternion(timeRotation);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
@@ -200,16 +200,20 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 13:{
-     const motif=i%8,side=Math.floor(i/8)%2?1:-1;
-     if(motif<4){ // Broad curved petal blades with a rose-white crest.
-      const petal=Math.floor(i/8)%5,u=s.u,v=s.v,angle=petal*Math.PI*2/5+t*.1,reach=.7+Math.sin(u*Math.PI*.8)*1.25,width=Math.sin(u*Math.PI)*(.2+v*.22),bend=(v-.5)*width;
-      x=Math.cos(angle)*reach-Math.sin(angle)*bend;y=.2+u*2.6+Math.sin(t*.7+petal+u*4)*.12;z=Math.sin(angle)*reach+Math.cos(angle)*bend;
-     }else if(motif===4||motif===5){ // Falling scarlet and white star-rain, distributed around the avatar.
-      const age=(s.u+t*.19)%1,angle=a+t*.09;r=.85+s.v*1.15;
-      x=Math.cos(angle)*r+Math.sin(age*4+a)*.15;y=2.9-age*2.8;z=Math.sin(angle)*r;
-     }else if(motif===6){ // Soft low cloud with drifting luminous flecks.
-      x=(s.u-.5)*3.8;z=(s.v-.5)*3.2;y=.045+s.w*.2+Math.sin(t*.7+a)*.02;
-     }else{const age=(s.u+t*.23)%1;x=side*(.65+age*1.3);y=.35+Math.sin(age*Math.PI)*1.7;z=Math.sin(age*4+a)*(.3+age*.4);}
+     const motif=i%8,side=Math.floor(i/8)%2?1:-1,lane=Math.floor(i/16)%4,life=(t*(motif<3?.32:motif<5?.48:.27)+lane*.237)%1;
+     if(motif<3){ // Curved wavefronts travel straight across the aura, never orbit.
+      x=side*(-2.3+life*4.6)+(s.v-.5)*.1;
+      y=.2+s.u*2.5;z=(lane-1.5)*.48+Math.sin(s.u*Math.PI)*.32+(s.w-.5)*.055;
+     }else if(motif<5){ // Comet wedges launch diagonally away, with tapered wakes.
+      const tail=s.u*.75,travel=life*3.2-tail,width=(1-s.u)*.12;
+      x=side*(.45+travel);y=.35+lane*.36+life*1.2-tail*.3;z=(lane-1.5)*.4+(s.v-.5)*width+(s.w-.5)*.07;
+     }else if(motif===5){ // Free-falling red-black rain in vertical lanes.
+      const fall=(s.u+t*.52)%1;x=(s.v-.5)*3.9;y=3.2-fall*3.2;z=(s.w-.5)*3;
+     }else if(motif===6){ // Low mist rolls along the floor in one direction.
+      x=-2.2+life*4.4;z=(s.u-.5)*3;y=.05+s.v*.22+(s.w-.5)*.025;
+     }else{ // Upward jets fan out from the lower body, then disappear.
+      const rise=(s.u+t*.38)%1;x=side*(.48+rise*(.5+s.v));y=.1+rise*2.7;z=(s.w-.5)*1.7;
+     }
      break;
     }
     case 14:{
@@ -278,7 +282,7 @@ export function createAuraEffects(player,{quality=1}={}){
    if((theme===13||theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
 
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
-   if(i%37===0&&theme!==18){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
+   if(i%37===0&&theme!==18&&theme!==13){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
    // Celestial silhouettes are drawn entirely with particles, never solid meshes.
    if(theme===17){const category=Math.floor(i/6)%5;
     if(category>=2){const orbit=t*.48,moonRadius=1.15,moonY=1.95+Math.sin(t*.72)*1.05;let mx=s.moonX,my=s.moonY,mz=s.moonZ;
@@ -303,7 +307,7 @@ export function createAuraEffects(player,{quality=1}={}){
    }
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0)fade=0;
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
-   if(theme===13){if(s.body){devTint.setRGB(.85,.008,.035);}else{size.setX(i,size.getX(i)*1.2);const gradient=.5+.5*Math.sin(y*.85+Math.atan2(z,x)*.5-time*.25);devTint.copy(devBlue).lerp(devPink,gradient);}points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
+   if(theme===13){if(s.body){devTint.setRGB(.85,.008,.035);}else{size.setX(i,size.getX(i)*1.2);const motif=i%8,lane=Math.floor(i/16)%4,life=motif===5?(s.u+t*.52)%1:motif===7?(s.u+t*.38)%1:(t*(motif<3?.32:motif<5?.48:.27)+lane*.237)%1;fade*=Math.pow(Math.sin(life*Math.PI),.65);const gradient=.5+.5*Math.sin(y*.85+x*.45-time*.35);devTint.copy(devBlue).lerp(devPink,gradient);}points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
    if((theme===18&&i%4!==0)||(theme===13&&!s.body)){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
     const age=time%(Math.PI*2/.8),duration=.32;
