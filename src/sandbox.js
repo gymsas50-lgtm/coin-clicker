@@ -52,7 +52,7 @@ try{
   walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,10,dt);
   airBlend=THREE.MathUtils.damp(airBlend,airborne?1:0,airborne?12:16,dt);
   if(!airborne)walkPhase+=travelled*3.1;
-  limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?-.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
+  limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
    limb.rotation.x=THREE.MathUtils.damp(limb.rotation.x,angle,20,dt);
    limb.position.y=(arm?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;
   });

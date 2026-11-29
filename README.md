@@ -331,3 +331,7 @@ Monster rework: Venom maw. Green/red particle-only breathing toothed maw behind 
 ## v1.1.8
 
 Normalized R6 locomotion: distance-driven stride synchronized with 4.5 movement speed, actual displacement blending (no walking in place at blocked walls), stronger leg stride and softer arms, smoothed limb transitions, dedicated airborne pose and smooth landing recovery. Existing pose replication and arm particle attachments retained.
+
+## v1.1.9
+
+Corrected jump arm rotation sign: arms now reach forward toward avatar facing direction (-Z), not behind.
