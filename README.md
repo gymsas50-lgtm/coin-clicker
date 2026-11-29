@@ -155,3 +155,7 @@ Cyan fading flight trail behind kick-launched players and zombies, following tor
 ## v2.1.8
 
 Move airborne kick to physical KeyF (works with Russian keyboard layout). Ignore key repeats and text input. Restore RMB camera orbit in air and on ground. Client-only.
+
+## v2.1.9
+
+110ms monochrome high-contrast impact frame on lethal aerial hit (including kick), limited to viewers within 24 units. One trigger per hit, no camera shake or repeating flash; skips old events/hidden tab, reduced contrast for prefers-reduced-motion. UI unaffected. Client-only.
