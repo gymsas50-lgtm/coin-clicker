@@ -323,3 +323,7 @@ Dead ragdolls lodge torso in rock on physical impact or boundary reflection, ret
 ## v2.6.1
 
 Move colored kill counter below nickname and above overhead HP bar. Client-only.
+
+## v2.6.2
+
+Reduce rock debris size multiplier 3.5 to 1.7, dust and ground debris unchanged. Client-only.
