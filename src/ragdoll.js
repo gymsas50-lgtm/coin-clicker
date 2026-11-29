@@ -26,12 +26,13 @@ export function createRagdoll(model){
    yaw.vmult(new CANNON.Vec3(...pos),offset);body.position.set(hit.x+offset.x,hit.y+offset.y,hit.z+offset.z);body.quaternion.copy(yaw);body.velocity.set(hit.vx,hit.vy,hit.vz);
    const side=name.startsWith('Left')?-1:1;body.angularVelocity.set(-hit.vz*.28,side*(leg?.4:.8),hit.vx*.28+side*.65);if(arm){let seed=0;for(const c of hit.id)seed=(seed*31+c.charCodeAt(0))>>>0;const variation=.8+(seed%97)/194;body.angularVelocity.set(-hit.vz*.4+side*1.4*variation,side*1.8,hit.vx*.4+side*2.5*variation);yaw.vmult(new CANNON.Vec3(side*.85,side<0?.65:-.25,.3*side),offset);body.velocity.vadd(offset,body.velocity);}if(leg){let seed=0;for(const c of hit.id)seed=(seed*33+c.charCodeAt(0))>>>0;const variation=.8+(seed%89)/178;body.angularVelocity.set(-hit.vz*.32+side*3.4*variation,side*1.1,hit.vx*.32+side*1.25*variation);yaw.vmult(new CANNON.Vec3(side*.48,side<0?.2:-.15,side*1.5*variation),offset);body.velocity.vadd(offset,body.velocity);}if(hit.aerial){const speed=Math.hypot(hit.vx,hit.vz)||1,omega=new CANNON.Vec3(hit.vz/speed*14,5,-hit.vx/speed*14);body.angularVelocity.copy(omega);const radius=new CANNON.Vec3(body.position.x-hit.x,body.position.y-hit.y-1.03,body.position.z-hit.z),tangent=new CANNON.Vec3();omega.cross(radius,tangent);body.velocity.set(hit.vx+tangent.x,hit.vy+tangent.y,hit.vz+tangent.z);}world.addBody(body);bodies[name]=body;
   }
-  function joint(name,pivotA,pivotB,axisA,axisB,angle,twist){const constraint=new CANNON.ConeTwistConstraint(bodies.Torso,bodies[name],{pivotA:new CANNON.Vec3(...pivotA),pivotB:new CANNON.Vec3(...pivotB),axisA:new CANNON.Vec3(...axisA),axisB:new CANNON.Vec3(...axisB),angle,twistAngle:twist,maxForce:1e5,collideConnected:true});world.addConstraint(constraint);}
+  function joint(name,pivotA,pivotB,axisA,axisB,angle,twist){if(hit.severPart===name)return;const constraint=new CANNON.ConeTwistConstraint(bodies.Torso,bodies[name],{pivotA:new CANNON.Vec3(...pivotA),pivotB:new CANNON.Vec3(...pivotB),axisA:new CANNON.Vec3(...axisA),axisB:new CANNON.Vec3(...axisB),angle,twistAngle:twist,maxForce:1e5,collideConnected:true});world.addConstraint(constraint);}
   for(const side of [-1,1]){
    const name=side<0?'Left':'Right';joint(name+' Arm',[side*.56,.36,0],[0,.36,0],[side*.15,-Math.sqrt(.9775),0],[0,-1,0],1.65,.9);
    joint(name+' Leg',[side*.195,-.385,0],[0,.36,0],[side*.16,-Math.sqrt(.9744),0],[0,-1,0],1.4,.55);
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
+  if(hit.severPart&&bodies[hit.severPart]){const loose=bodies[hit.severPart];loose.velocity.x+=3.5;loose.velocity.y+=4;loose.velocity.z-=2;loose.angularVelocity.set(8,5,-6);}
   // Catch up late-arriving hit descriptors without a sudden upright spawn.
   const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)physicsStep(hit);
   id=hit.id;accumulator=0;
@@ -58,7 +59,7 @@ export function createRagdoll(model){
   // Constrain only the shared horizontal center of mass to the replicated root.
   // Individual bodies retain all relative motion, collisions and angular momentum.
   // Otherwise free rigid-body drag and server analytic drag land in different places.
-  if(!hit.dead||now<hit.start+5000){let mass=0,cx=0,cz=0;for(const body of Object.values(bodies)){mass+=body.mass;cx+=body.position.x*body.mass;cz+=body.position.z*body.mass;}const dx=model.position.x-cx/mass,dz=model.position.z-cz/mass;for(const body of Object.values(bodies)){body.position.x+=dx;body.position.z+=dz;body.previousPosition.x+=dx;body.previousPosition.z+=dz;body.interpolatedPosition.x+=dx;body.interpolatedPosition.z+=dz;body.aabbNeedsUpdate=true;}}
+  if(!hit.dead||now<hit.start+5000){let mass=0,cx=0,cz=0;for(const[name,body]of Object.entries(bodies)){if(name===hit.severPart)continue;mass+=body.mass;cx+=body.position.x*body.mass;cz+=body.position.z*body.mass;}const dx=model.position.x-cx/mass,dz=model.position.z-cz/mass;for(const[name,body]of Object.entries(bodies)){if(name===hit.severPart)continue;body.position.x+=dx;body.position.z+=dz;body.previousPosition.x+=dx;body.previousPosition.z+=dz;body.interpolatedPosition.x+=dx;body.interpolatedPosition.z+=dz;body.aabbNeedsUpdate=true;}}
   for(const[name,body]of Object.entries(bodies)){const part=parts[name];worldPosition.set(body.position.x,body.position.y,body.position.z).sub(model.position).applyQuaternion(inverse);worldRotation.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);part.position.copy(worldPosition);part.quaternion.copy(inverse).multiply(worldRotation);}
   return true;
  },reset,get physics(){return world;},get bodies(){return bodies;}};

@@ -115,3 +115,7 @@ Aerial ragdolls brake angular and horizontal rigidbody velocity when torso/head 
 ## v2.0.8
 
 Double aerial hit horizontal launch from 17 to 34 units/s; analytic horizontal travel doubles (unless map boundary clamps). Height, spin, damage and normal punches unchanged. Server-side change.
+
+## v2.0.9
+
+Zombie hits emit deterministic red droplet bursts, larger on lethal hits. Server chooses one arm/leg/head to sever at zero HP. Ragdoll omits that joint and gives loose part separate velocity/spin; loose part excluded from root COM correction, retained with corpse. Player visuals unchanged.
