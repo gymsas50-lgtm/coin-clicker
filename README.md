@@ -387,3 +387,7 @@ Barrage contact applies 240ms refreshed hitstun: victim root/yaw locked server+c
 ## v2.7.7
 
 Barrage visual strikes now use six separated high/mid/low lanes, independent staggered frequencies, fast eased extension and slower retract, outward curved approach. Hit flashes scatter across body height rather than one center. Damage/timing unchanged. Client-only.
+
+## v2.7.8
+
+All six barrage arms share an 8Hz cycle with evenly staggered phases; removed per-arm frequency differences, kept distinct target lanes. Client-only.
