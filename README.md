@@ -243,3 +243,7 @@ Standing living zombies separate server-side (iterative .82-unit capsules), avoi
 ## v2.4.1
 
 Server impact-speed fall damage for players and zombies: safe <=10 units/s, floor(2*(speed-10)) capped at 100. Ragdoll landing uses analytic vertical + residual horizontal speed and one-shot marker, including powered launches. Ordinary player falls estimate vertical landing speed from sync history; normal jump safe. Lethal fall applies NPC corpse/player revival, credits launch attacker once.
+
+## v2.4.2
+
+New page release resets server world: sessions/counters/health/charge, NPC corpses and serial, 10 fresh zombies. Supervisor restores snapshots only when both page version and running backend hash match; code/page updates start fresh, same-version crashes can recover. Individual browser refresh does not reset world.

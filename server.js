@@ -11,7 +11,7 @@ if(cluster.isPrimary){
 }else{
 // Offline page delivery, live updates, and ephemeral multiplayer presence.
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os');
-const root=__dirname,port=Number(process.env.PORT)||3000;
+const root=__dirname,port=Number(process.env.PORT)||3000;const runningCodeHash=crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
 // One-time removal of old game saves and the updater's old-page backup.
 const migration=path.join(root,'server-base-version.json');
 if(!fs.existsSync(migration)){
@@ -24,7 +24,7 @@ let html='',version='',stamp=0,updateAt=0;
 function load(){
   const file=path.join(root,'index.html'),raw=fs.readFileSync(file,'utf8');
   const next=crypto.createHash('sha256').update(raw).digest('hex');
-  if(version&&version!==next)updateAt=Date.now();
+  if(version&&version!==next){updateAt=Date.now();resetWorld();}
   html=raw;version=next;stamp=fs.statSync(file).mtimeMs;
 }
 load();
@@ -43,8 +43,9 @@ const npcs=new Map();let zombieSerial=0;
 function spawnZombie(now=Date.now()){const index=zombieSerial++,angle=index*2.399;const bot={id:'npc-zombie-'+(index+1),npc:true,nickname:'Zombie',seen:now,hp:100,state:{x:Math.sin(angle)*10,y:0,z:-8+Math.cos(angle)*3,yaw:0,limbs:[0,0,0,0],punchAge:1,punchArm:1,punchId:0}};npcs.set(bot.id,bot);return bot;}
 function maintainZombies(now){for(const[id,bot]of npcs)if(bot.deadAt&&now>=bot.deadAt+80000)npcs.delete(id);const alive=[...npcs.values()].filter(p=>!p.deadAt).length;const pending=[...npcs.values()].some(p=>p.deadAt&&now-p.deadAt<5000);if(!pending)for(let i=alive;i<10;i++)spawnZombie(now);}
 for(let i=0;i<10;i++)spawnZombie();function entities(){return [...sessions.values(),...npcs.values()];}
-function saveWorld(){if(process.send)process.send({type:'world-snapshot',data:{sessions:[...sessions],npcs:[...npcs],zombieSerial}});}
-process.on('message',msg=>{if(msg?.type==='save-world')saveWorld();if(msg?.type==='restore-world'&&msg.data){sessions.clear();npcs.clear();for(const[k,v]of msg.data.sessions||[])sessions.set(k,v);for(const[k,v]of msg.data.npcs||[])npcs.set(k,v);zombieSerial=msg.data.zombieSerial||npcs.size;}});
+function resetWorld(){sessions.clear();npcs.clear();zombieSerial=0;for(let i=0;i<10;i++)spawnZombie();console.log('New version: world reset.');}
+function saveWorld(){if(process.send)process.send({type:'world-snapshot',data:{pageVersion:version,codeVersion:runningCodeHash,sessions:[...sessions],npcs:[...npcs],zombieSerial}});}
+process.on('message',msg=>{if(msg?.type==='save-world')saveWorld();if(msg?.type==='restore-world'&&msg.data&&msg.data.pageVersion===version&&msg.data.codeVersion===runningCodeHash){sessions.clear();npcs.clear();for(const[k,v]of msg.data.sessions||[])sessions.set(k,v);for(const[k,v]of msg.data.npcs||[])npcs.set(k,v);zombieSerial=msg.data.zombieSerial||npcs.size;}});
 if(process.send)process.send({type:'world-ready'});setInterval(saveWorld,1000).unref();
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
 function knockbackPosition(hit,now){const t=Math.max(0,Math.min((now-hit.start)/1000,(hit.until-hit.start)/1000)),flight=(hit.vy+Math.sqrt(hit.vy*hit.vy+56*hit.y))/28,air=Math.min(t,flight),drag=hit.aerial?.25:2,travel=(1-Math.exp(-drag*air))/drag+(t>flight?Math.exp(-drag*flight)*(1-Math.exp(-4*(t-flight)))/4:0);let y=hit.y+hit.vy*t-14*t*t;if(t>flight){const age=t-flight,bounce=Math.sqrt(hit.vy*hit.vy+56*hit.y)*.18;y=bounce*age-14*age*age;}return{x:Math.max(-89.28,Math.min(89.28,hit.x+hit.vx*travel)),y:Math.max(0,y),z:Math.max(-89.28,Math.min(89.28,hit.z+hit.vz*travel))};}
