@@ -511,3 +511,7 @@ Bat swing lengthened to 0.78s with 0.32s server contact and 0.75s minimum attack
 ## v3.0.8
 
 Corrected screenshot-reported waist-level bat hold: raised hand outside shoulder and aligned bat horizontally rearward in character space. Updated matching windup and return keyframes.
+
+## v3.0.9
+
+Apply equipped bat pose at final render stage after attachment update; bypass independent arm damping for bat users so inverse-grip orientation matches displayed arm.
