@@ -303,3 +303,7 @@ Sleep lunar trail now samples actual historical moon world positions (2.6 second
 ## v1.1.1
 
 Sleep sphere now mixes volumetric interior particles with surface shell. Trail uses tangent-aligned layers: bright narrow core, lavender dust ribbon and wider purple twinkling sparks, softly twisted along the actual historical world trajectory with tapered fading.
+
+## v1.1.2
+
+Sleep moon restored to surface-only particle shell (no interior fill). Lunar plume widened approximately twofold, with thicker core and larger dust/spark particles.
