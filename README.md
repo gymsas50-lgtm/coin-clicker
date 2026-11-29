@@ -235,3 +235,7 @@ Camera orbit and pressed cursor now use held right mouse button instead of left.
 ## v0.9.4
 
 Smooth frame-rate-independent damped camera zoom, normalized wheel units, unchanged 2.5–8 distance limits. HUD version now reads exactly in-dev v0.9.4; orbit hint corrected to RMB.
+
+## v0.9.5
+
+Local per-nickname progress saves: aura copies, roll count, equipped aura, gloves and equipped glove. Restored on login before auto roll starts; local browser storage only, not cross-device accounts. Craft station moved to (-22,0,-24). Grass replaced with green baseplate and 15,625 instanced raised circular studs.

@@ -16,11 +16,10 @@ try{
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,150);
  scene.add(new THREE.HemisphereLight(0xe8f2ff,0x777b72,2));
  const sun=new THREE.DirectionalLight(0xfff2df,2.5);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:25});sun.shadow.normalBias=.025;scene.add(sun,sun.target);
- const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=256;const grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#486635';grassCtx.fillRect(0,0,256,256);
- let seed=9273;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const grassColors=['#3d5a2c','#54743d','#63834a','#456431','#385328','#597941'];
- for(let i=0;i<16000;i++){const x=random()*256,y=random()*256;grassCtx.strokeStyle=grassColors[Math.floor(random()*grassColors.length)];grassCtx.lineWidth=.6+random()*.8;grassCtx.beginPath();grassCtx.moveTo(x,y);grassCtx.lineTo(x+(random()-.5)*3,y-1-random()*4);grassCtx.stroke();}
- const grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.colorSpace=THREE.SRGBColorSpace;grassTexture.wrapS=grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(32.5,32.5);grassTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:grassTexture,roughness:1}));floor.name='Grass';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x4d803b,roughness:.9}));floor.name='Grass stud baseplate';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const studGeometry=new THREE.CylinderGeometry(.15,.15,.075,12),studMaterial=new THREE.MeshStandardMaterial({color:0x588b43,roughness:.8});
+ const studs=new THREE.InstancedMesh(studGeometry,studMaterial,15625);studs.name='Grass studs';const studMatrix=new THREE.Matrix4();let studIndex=0;
+ for(let x=0;x<125;x++)for(let z=0;z<125;z++){studMatrix.makeTranslation(-49.6+x*.8,.0375,-49.6+z*.8);studs.setMatrixAt(studIndex++,studMatrix);}studs.receiveShadow=true;scene.add(studs);
  const craftingStation=createCraftingStation(scene);
  const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);

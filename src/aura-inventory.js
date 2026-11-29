@@ -22,6 +22,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
  function chance(a){return '1 in '+a.denominator;}
  const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜'];
  function render(){
+  document.dispatchEvent(new Event('progress-change'));
   const remaining=10-rollCount%10;document.querySelector('#luck-status').textContent=remaining===1?'NEXT ROLL · 2× LUCK':(rollCount%10)+' / 10 · 2× LUCK';document.querySelector('#luck-fill').style.width=(rollCount%10/10*100)+'%';document.querySelector('#luck-meter').classList.toggle('ready',remaining===1);
   const sum=items.length,filtered=items.filter(item=>!!AURAS.find(a=>a.name===item.aura).special===(tab==='special'));
   const stacks=new Map();if(tab==='special')for(const item of filtered)if(!stacks.has(item.aura))stacks.set(item.aura,item);
@@ -70,5 +71,5 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1}={}){
   const ids=new Set(remove.map(i=>i.id));if(ids.has(equipped)){equipped=null;onEquip(null,-1);}if(ids.has(selected))selected=null;
   for(let i=items.length-1;i>=0;i--)if(ids.has(items[i].id)){counts[items[i].aura]--;items.splice(i,1);}render();return true;
  }
- render();return{auras:AURAS,consumeIngredients,get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
+ render();return{auras:AURAS,consumeIngredients,exportSave(){return{items,rollCount,equipped};},restoreSave(data){if(!data||!Array.isArray(data.items))return;items.length=0;for(const a of AURAS)counts[a.name]=0;rollCount=Number.isSafeInteger(data.rollCount)&&data.rollCount>=0?data.rollCount:0;nextItemId=1;for(const item of data.items){if(!AURAS.some(a=>a.name===item.aura))continue;const id=nextItemId++;items.push({...item,id});counts[item.aura]++;if(item.id===data.equipped)equipped=id;}const item=items.find(i=>i.id===equipped),index=AURAS.findIndex(a=>a.name===item?.aura);onEquip(index>=0?AURAS[index]:null,index);document.querySelector('#roll-count').textContent=rollCount.toLocaleString('en-US');render();},get counts(){return{...counts};},get items(){return items.map(item=>({...item}));},get equipped(){return equipped;},get rollCount(){return rollCount;},get auto(){return auto;}};
 }

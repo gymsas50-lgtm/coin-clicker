@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 export function createCraftingStation(scene){
- const group=new THREE.Group();group.name='Crafting station';group.position.set(-4,0,-5);scene.add(group);
+ const group=new THREE.Group();group.name='Crafting station';group.position.set(-22,0,-24);scene.add(group);
  const wood=new THREE.MeshStandardMaterial({color:0x785339,roughness:.85}),frame=new THREE.MeshStandardMaterial({color:0x313b43,metalness:.7,roughness:.38}),metal=new THREE.MeshStandardMaterial({color:0x879aa1,metalness:.75,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x1d272e,roughness:.6}),gold=new THREE.MeshStandardMaterial({color:0xbf9860,metalness:.6,roughness:.38});
  function box(size,pos,mat){const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),mat);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;}
  box([2.65,.17,1.35],[0,1.02,0],wood);box([2.75,.07,1.43],[0,.92,0],frame);
