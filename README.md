@@ -319,3 +319,7 @@ Lucky visual rework: Emerald fortune. Particle-only heart-leaf clover ground sea
 ## v1.1.5
 
 Replaced controls hint above version with HH:MM world clock and DAY/DAWN/DUSK/NIGHT status. Smooth 20-minute day-night cycle changes sky, fog, ambient, directional lighting and exposure; night remains navigable and aura lights stand out. Absolute shared server time via multiplayer snapshots, no reset on reload.
+
+## v1.1.6
+
+Daytime (06:00–18:00) lasts 180 real seconds; nighttime (18:00–06:00) lasts 90 seconds. Full synchronized cycle 270 seconds, smooth lighting transitions retained.
