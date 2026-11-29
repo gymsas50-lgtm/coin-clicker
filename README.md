@@ -31,3 +31,7 @@ Removed progression is neither loaded nor updated. Existing legacy browser stora
 Core files: `src/sandbox.js` (world, character, controls), `src/multiplayer.js` (presence and remote characters), `src/game-cursor.js`, `src/page.html`, `server.js`.
 
 Validation for this release: Node syntax check and production bundle build; two-browser login/remote nickname, keyboard movement and jumping, absence of removed systems and UI. The existing camera / Shift Lock control implementation is retained. Windows launch was not tested in this environment.
+
+## v1.8.8
+
+Fix RMB orbit cursor: preserve its screen position while pointer lock captures relative camera motion. Center crosshair only in Shift Lock, with immediate state-change notification.
