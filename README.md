@@ -359,3 +359,7 @@ Fix screenshot head-cutout artifact: aura outer flame uses ordinary depth occlus
 ## v2.7.0
 
 Aura particles mix primary/darker same-hue variants, luminous core and expanded soft additive halo pass sharing instance geometry/uniforms. Existing arm overlay mask retained; no screen-wide bloom/postprocess. Client-only.
+
+## v2.7.1
+
+Raise aura overlay render order to110, overlay visible arms and surrounding silhouette while preserving head/torso/legs stencil exclusion. Client-only.
