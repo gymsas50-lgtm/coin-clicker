@@ -103,3 +103,7 @@ Aerial hits double existing damage (player to zombie 10–20, ground still 5–1
 ## v2.0.5
 
 Replenish zombies after 5s death delay, capped at two living NPCs, keeping all corpses and delayed blackening. Unique IDs per spawn. Aerial ragdoll starts with coherent whole-body angular velocity plus tangential linear velocities about body COM, preventing joints canceling spin; lower airborne linear damping preserves launch.
+
+## v2.0.6
+
+Align horizontal rigidbody center of mass to authoritative knockback root every visual physics update. All bodies receive the same translation; relative limb physics, self-collision and spin remain intact. Removes large visual landing vs recovery endpoint discrepancy from independently damped rigidbody travel. Settled corpse translation freezes with physics.
