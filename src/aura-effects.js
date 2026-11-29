@@ -11,19 +11,19 @@ export function createAuraEffects(player){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Ember flames','Daybreak crown','Crimson singularity','Amber holographic flux','Lucky clover'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Ember flames','Daybreak crown','Astral dominion','Amber holographic flux','Lucky clover'];
  function equip(aura,index){highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
-  const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.85;group.add(label);
+  const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=index===12?3.15:2.85;group.add(label);
   const counts=[130,190,260,240,520,240,380,550,620,850,480,780,900,650,650],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
   seeds.forEach((seed,i)=>{seed.body=i>=outerCount;if(!seed.body)return;seed.bodyPart=(i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
-  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#c62662','#ff5b89','#9e62eb'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b']];
+  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#b76aff','#ff72b5','#b2d5ff'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
-  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,2,4,0],[5,5,4,2],[1,3,2,0]],shapes=new Float32Array(count),angles=new Float32Array(count);
+  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,4,1,2],[5,5,4,2],[1,3,2,0]],shapes=new Float32Array(count),angles=new Float32Array(count);
   seeds.forEach((s,i)=>{shapes[i]=shapeMixes[index][i%4];angles[i]=s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
   geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -152,24 +152,32 @@ export function createAuraEffects(player){
      break;
     }
     case 12:{
-     const layer=i%8;
+     const layer=i%10;
      if(layer<3){
-      // Torn crimson event horizon, anchored behind the avatar.
-      q=s.u*Math.PI*2+t*.13;
-      r=.8+(layer*.055)+Math.sin(q*9-t*1.5)*.022+(s.w-.5)*.035;
-      x=Math.cos(q)*r;y=1.22+Math.sin(q)*r;z=.43+(s.v-.5)*.055;
+      // Seven pointed peaks form an elevated astral crown, not a rear halo.
+      const angle=s.u*Math.PI*2+t*.12,tooth=Math.pow(.5+.5*Math.cos(angle*7),2.5);
+      r=.38+s.v*.025;x=Math.cos(angle)*r;z=Math.sin(angle)*r;
+      y=2.14+tooth*.4+s.w*.025+Math.sin(t*.9)*.045;
      }else if(layer<5){
-      // A tilted accretion stream cuts across the rift.
-      q=a+t*(layer===3?.5:-.4);r=.95+s.v*.38;
-      const dx=Math.cos(q)*r,dy=Math.sin(q)*r*.2;
-      x=dx*.94-dy*.342;y=1.22+dx*.342+dy*.94;z=.44+Math.sin(q)*.2;
+      // Five columns of ascending stars form a spacious surrounding storm.
+      const column=Math.floor(i/10)%5,height=(s.u+t*.12)%1,angle=column*Math.PI*2/5+t*.1;
+      r=1.02+Math.sin(height*8+t+column)*.13;
+      x=Math.cos(angle)*r+(s.v-.5)*.08;z=Math.sin(angle)*r+(s.w-.5)*.08;y=.08+height*2.55;
      }else if(layer<7){
-      // Three orbiting comets, each with a tapering particle tail.
-      const comet=Math.floor(i/8)%3,tail=s.u,angle=comet*Math.PI*2/3+t*.6-tail*.85;
-      r=1.12+tail*.15;x=Math.cos(angle)*r;y=1.22+Math.sin(angle)*r;z=.43+(s.w-.5)*.1*tail;
+      // Falling starlight with diagonal, tapering meteor trails.
+      const meteor=Math.floor(i/10)%11,head=(t*.24+meteor*.173)%1,tail=s.u*.16;
+      const fall=(head-tail+1)%1,angle=meteor*2.399;
+      x=Math.cos(angle)*(1.05+fall*.2)+fall*.18;
+      z=Math.sin(angle)*(1.05+fall*.2)-fall*.15;y=2.7-fall*2.55;
+      x+=(s.v-.5)*.025;z+=(s.w-.5)*.025;
+     }else if(layer<9){
+      // A three-armed spiral galaxy sweeps the ground beneath the avatar.
+      const arm=Math.floor(i/10)%3,rad=.18+s.u*1.04,angle=arm*Math.PI*2/3+rad*4-t*.16;
+      x=Math.cos(angle)*rad+(s.v-.5)*.065;z=Math.sin(angle)*rad+(s.w-.5)*.065;y=.045+Math.sin(rad*5+t)*.014;
      }else{
-      const rise=(s.u+t*.13)%1,angle=a+t*.3;r=.48+Math.sin(rise*Math.PI)*.37;
-      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.08+rise*2.3;
+      // Airborne satellites travel above shoulder height, away from the hands.
+      const angle=a+t*.24;r=.64+s.w*.28;x=Math.cos(angle)*r;z=Math.sin(angle)*r;
+      y=1.85+Math.sin(angle*2+t*.3)*.2;
      }
      break;
     }
