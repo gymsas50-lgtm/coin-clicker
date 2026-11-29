@@ -571,3 +571,7 @@ doll: body-emitted five-petal flower particles without positional lag; butterfli
 ## v1.7.8
 
 doll orbiting flowers now share butterfly inertia. Body flower particles enlarged and rendered with five rounded petals and golden centers, not pointed stars. Body emitters and hat still have no anchor lag.
+
+## v1.7.9
+
+doll butterflies gain 6500 dedicated wing particles at full quality; no increase to trails, flowers or hat. Dedicated particles follow original phased wing animation and butterfly inertia, in the same particle batch.
