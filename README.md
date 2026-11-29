@@ -311,3 +311,7 @@ Sleep moon restored to surface-only particle shell (no interior fill). Lunar plu
 ## v1.1.3
 
 Usual reworked as Crimson ember tempest: ember ground sigil, rising fire spirals, arm-following flames, shoulder arcs and drifting sparks. Every aura adds softly pulsing rarity-scaled coloured point lighting, lighting the avatar and ground; diffuse particle ground radiance except head-only time. No solid aura meshes.
+
+## v1.1.4
+
+Lucky visual rework: Emerald fortune. Particle-only heart-leaf clover ground seal, horseshoe crown, three orbiting coin charms, arm-following gold/emerald streams, rising sparks and a delicate floor ring. Richer particle budget. Rarity remains 24; no change to roll odds or glove bonuses.
