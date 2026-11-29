@@ -387,3 +387,7 @@ Time aura now follows a damped world-space positional and rotational anchor, so 
 ## v1.3.2
 
 Time head emissions remain anchored to the head without positional/rotational follow lag; only clock details retain lag. Doubled In-Dev outer particle budget (850 to 1700).
+
+## v1.3.3
+
+Time: thicker particle clock rims (radial band + larger rim particles), body emissions distributed across torso, animated arms and legs, reduced head allocation and head opacity/size. Body follows player directly, only clocks lag.
