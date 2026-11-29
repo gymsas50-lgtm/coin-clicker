@@ -303,3 +303,7 @@ Zombies spawn at random map coordinates with spacing attempts and player clearan
 ## v2.5.6
 
 Rock impacts only: more dust (18–60 puffs vs3–19), larger clouds (2.5x rock multiplier), opacity .3, lifetime4.2s. Ground dust and debris counts unchanged. Client-only.
+
+## v2.5.7
+
+Aura confined to both arms at all eight stages. Temporary test grant: nickname acediadelay gets 40 hits/8 power once per new session; normal consumption thereafter. Nickname test hook is not secure entitlement/authentication.
