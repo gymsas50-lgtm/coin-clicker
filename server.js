@@ -27,7 +27,7 @@ const watcher=setInterval(()=>{try{if(fs.statSync(path.join(root,'index.html')).
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
 // Session tokens are private; public snapshots never include them. No account persistence.
 const sessions=new Map(),joinLimits=new Map(),MAX_PLAYERS=32,SESSION_TTL=20000;
-const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster','ogru','sleep','time','Developer']);
+const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster','ogru','sleep','time','Developer','Speed','doll','ERROR']);
 function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now-p.seen>SESSION_TTL)sessions.delete(id);for(const [ip,rate] of joinLimits)if(now-rate.start>60000)joinLimits.delete(ip);}
 const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
 function roster(){return [...sessions.values()].map(p=>({id:p.id,nickname:p.nickname,updatedAt:p.seen,...p.state}));}

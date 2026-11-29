@@ -1,5 +1,5 @@
-export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24],['Monster',96],['ogru',74],['sleep',124],['time',199],['Developer',256]].map(([name,denominator])=>({name,denominator,weight:name==='Developer'?0:1/denominator,special:name==='In-Dev'||name==='Developer',exclusive:name==='Developer'}));
-const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ffb52e','#83ef75','#68ef65','#246aff','#bb9aff','#8a9dff','#4abfff'];
+export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24],['Monster',96],['ogru',74],['sleep',124],['time',199],['Developer',256],['Speed',50],['doll',159],['ERROR',404]].map(([name,denominator])=>({name,denominator,weight:name==='Developer'?0:1/denominator,special:name==='In-Dev'||name==='Developer',exclusive:name==='Developer'}));
+const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ffb52e','#83ef75','#68ef65','#246aff','#bb9aff','#8a9dff','#4abfff','#eeeeee','#ffadde','#ff234b'];
 AURAS.forEach((a,i)=>a.color=AURA_COLORS[i]);
 const AURA_BY_NAME=new Map(AURAS.map(a=>[a.name,a]));
 const TOTAL_WEIGHT=AURAS.reduce((sum,a)=>sum+a.weight,0);
@@ -21,7 +21,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1,getLuckBonu
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return a.exclusive?'Developer exclusive':'1 in '+a.denominator;}
- const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜','◈','☾','◷','✧'];
+ const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜','◈','☾','◷','✧','➤','❀','⚠'];
  function render(){
   document.dispatchEvent(new Event('progress-change'));
   const remaining=10-rollCount%10;document.querySelector('#luck-status').textContent=remaining===1?'NEXT ROLL · 2× LUCK':(rollCount%10)+' / 10 · 2× LUCK';document.querySelector('#luck-fill').style.width=(rollCount%10/10*100)+'%';document.querySelector('#luck-meter').classList.toggle('ready',remaining===1);
@@ -50,16 +50,17 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1,getLuckBonu
  deleteButton.addEventListener('click',()=>{const index=items.findIndex(i=>i.id===selected);if(index<0)return;const item=items[index];if(AURA_BY_NAME.get(item.aura)?.special)return;if(equipped===item.id){equipped=null;onEquip(null,-1);}counts[item.aura]--;items.splice(index,1);selected=items.find(i=>i.aura===item.aura)?.id||null;render();});
  function setOpen(open){if(open&&document.body.classList.contains('login-open'))return;if(open&&document.pointerLockElement)document.exitPointerLock();panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open){render();close.focus();}else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
+ const rollPool=AURAS.filter(a=>!a.exclusive);
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
  roll.addEventListener('click',()=>{
   if(busy||document.body.classList.contains('login-open'))return;clearTimeout(autoTimer);busy=true;roll.disabled=true;roll.textContent='ROLLING';roll.classList.add('rolling');roll.style.setProperty('--cooldown','1');
-  const boosted=(rollCount+1)%10===0;let aura=boosted?pickLuckyAura():pickAura();if(getLuckBonus()>0&&Math.random()<getLuckBonus()){const extra=pickAura();if(extra.denominator>aura.denominator)aura=extra;}const duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let finished=false,completionTimer;let nextChange=0,index=Math.floor(Math.random()*(AURAS.length-1));if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
+  const boosted=(rollCount+1)%10===0;let aura=boosted?pickLuckyAura():pickAura();if(getLuckBonus()>0&&Math.random()<getLuckBonus()){const extra=pickAura();if(extra.denominator>aura.denominator)aura=extra;}const duration=3000/Math.max(1,getRollSpeed()),start=performance.now();let finished=false,completionTimer;let nextChange=0,index=Math.floor(Math.random()*rollPool.length);if(boosted){roll.textContent='2× LUCK';roll.classList.add('lucky-roll');}
   clearTimeout(resultTimer);result.hidden=false;result.classList.remove('settling','revealed');result.classList.add('spinning');result.setAttribute('aria-live','off');resultTitle.textContent='';resultStatus.textContent='';resultChance.textContent='';resultName.textContent='';
   function frame(now){
    if(finished)return;
    const elapsed=now-start,progress=Math.min(1,elapsed/duration);roll.style.setProperty('--cooldown',String(1-progress));
    if(progress>=.93&&progress<1)result.classList.add('settling');
-   if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%(AURAS.length-1);const preview=AURAS[index];resultName.textContent=preview.name;resultName.style.color=preview.color;resultChance.textContent='';resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
+   if(elapsed>=nextChange&&progress<.93){index=(index+1+Math.floor(Math.random()*3))%rollPool.length;const preview=rollPool[index];resultName.textContent=preview.name;resultName.style.color=preview.color;resultChance.textContent='';resultName.classList.remove('flip');void resultName.offsetWidth;resultName.classList.add('flip');nextChange=elapsed+65+Math.pow(progress,2.5)*290;}
    if(progress<1){requestAnimationFrame(frame);return;}
    finished=true;clearTimeout(completionTimer);
    const firstDrop=!discovered.has(aura.name)&&counts[aura.name]===0,item={id:nextItemId++,aura:aura.name,rolledAt:rollCount+1,luck:boosted?2:1};
