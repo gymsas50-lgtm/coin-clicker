@@ -515,3 +515,7 @@ Special auras cannot be deleted or consumed as crafting ingredients. Protected d
 ## v1.6.4
 
 Minimal player board: only PLAYERS / ROLLS headers, nicknames and roll counts. Remove badges, YOU labels, ranks, player count and footer. RNG unchanged.
+
+## v1.6.5
+
+Rapid Glove: consume one Swift Glove, 3 Usual, 12 Simple and 3 Standard. Right-hand +45% roll speed (3/1.45 seconds), not additive with Swift. Equipped Swift upgrades in place. Compatible with Lucky Glove; saved/restored as Rapid. Duplicate crafting blocked.
