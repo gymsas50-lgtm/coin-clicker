@@ -259,3 +259,7 @@ Richer landings: 44 debris chunks +32 dust puffs, debris settles and stops movin
 ## v2.4.5
 
 Fix blood particle ReferenceError (moveTime was scoped only to debris simulation) interrupting multiplayer update and player movement each frame. Blood uses its own elapsed time again. Client-only hotfix.
+
+## v2.4.6
+
+Every ragdoll landing emits debris and dust, no minimum speed cutoff. Counts scale with impact speed: 10+floor(1.25*speed) chunks (cap120), 6+floor(.8*speed) dust (cap80). Size/throw intensity also scales; 1800 active safety cap. Existing settled debris lifetime retained. Client-only.
