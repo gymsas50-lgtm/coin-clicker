@@ -6,7 +6,7 @@ export function sampleKnockback(hit,now,out){if(hit.wallStuck){out.terrainSegmen
 const canonical={'Torso':[0,1.08,0],'Head':[0,1.705,0],'Left Arm':[-.54,1.08,0],'Right Arm':[.54,1.08,0],'Left Leg':[-.18,.36,0],'Right Leg':[.18,.36,0]};
 export function createRagdoll(model){
  const parts=Object.fromEntries(Object.keys(canonical).map(name=>[name,model.getObjectByName(name)])),root=new THREE.Vector3(),inverse=new THREE.Quaternion(),worldPosition=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
- let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,flightDistance=0,contactCount=0,previousRoot=null,lastTerrainSegment=null,lastWallEffect=-Infinity,stuckRoot=null,wallPending=null,groundRest=0,settled=false,settledAt=null,recoveryStart=null;
+ let world=null,bodies=null,id=null,active=false,accumulator=0,recoveryPoses=null,recoveryProgress=0,lastHit=null,completedId=null,flightDistance=0,contactCount=0,previousRoot=null,lastTerrainSegment=null,lastWallEffect=-Infinity,stuckRoot=null,wallPending=null,groundRest=0,settled=false,settledAt=null,recoveryStart=null,simulatedSteps=0;
  function reset(){settledAt=null;recoveryStart=null;stuckRoot=null;wallPending=null;model.userData.wallStuck=false;for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function physicsStep(hit){
   if(settled)return;
@@ -18,7 +18,7 @@ export function createRagdoll(model){
   if(grounded&&Math.abs(center.velocity.y)<1.5){groundRest+=1/240;for(const body of Object.values(bodies)){body.angularVelocity.scale(Math.exp(-40/240),body.angularVelocity);body.angularVelocity.y*=Math.exp(-35/240);body.velocity.x*=Math.exp(-18/240);body.velocity.z*=Math.exp(-18/240);body.angularDamping=.95;}if(groundRest>.3&&Object.values(bodies).every(b=>Math.abs(b.velocity.y)<1.5)){settled=true;for(const body of Object.values(bodies)){body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);}}}else{groundRest=0;}
  }
  function initialize(hit,now){
-  groundRest=0;settled=false;settledAt=null;recoveryStart=null;
+  groundRest=0;settled=false;settledAt=null;recoveryStart=null;simulatedSteps=0;
   stuckRoot=null;wallPending=null;
   flightDistance=0;contactCount=0;lastTerrainSegment=null;lastWallEffect=-Infinity;previousRoot=new THREE.Vector3(hit.x,hit.y,hit.z);
   world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.broadphase.axisIndex=0;world.solver.iterations=32;world.solver.tolerance=1e-7;
@@ -41,20 +41,13 @@ export function createRagdoll(model){
   }
   joint('Head',[0,.36,0],[0,-.265,0],[0,1,0],[0,1,0],.5,.4);
   for(const[name,loose]of Object.entries(bodies)){if(name==='Torso'||(!hit.severAll&&name!==hit.severPart))continue;const side=name.startsWith('Left')?-1:1;loose.velocity.x+=side*4;loose.velocity.y+=4;loose.velocity.z+=name==='Head'?-4:2;loose.angularVelocity.set(8,side*5,-6);}
-  // Catch up late-arriving hit descriptors without a sudden upright spawn.
-  const catchup=Math.min(1.6,Math.max(0,(now-hit.start)/1000));for(let i=0;i<Math.floor(catchup*240);i++)physicsStep(hit);
   id=hit.id;accumulator=0;
  }
  return{update(hit,dt,now){
   if(!hit&&active)hit=lastHit;
   if(!hit||hit.id===completedId)return false;
-  if(active&&lastHit&&hit.id!==lastHit.id){
-   if(world&&!recoveryPoses&&!hit.severPart){
-    // Re-hit a fallen body without recreating it in the upright spawn pose.
-    for(const body of Object.values(bodies)){body.wakeUp();body.velocity.x+=hit.vx-lastHit.vx;body.velocity.z+=hit.vz-lastHit.vz;body.velocity.y=Math.max(body.velocity.y,hit.vy);if(hit.aerial){const speed=Math.hypot(hit.vx,hit.vz)||1;body.angularVelocity.set(hit.vz/speed*14,5,-hit.vx/speed*14);body.angularDamping=.18;body.linearDamping=.15;}}
-    id=hit.id;accumulator=0;groundRest=0;settled=false;settledAt=null;recoveryStart=null;flightDistance=0;contactCount=0;lastTerrainSegment=null;lastWallEffect=-Infinity;previousRoot=new THREE.Vector3(hit.x,hit.y,hit.z);
-   }else reset();
-  }
+  // Every viewer starts a new server hit from the same canonical state.
+  if(active&&lastHit&&hit.id!==lastHit.id)reset();
   lastHit=hit;
   if(settled&&settledAt===null)settledAt=now;
   if(model.userData.npc&&!hit.dead&&!model.userData.deadState&&now>=hit.until&&recoveryStart===null)recoveryStart=hit.until;
@@ -74,7 +67,11 @@ export function createRagdoll(model){
   let justCreated=false;if(id!==hit.id||!world){initialize(hit,now);justCreated=true;}active=true;model.userData.ragdollActive=true;model.position.copy(sampleKnockback(hit,now,root));
   const sx=root.terrainSegmentX,sz=root.terrainSegmentZ;if(!stuckRoot&&lastTerrainSegment&&(hit.dead||model.userData.deadState)&&(sx!==lastTerrainSegment.x||sz!==lastTerrainSegment.z)){const xWall=sx!==lastTerrainSegment.x;wallPending={xWall,sign:(xWall?model.position.x:model.position.z)<0?-1:1};}if(lastTerrainSegment&&(sx!==lastTerrainSegment.x||sz!==lastTerrainSegment.z)&&now-lastWallEffect>180){lastWallEffect=now;const queue=model.userData.terrainImpacts||(model.userData.terrainImpacts=[]),xWall=sx!==lastTerrainSegment.x;queue.push({x:xWall?(model.position.x<0?-89.55:89.55):model.position.x,y:Math.max(.2,model.position.y+.8),z:xWall?model.position.z:(model.position.z<0?-89.55:89.55),speed:Math.hypot(hit.vx,hit.vz),distance:flightDistance,launchSpeed:Math.hypot(hit.vx,hit.vy,hit.vz),echo:contactCount++,rock:true});}lastTerrainSegment={x:sx,z:sz};
   if(previousRoot){flightDistance+=Math.hypot(model.position.x-previousRoot.x,model.position.z-previousRoot.z);previousRoot.copy(model.position);}model.rotation.y=hit.yaw;inverse.copy(model.quaternion).invert();
-  if(!justCreated&&(!hit.dead||now<hit.start+5000)){accumulator=Math.min(.1,accumulator+dt);while(accumulator>=1/240){physicsStep(hit);accumulator-=1/240;}}
+  // Absolute server age, never render delta: late packets and slow frames
+  // must not leave the physics permanently behind other viewers.
+  const targetSteps=Math.floor(Math.max(0,Math.min((now-hit.start)/1000,hit.dead?5:30))*240);
+  while(simulatedSteps<targetSteps){physicsStep(hit);simulatedSteps++;if(settled&&settledAt===null)settledAt=hit.start+simulatedSteps*1000/240;}
+
   if(hit.wallStuck&&!stuckRoot&&(hit.dead||model.userData.deadState))wallPending={xWall:hit.wallStuck.xWall,sign:hit.wallStuck.sign};
   if(wallPending&&!stuckRoot){const torso=bodies.Torso,point=wallPending;stuckRoot=model.position.clone();if(point.xWall)stuckRoot.x=point.sign*89.28;else stuckRoot.z=point.sign*89.28;torso.type=CANNON.Body.STATIC;torso.mass=0;torso.updateMassProperties();torso.velocity.set(0,0,0);torso.angularVelocity.set(0,0,0);if(point.xWall)torso.position.x=point.sign*89.62;else torso.position.z=point.sign*89.62;torso.position.y=Math.max(.5,torso.position.y);torso.aabbNeedsUpdate=true;model.userData.wallStuck=true;wallPending=null;}
   if(stuckRoot)model.position.copy(stuckRoot);

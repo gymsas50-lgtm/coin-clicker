@@ -411,3 +411,7 @@ One-second grounded recovery delay is player-only. Zombies restored to previous 
 ## v2.8.3
 
 Player revival occurs three seconds after death for punch, Barrage, fall and wall kills; independent of recovery animation duration.
+
+## v2.8.4
+
+Ragdoll simulation follows absolute server hit age with fixed 240Hz steps rather than clamped render deltas. New hits reset to identical server-described initial state instead of viewer-dependent previous poses. Late joins catch up on the same timeline.
