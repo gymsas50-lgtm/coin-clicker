@@ -1,4 +1,4 @@
-export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24]].map(([name,denominator])=>({name,denominator,weight:1/denominator}));
+export const AURAS=[['Default',2],['Common',4],['Uncommon',6],['Normal',8],['Basic',10],['Plain',12],['Simple',15],['Standard',21],['Regular',26],['Ordinary',32],['Usual',45],['Casual',52],['Secret',64],['In-Dev',16],['Lucky',24]].map(([name,denominator])=>({name,denominator,weight:1/denominator,special:name==='In-Dev'}));
 const AURA_COLORS=['#f2f2f2','#b5dfc0','#8fe0a3','#90c9f4','#75b4ff','#8ce5e3','#61dbdc','#b5a0ff','#c788fa','#ee9dda','#ffbb70','#ffe18a','#ff7698','#ff982e','#83ef75'];
 AURAS.forEach((a,i)=>a.color=AURA_COLORS[i]);
 const TOTAL_WEIGHT=AURAS.reduce((sum,a)=>sum+a.weight,0);
@@ -13,14 +13,17 @@ export function initAuraInventory({onEquip=()=>{}}={}){
  let nextItemId=1;const items=[];
  // Remove the former save; rolls now exist only for this page session.
  try{localStorage.removeItem('arena-aura-inventory-v1');}catch{}
- const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null;
+ const roll=document.querySelector('#roll'),toggle=document.querySelector('#inventory-toggle'),panel=document.querySelector('#inventory'),close=document.querySelector('#inventory-close'),list=document.querySelector('#aura-list'),total=document.querySelector('#inventory-total'),result=document.querySelector('#roll-result');let busy=false,resultTimer,autoTimer,auto=false,equipped=null,rollCount=0,selected=null,tab='auras';
  const autoButton=document.querySelector('#auto-roll');
+ const tabs=[...document.querySelectorAll('[data-inventory-tab]')];tabs.forEach(button=>button.addEventListener('click',()=>{tab=button.dataset.inventoryTab;selected=null;tabs.forEach(b=>b.setAttribute('aria-selected',String(b===button)));render();}));
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
  autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return '1 in '+a.denominator;}
  const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣'];
  function render(){
-  const sum=items.length,owned=[...items].sort((a,b)=>AURAS.find(x=>x.name===b.aura).denominator-AURAS.find(x=>x.name===a.aura).denominator||a.id-b.id),unique=AURAS.filter(a=>counts[a.name]>0).length;
+  const sum=items.length,filtered=items.filter(item=>!!AURAS.find(a=>a.name===item.aura).special===(tab==='special'));
+  const stacks=new Map();if(tab==='special')for(const item of filtered)if(!stacks.has(item.aura))stacks.set(item.aura,item);
+  const owned=(tab==='special'?[...stacks.values()]:filtered).sort((a,b)=>AURAS.find(x=>x.name===b.aura).denominator-AURAS.find(x=>x.name===a.aura).denominator||a.id-b.id),unique=AURAS.filter(a=>counts[a.name]>0).length;
   total.textContent=sum+' auras · '+unique+'/'+AURAS.length+' types';document.querySelector('#inventory-count').textContent=sum;list.replaceChildren();
   for(const item of owned){
    const a=AURAS.find(a=>a.name===item.aura);
@@ -30,16 +33,16 @@ export function initAuraInventory({onEquip=()=>{}}={}){
    const name=document.createElement('strong');name.textContent=a.name;name.style.color=a.color;
    const odds=document.createElement('small');odds.textContent=chance(a);odds.title='Rarity weight: 1/N. Drop probability is normalized across all auras.';
    const state=document.createElement('span');state.className='slot-state';state.textContent=equipped===item.id?'EQUIPPED':'VIEW';
-   row.dataset.itemId=String(item.id);row.dataset.aura=a.name;button.append(icon,name,odds,state);button.addEventListener('click',()=>{selected=item.id;render();});row.append(button);list.append(row);
+   row.dataset.itemId=String(item.id);row.dataset.aura=a.name;button.append(icon,name,odds,state);if(a.special){const amount=document.createElement('span');amount.className='slot-count special-stack';amount.textContent='×'+counts[a.name];button.append(amount);}button.addEventListener('click',()=>{selected=item.id;render();});row.append(button);list.append(row);
   }
   const slots=Math.max(36,Math.ceil((owned.length+9)/9)*9);for(let i=owned.length;i<slots;i++){const empty=document.createElement('div');empty.className='aura-slot empty-slot';empty.setAttribute('aria-hidden','true');list.append(empty);}
   renderDetails();
  }
  const detailEmpty=document.querySelector('#detail-empty'),detailContent=document.querySelector('#detail-content'),equipButton=document.querySelector('#detail-equip'),deleteButton=document.querySelector('#detail-delete');
- function renderDetails(){const item=items.find(i=>i.id===selected);detailEmpty.hidden=!!item;detailContent.hidden=!item;if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);document.querySelector('#detail-icon').textContent=symbols[AURAS.indexOf(aura)];document.querySelector('#detail-name').textContent=aura.name;document.querySelector('#detail-name').style.color=aura.color;document.querySelector('#detail-icon').style.color=aura.color;document.querySelector('#detail-chance').textContent=chance(aura);document.querySelector('#detail-roll').textContent='#'+item.rolledAt.toLocaleString('en-US');equipButton.textContent=equipped===item.id?'Unequip':'Equip';}
+ function renderDetails(){const item=items.find(i=>i.id===selected);detailEmpty.hidden=!!item;detailContent.hidden=!item;if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);document.querySelector('#detail-icon').textContent=symbols[AURAS.indexOf(aura)];document.querySelector('#detail-name').textContent=aura.name;document.querySelector('#detail-name').style.color=aura.color;document.querySelector('#detail-icon').style.color=aura.color;document.querySelector('#detail-chance').textContent=chance(aura);document.querySelector('#detail-roll').textContent='#'+item.rolledAt.toLocaleString('en-US');equipButton.textContent=equipped===item.id?'Unequip':'Equip';document.querySelector('#detail-stack-row').hidden=!aura.special;document.querySelector('#detail-stack').textContent=counts[aura.name];deleteButton.textContent=aura.special?'Delete ×1':'Delete';}
  equipButton.addEventListener('click',()=>{const item=items.find(i=>i.id===selected);if(!item)return;const aura=AURAS.find(a=>a.name===item.aura);equipped=equipped===item.id?null:item.id;onEquip(equipped?aura:null,equipped?AURAS.indexOf(aura):-1);render();});
  deleteButton.addEventListener('click',()=>{const index=items.findIndex(i=>i.id===selected);if(index<0)return;const item=items[index];if(equipped===item.id){equipped=null;onEquip(null,-1);}counts[item.aura]--;items.splice(index,1);selected=null;render();});
- function setOpen(open){panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
+ function setOpen(open){if(open&&document.pointerLockElement)document.exitPointerLock();panel.hidden=!open;document.body.classList.toggle('inventory-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)close.focus();else toggle.focus();}
  toggle.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.code==='Escape'&&!panel.hidden)setOpen(false);if(e.code==='KeyI'&&!e.repeat)setOpen(panel.hidden);});
  const resultName=document.querySelector('#result-name'),resultChance=document.querySelector('#result-chance'),resultStatus=document.querySelector('#result-status'),resultTitle=result.querySelector('small');
  roll.addEventListener('click',()=>{

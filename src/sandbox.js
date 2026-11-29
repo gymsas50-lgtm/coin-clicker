@@ -42,9 +42,11 @@ try{
  }
 
  function render(){target.copy(player.position).y+=1.05;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
- renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
- renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.004,-.08,1.15);lastX=e.clientX;lastY=e.clientY;render();});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>dragging=false);
+ renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==0||document.body.classList.contains('inventory-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
+ document.addEventListener('mousemove',e=>{if(!dragging||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);render();});
+ function stopOrbit(){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}
+ addEventListener('pointerup',e=>{if(e.button===0)stopOrbit();});addEventListener('pointercancel',stopOrbit);addEventListener('blur',stopOrbit);
+ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement)dragging=false;});
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance+e.deltaY*.004,2.5,8);render();},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
  const auraEffects=createAuraEffects(player);
