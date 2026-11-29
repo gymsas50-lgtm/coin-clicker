@@ -479,3 +479,7 @@ Auto-equip correction: only genuinely undiscovered aura types auto-equip. Known 
 ## v1.5.5
 
 In-Dev cube field follows a damped world position and rotation, visibly trailing movement/turns and catching up. Cube discharges keep independent 0.6s cadence; red body droplets stay directly attached without inertia.
+
+## v1.5.6
+
+In-Dev lightning now uses continuous transparent energy ribbon VFX rather than discrete point dots: bright scarlet cores, feathered red halos, flowing shader pulses, crossed strips for visibility from any angle. One batched draw call for all twelve independently phased bolts. Cubes and spark shapes retained, random air targets every 0.6s and shared inertial anchor preserved. Energy strips are transparent effects, not solid props. Old lightning point calculations skipped.
