@@ -9,19 +9,19 @@ export function createAuraEffects(player){
   const fill=new THREE.Mesh(part.geometry,tintMaterial);fill.name='In-Dev highlight tint';fill.scale.setScalar(1.003);fill.visible=false;fill.raycast=()=>{};part.add(fill);highlights.push(outline,fill);
  }
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Volt discharge','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst vortex','Rose seraph','Ember flames','Daybreak crown','Crimson eclipse','Amber holographic flux','Lucky clover'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst vortex','Rose seraph','Ember flames','Daybreak crown','Crimson singularity','Amber holographic flux','Lucky clover'];
  function equip(aura,index){highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.85;group.add(label);
-  const counts=[130,190,260,240,430,240,380,550,420,850,480,780,700,650,650],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
+  const counts=[130,190,260,240,520,240,380,550,420,850,480,780,900,650,650],outerCount=Math.round(counts[index]*9*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
   seeds.forEach((seed,i)=>{seed.body=i>=outerCount;if(!seed.body)return;const part=bodyParts[(i-outerCount)%bodyParts.length],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
-  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#427aff','#8edcff','#e8d4ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#da285b','#ff719c','#b97afa'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b']];
+  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#c62662','#ff5b89','#9e62eb'],['#f46a18','#ff9d28','#ffe098'],['#38d66b','#a1ff77','#ffe18b']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
-  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,4,3,0],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,2,3,0],[5,5,4,2],[1,3,2,0]],shapes=new Float32Array(count),angles=new Float32Array(count);
+  const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,2,4,0],[5,5,4,2],[1,3,2,0]],shapes=new Float32Array(count),angles=new Float32Array(count);
   seeds.forEach((s,i)=>{shapes[i]=shapeMixes[index][i%4];angles[i]=s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
   geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -58,17 +58,23 @@ export function createAuraEffects(player){
     case 2:q=a+t*.15;r=.3+Math.sin(h*Math.PI)*.65;x=Math.cos(q)*r;z=Math.sin(q)*r;y=.05+Math.sin(h*Math.PI/2)*1.7;break;
     case 3:{const cluster=i%9,c=cluster/9*Math.PI*2+t*.13,angle=a+t*.3;r=.1+s.w*.1;x=Math.cos(c)*.78+Math.cos(angle)*r;z=Math.sin(c)*.78+Math.sin(angle)*r;y=.35+(cluster%3)*.55+Math.sin(a)*r+Math.sin(t+cluster)*.07;break;}
     case 4:{
-     const side=i%2?1:-1,beat=Math.floor(t*8),f=s.u;
-     if(i%5<3){
-      // Branching electrical bolts discharge from each hand.
-      const branch=i%6,reach=.3+f*.65,jitter=Math.sin(Math.floor(f*15)*19+beat*7+branch)*.07;
-      x=side*(.54+reach*.55);y=.76+f*(.2+(branch%3)*.28)+jitter;z=Math.sin(branch*2.1)*f*.48+Math.sin(Math.floor(f*18)*13+beat)*.06;
-      if(Math.sin(t*15+branch*1.7)<-.35)y=-3;
-     }else if(i%5===3){
-      const phase=(s.u+t*.3)%1,angle=a+t*1.1;r=.52+Math.sin(phase*Math.PI)*.16;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.15+phase*1.8;
-     }else{
-      const angle=a+t*.8,rad=.12+s.v*.08;x=side*.54+Math.cos(angle)*rad;y=.76+Math.sin(angle)*rad;z=Math.sin(angle*2)*rad;
-     }
+     const side=i%2?1:-1,layer=i%6;
+     if(layer<3){
+      // Double electric coils spiral out of the hands, leaving broken spark trails.
+      const travel=(s.u+t*.35)%1,angle=travel*17-t*3+side*Math.PI,radius=.08+travel*.16;
+      x=side*(.53+travel*.6)+Math.cos(angle)*radius;
+      y=.78+travel*.48+Math.sin(angle)*radius;z=-travel*.35+Math.sin(angle+1.57)*radius;
+      if(Math.sin(travel*75+Math.floor(t*7))<-.65)y=-3;
+     }else if(layer===3){
+      // Expanding pulse ripples radiate from the feet.
+      const pulse=(s.u+t*.5)%1,angle=a+t*.3;r=.22+pulse*.8;
+      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.04+(s.v-.5)*.025;
+     }else if(layer===4){
+      const bolt=Math.floor(i/6)%8,f=s.u,angle=bolt*Math.PI/4+t*.2;
+      r=.58+Math.sin(Math.floor(f*18)*17+Math.floor(t*9)+bolt)*.045;
+      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.15+f*1.7;
+      if(Math.sin(t*11+bolt*1.7)<.2)y=-3;
+     }else{q=a-t*.7;r=.13+s.w*.06;x=side*.54+Math.cos(q)*r;y=.76+Math.sin(q)*r;z=Math.sin(q*2)*.1;}
      break;
     }
     case 5:q=a+t*.12;r=.45+s.w*.46;x=Math.cos(q)*r;z=Math.sin(q)*r;y=.15+s.u*1.8+Math.sin(t*.5+a)*.18;break;
@@ -123,7 +129,28 @@ export function createAuraEffects(player){
      }else{const rise=(s.u+t*.11)%1,angle=a+t*.12;r=.5+rise*.4;x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=rise*2.4;}
      break;
     }
-    case 12:if(i%7===0){q=a+t*.18;r=.95+Math.pow(s.u,3)*.48;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=.4+(s.w-.5)*.15;}else if(i%3===0){q=a+t*.4;r=.92+(s.u-.5)*.05;x=Math.cos(q)*r;y=1.1+Math.sin(q)*r;z=.4+(s.w-.5)*.08;}else{q=a+t*(i%2?-.45:.45);r=.65+s.w*.25;x=Math.cos(q)*r;y=1.05+Math.sin(q*2+t*.3)*.75+(s.v-.5)*.05;z=Math.sin(q)*r;}break;
+    case 12:{
+     const layer=i%8;
+     if(layer<3){
+      // Torn crimson event horizon, anchored behind the avatar.
+      q=s.u*Math.PI*2+t*.13;
+      r=.8+(layer*.055)+Math.sin(q*9-t*1.5)*.022+(s.w-.5)*.035;
+      x=Math.cos(q)*r;y=1.22+Math.sin(q)*r;z=.43+(s.v-.5)*.055;
+     }else if(layer<5){
+      // A tilted accretion stream cuts across the rift.
+      q=a+t*(layer===3?.5:-.4);r=.95+s.v*.38;
+      const dx=Math.cos(q)*r,dy=Math.sin(q)*r*.2;
+      x=dx*.94-dy*.342;y=1.22+dx*.342+dy*.94;z=.44+Math.sin(q)*.2;
+     }else if(layer<7){
+      // Three orbiting comets, each with a tapering particle tail.
+      const comet=Math.floor(i/8)%3,tail=s.u,angle=comet*Math.PI*2/3+t*.6-tail*.85;
+      r=1.12+tail*.15;x=Math.cos(angle)*r;y=1.22+Math.sin(angle)*r;z=.43+(s.w-.5)*.1*tail;
+     }else{
+      const rise=(s.u+t*.13)%1,angle=a+t*.3;r=.48+Math.sin(rise*Math.PI)*.37;
+      x=Math.cos(angle)*r;z=Math.sin(angle)*r;y=.08+rise*2.3;
+     }
+     break;
+    }
     case 13:{
      if(i%5<2){
       // Two counter-flowing orange streams wrap the avatar, shedding sparks.
