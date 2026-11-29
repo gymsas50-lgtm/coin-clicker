@@ -279,3 +279,7 @@ Standing visual rule: particle-only auras. Time clocks (rims, ticks, animated ha
 ## v1.0.5
 
 All aura types now stack visually in inventory, including ordinary auras. One slot per type with quantity, equipped copy used as representative. Existing copies/saves and crafting counts retained; Delete ×1 removes only one copy and retains stack selection.
+
+## v1.0.6
+
+Sleep rework: filled particle crescent with rising lunar dust and curved orbit trail; moon orbits in world space and follows player with damped positional lag. Body particle allocation no longer selects only torso/one arm by modulo overlap; all six animated parts remain covered. Particle-only visuals.
