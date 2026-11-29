@@ -271,3 +271,7 @@ Block duplicate glove crafts before consuming materials, show Already crafted. A
 ## v1.0.3
 
 Global progress reset: switch to save epoch v2 and remove all prior v1 nickname progress on client load. Aura inventory, equipment and rolls reset for everyone when the updated page loads. Nickname retained; new progress continues saving normally.
+
+## v1.0.4
+
+Standing visual rule: particle-only auras. Time clocks (rims, ticks, animated hands) and sleep crescent reconstructed as particle silhouettes. Removed solid celestial module and ogru body shells; ogru eyes now blue points.
