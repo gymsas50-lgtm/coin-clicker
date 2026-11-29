@@ -267,3 +267,7 @@ Every ragdoll landing emits debris and dust, no minimum speed cutoff. Counts sca
 ## v2.4.7
 
 Batched low-poly mountain rim and physical rock boundary. Ragdoll terrain contact events drive repeated debris bursts with 180ms cooldown, including rebounds. Rock impacts produce 3.5x chunk size, 1.8x dust size and more dust. Boundary trajectory reflects consistently on server/client. Floor restitution .24 enables physical rebounds.
+
+## v2.4.8
+
+Replace cone mountains and plain wall with instanced stepped 8-unit voxel mountains. Shared deterministic column definitions for visuals and physical colliders. Raise minimum landing VFX intensity .3 to .8 and minimum debris/dust counts, keeping impact scaling.

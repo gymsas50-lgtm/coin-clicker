@@ -1,3 +1,4 @@
+import {mountainColumns} from './mountain-terrain.js';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 function reflectArena(value){const edge=89.28,span=edge*2,u=((value+edge)%(span*2)+span*2)%(span*2);return u<=span?u-edge:span*2-u-edge;}
@@ -17,10 +18,10 @@ export function createRagdoll(model){
   if(grounded&&center.velocity.y<1.5){for(const body of Object.values(bodies)){body.angularVelocity.scale(Math.exp(-24/240),body.angularVelocity);body.velocity.x*=Math.exp(-14/240);body.velocity.z*=Math.exp(-14/240);body.angularDamping=.8;}}
  }
  function initialize(hit,now){
-  world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=32;world.solver.tolerance=1e-7;
+  world=new CANNON.World({gravity:new CANNON.Vec3(0,-28,0),allowSleep:true});world.broadphase=new CANNON.SAPBroadphase(world);world.broadphase.axisIndex=0;world.solver.iterations=32;world.solver.tolerance=1e-7;
   world.defaultContactMaterial.friction=.65;world.defaultContactMaterial.restitution=.24;world.defaultContactMaterial.contactEquationStiffness=1e7;world.defaultContactMaterial.contactEquationRelaxation=4;
   const floor=new CANNON.Body({mass:0,shape:new CANNON.Plane()});floor.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(floor);floor.userData={terrain:'ground'};
-  for(let i=0;i<4;i++){const wall=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(i<2?5:100,20,i<2?100:5))});wall.position.set(i<2?(i===0?-94.6:94.6):0,16,i<2?0:(i===2?-94.6:94.6));wall.userData={terrain:'rock'};world.addBody(wall);}
+  for(const column of mountainColumns()){const rock=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(4,column.height/2,4))});rock.position.set(column.x,column.height/2,column.z);rock.userData={terrain:'rock'};world.addBody(rock);}
   model.userData.terrainImpacts=[];let lastGround=-1,lastRock=-1;
 
   bodies={};const yaw=new CANNON.Quaternion();yaw.setFromEuler(0,hit.yaw,0);const offset=new CANNON.Vec3();

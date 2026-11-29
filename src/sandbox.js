@@ -1,3 +1,4 @@
+import {mountainColumns} from './mountain-terrain.js';
 import * as THREE from 'three';
 import {createRagdoll} from './ragdoll.js';
 import {applyPunchPose,PUNCH_DURATION} from './punch-animation.js';
@@ -18,10 +19,8 @@ try{
  studCtx.fillStyle='#263f21';studCtx.beginPath();studCtx.arc(64,66,24,0,Math.PI*2);studCtx.fill();studCtx.fillStyle='#3c6031';studCtx.beginPath();studCtx.arc(64,62,24,0,Math.PI*2);studCtx.fill();studCtx.strokeStyle='#4b713d';studCtx.lineWidth=2;studCtx.beginPath();studCtx.arc(64,62,22,Math.PI,Math.PI*1.85);studCtx.stroke();
  const studTexture=new THREE.CanvasTexture(studCanvas);studTexture.colorSpace=THREE.SRGBColorSpace;studTexture.wrapS=studTexture.wrapT=THREE.RepeatWrapping;studTexture.repeat.set(225,225);studTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({map:studTexture,roughness:.9}));floor.name='Flat grass stud texture';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
- // Low-poly mountain rim, batched into two draw calls.
- const mountainGeometry=new THREE.ConeGeometry(1,1,7,1),mountainMaterial=new THREE.MeshStandardMaterial({color:0x626963,roughness:1,flatShading:true}),mountains=new THREE.InstancedMesh(mountainGeometry,mountainMaterial,104),mountainMatrix=new THREE.Object3D();mountains.name='Mountain rim';
- for(let i=0;i<104;i++){const side=Math.floor(i/26),along=-100+(i%26)*8,height=10+(Math.sin(i*7.31)*.5+.5)*22,width=9+(Math.sin(i*3.13)*.5+.5)*7;mountainMatrix.position.set(side<2?(side===0?-104:104):along,height/2-1,side<2?along:(side===2?-104:104));mountainMatrix.rotation.y=i*2.399;mountainMatrix.scale.set(width,height,width);mountainMatrix.updateMatrix();mountains.setMatrixAt(i,mountainMatrix.matrix);}scene.add(mountains);
- const rimGeometry=new THREE.BoxGeometry(1,1,1),rim=new THREE.InstancedMesh(rimGeometry,mountainMaterial,4);rim.name='Rock collision rim';for(let i=0;i<4;i++){mountainMatrix.position.set(i<2?(i===0?-94.6:94.6):0,4,i<2?0:(i===2?-94.6:94.6));mountainMatrix.rotation.set(0,0,0);mountainMatrix.scale.set(i<2?10:190,8,i<2?190:10);mountainMatrix.updateMatrix();rim.setMatrixAt(i,mountainMatrix.matrix);}scene.add(rim);
+ // Cubic, stepped mountains; matching column colliders are shared with ragdolls.
+ const columns=mountainColumns(),mountainGeometry=new THREE.BoxGeometry(8,8,8),mountainMaterial=new THREE.MeshStandardMaterial({color:0x747b75,roughness:1}),cubeCount=columns.reduce((n,c)=>n+c.height/8,0),mountains=new THREE.InstancedMesh(mountainGeometry,mountainMaterial,cubeCount),mountainMatrix=new THREE.Object3D(),mountainColor=new THREE.Color();mountains.name='Cubic mountains';let cube=0;for(const column of columns)for(let y=4;y<column.height;y+=8){mountainMatrix.position.set(column.x,y,column.z);mountainMatrix.updateMatrix();mountains.setMatrixAt(cube,mountainMatrix.matrix);mountainColor.setHSL(.28,.045,.32+y*.003+(Math.sin(cube*2.399)*.5+.5)*.06);mountains.setColorAt(cube,mountainColor);cube++;}mountains.receiveShadow=true;scene.add(mountains);
  const previousPlayerPosition=new THREE.Vector3();
  const player=new THREE.Group();player.name='Player';scene.add(player);
  const gray=new THREE.MeshStandardMaterial({color:0xa6a6a6,roughness:.82,metalness:0});
