@@ -371,3 +371,7 @@ Render additive aura halo after base arm overlay, with matching body exclusion s
 ## v2.7.3
 
 Replace seventh aura stage black/red with red/white/pink flame and spark palette; power bar stage name/color updated. Other stages unchanged. Client-only.
+
+## v2.7.4
+
+Seventh aura stage is now yellow (flames, sparks, power bar), replacing red/white/pink. Client-only.
