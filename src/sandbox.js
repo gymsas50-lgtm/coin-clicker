@@ -52,6 +52,7 @@ try{
  function setShiftLock(enabled){shiftLock=enabled;document.body.classList.toggle('shift-locked',enabled);document.dispatchEvent(new Event('shiftlockchange'));if(!enabled){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}}
  addEventListener('keydown',async e=>{if(!['ShiftLeft','ShiftRight'].includes(e.code)||e.repeat||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.body.matches('.login-open'))return;e.preventDefault();if(shiftLock){setShiftLock(false);return;}try{await renderer.domElement.requestPointerLock();setShiftLock(document.pointerLockElement===renderer.domElement);}catch{setShiftLock(false);}});
  function updatePlayer(dt){
+  if(player.userData.respawnPending){ragdoll.reset();player.userData.respawnPending=false;verticalVelocity=0;jumpRequested=false;punchAge=1;punchHeld=false;walkBlend=0;airBlend=0;keys.clear();}
   if(shiftLock&&document.body.matches('.login-open'))setShiftLock(false);
   shoulder=THREE.MathUtils.damp(shoulder,shiftLock?.65:0,12,dt);
 

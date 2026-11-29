@@ -395,3 +395,7 @@ All six barrage arms share an 8Hz cycle with evenly staggered phases; removed pe
 ## v2.7.9
 
 Ground angular braking applies to every ragdoll, not only aerial launches. Strong yaw damping and .3s stable-ground settle freeze eliminate persistent ground spinning; re-hit resets settle and wakes physics. Air tumble retained. Client-only.
+
+## v2.8.0
+
+Random player spawn on join and revival, respawnId handshake prevents stale poses overriding new spawn; clients reset ragdoll/history. Server wall impact damage based on normal collision speed, once per boundary crossing, applies to NPCs/players. Lethal wall contact stores replicated stuck root; player released on respawn, NPC corpse cleanup unchanged.
