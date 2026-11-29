@@ -403,3 +403,7 @@ Random player spawn on join and revival, respawnId handshake prevents stale pose
 ## v2.8.1
 
 Living ragdolls wait for physical ground settle then a full second before standing. Server recovery lock includes flight, bounce, settling and one-second grounded delay. Re-hits reset the local timer; dead bodies never stand before respawn.
+
+## v2.8.2
+
+One-second grounded recovery delay is player-only. Zombies restored to previous timed recovery on server and renderer. Ground spin damping unchanged.

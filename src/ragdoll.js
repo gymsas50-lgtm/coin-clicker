@@ -57,6 +57,7 @@ export function createRagdoll(model){
   }
   lastHit=hit;
   if(settled&&settledAt===null)settledAt=now;
+  if(model.userData.npc&&!hit.dead&&!model.userData.deadState&&now>=hit.until&&recoveryStart===null)recoveryStart=hit.until;
   if(!hit.dead&&!model.userData.deadState&&settledAt!==null&&now>=settledAt+1000&&now>=hit.until&&recoveryStart===null)recoveryStart=now;
   const recoverUntil=recoveryStart===null?Infinity:recoveryStart+320;
   if(!hit.dead&&!model.userData.deadState&&recoveryStart!==null){
