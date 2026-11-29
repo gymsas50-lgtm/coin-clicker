@@ -427,3 +427,7 @@ Complete In-Dev redesign as Prismatic aurora: broad wavy curtains, floating face
 ## v1.4.2
 
 In-Dev Crimson reverie: red droplet-shaped particles attached to torso/head/both animated arms and legs, no body inertia. New wide curved petal-blade forms, scarlet/white star-rain and low cloud with red-white animated gradient; external forms retain delayed follow. Particle-only, no solid geometry. Red HUD rarity colour/light, same Special identity and 16 rarity.
+
+## v1.4.3
+
+In-Dev external gradient changed from red/white to red/black, using normal alpha blending so dark particles remain visible. Red body droplets and external inertia unchanged; illumination remains red.
