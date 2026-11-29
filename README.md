@@ -295,3 +295,7 @@ Increased sleep particle budget (base 570 → 1140), densifying moon sphere, lun
 ## v1.0.9
 
 Sleep moon orbit now rises and falls smoothly: center height 0.9–3.0 instead of hovering just overhead. Retains delayed follow, shimmer and particle trail.
+
+## v1.1.0
+
+Sleep lunar trail now samples actual historical moon world positions (2.6 seconds), including player motion, delayed following and vertical orbit. Interpolated path with widening dust and fading tail; no rigid attachment.
