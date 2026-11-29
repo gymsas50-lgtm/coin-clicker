@@ -49,17 +49,17 @@ export function createRagdoll(model){
   // Every viewer starts a new server hit from the same canonical state.
   if(active&&lastHit&&hit.id!==lastHit.id)reset();
   lastHit=hit;
-  if(settled&&settledAt===null)settledAt=now;
-  if(model.userData.npc&&!hit.dead&&!model.userData.deadState&&now>=hit.until&&recoveryStart===null)recoveryStart=hit.until;
-  if(!hit.dead&&!model.userData.deadState&&settledAt!==null&&now>=settledAt+1000&&now>=hit.until&&recoveryStart===null)recoveryStart=now;
-  const recoverUntil=recoveryStart===null?Infinity:recoveryStart+320;
+  // Recovery is authoritative: the server already includes landing and
+  // the player-only grounded delay. Never add a viewer-local settle gate.
+  if(!hit.dead&&!model.userData.deadState&&now>=hit.until)recoveryStart=hit.until;
+  const recoverUntil=hit.recoverUntil||hit.until+320;
   if(!hit.dead&&!model.userData.deadState&&recoveryStart!==null){
    if(!active)return false;
    model.position.copy(sampleKnockback(hit,hit.until,root));model.rotation.y=hit.yaw;
    if(now>=recoverUntil){completedId=hit.id;reset();return false;}
    if(!recoveryPoses){recoveryPoses={};for(const[name,part]of Object.entries(parts))recoveryPoses[name]={position:part.position.clone(),quaternion:part.quaternion.clone()};world=null;bodies=null;}
    model.userData.ragdollActive=true;model.userData.recovering=true;
-   recoveryProgress=Math.max(recoveryProgress,THREE.MathUtils.clamp((now-recoveryStart)/320,0,1));
+   recoveryProgress=Math.max(recoveryProgress,THREE.MathUtils.clamp((now-recoveryStart)/Math.max(1,recoverUntil-recoveryStart),0,1));
    const u=recoveryProgress,blend=u*u*u*(u*(u*6-15)+10);
    for(const[name,part]of Object.entries(parts)){const from=recoveryPoses[name];root.set(...canonical[name]);part.position.lerpVectors(from.position,root,blend);worldRotation.identity();part.quaternion.slerpQuaternions(from.quaternion,worldRotation,blend);}
    return true;

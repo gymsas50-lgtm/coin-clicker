@@ -415,3 +415,7 @@ Player revival occurs three seconds after death for punch, Barrage, fall and wal
 ## v2.8.4
 
 Ragdoll simulation follows absolute server hit age with fixed 240Hz steps rather than clamped render deltas. New hits reset to identical server-described initial state instead of viewer-dependent previous poses. Late joins catch up on the same timeline.
+
+## v2.8.5
+
+Recovery animation and completion use server until/recoverUntil for every viewer. Removed client-local physical-settle gate which could leave the owner lying after server recovery. Server landing/bounce and player-only one-second delay retained.
