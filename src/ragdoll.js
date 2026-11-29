@@ -40,7 +40,13 @@ export function createRagdoll(model){
  return{update(hit,dt,now){
   if(!hit&&active)hit=lastHit;
   if(!hit||hit.id===completedId)return false;
-  if(active&&lastHit&&hit.id!==lastHit.id){reset();}
+  if(active&&lastHit&&hit.id!==lastHit.id){
+   if(world&&!recoveryPoses&&!hit.severPart){
+    // Re-hit a fallen body without recreating it in the upright spawn pose.
+    for(const body of Object.values(bodies)){body.wakeUp();body.velocity.x+=hit.vx-lastHit.vx;body.velocity.z+=hit.vz-lastHit.vz;body.velocity.y=Math.max(body.velocity.y,hit.vy);if(hit.aerial){const speed=Math.hypot(hit.vx,hit.vz)||1;body.angularVelocity.set(hit.vz/speed*14,5,-hit.vx/speed*14);body.angularDamping=.18;body.linearDamping=.15;}}
+    id=hit.id;accumulator=0;
+   }else reset();
+  }
   lastHit=hit;
   const recoverUntil=hit.recoverUntil||hit.until+320;
   if(!hit.dead&&(now>=hit.until||recoveryPoses)){

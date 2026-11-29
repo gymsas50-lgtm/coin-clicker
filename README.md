@@ -135,3 +135,7 @@ Reduce normal hit blood to 10 droplets (from 70). Sever wound flow increased to 
 ## v2.1.3
 
 Dead zombies removed at death+80s: 60s wait, 5s fade to black, 15s fully black. Server deletes expired corpse entries; clients also hide expired corpses with older backends, including after page refresh. Living zombie refill unchanged. Floor stains unchanged.
+
+## v2.1.4
+
+Allow validated punches against living ragdolled/recovering targets. Each hit applies normal damage rules, renewed knockback and ragdoll timer. Dead/zero-health targets excluded. Active non-severing re-hits preserve existing physical pose rather than resetting upright.
