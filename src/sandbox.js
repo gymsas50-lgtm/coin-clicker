@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createPersonalBases} from './personal-bases.js';
 import {createVisibility} from './visibility.js';
 import {createDayNight} from './day-night.js';
 import {initGameCursor} from './game-cursor.js';
@@ -55,7 +56,7 @@ try{
   const z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));
   moveDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);const moving=moveDirection.lengthSq()>0;
   previousPlayerPosition.copy(player.position);
-  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-14*dt));}
+  if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-49.28,49.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-49.28,49.28);craftingStation.resolve(player,previousPlayerPosition);bases?.resolve(player.position);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-14*dt));}
   if(shiftLock)player.rotation.y=yaw;
   const travelled=Math.hypot(player.position.x-previousPlayerPosition.x,player.position.z-previousPlayerPosition.z),actualSpeed=dt>0?Math.min(4.5,travelled/dt):0,airborne=player.position.y>.002;
   walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,10,dt);
@@ -77,13 +78,14 @@ try{
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement){dragging=false;setShiftLock(false);}});
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);zoomTarget=THREE.MathUtils.clamp(zoomTarget+delta*.004,2.5,8);},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
- const auraEffects=createAuraEffects(player);
+ const bases=createPersonalBases({scene,player});
+ const auraEffects=createAuraEffects(bases.localAnchor);
  let equipment=null;
  const inventory=initAuraInventory({getRollSpeed:()=>equipment?.speed||1,getLuckBonus:()=>equipment?.luck||0,onEquip:(aura,index)=>auraEffects.equip(aura,index)});
  equipment=initEquipment({player,inventory,station:craftingStation});
  const visibility=createVisibility(camera);
- const multiplayer=initMultiplayer({scene,player,inventory,equipment,visibility});
+ const multiplayer=initMultiplayer({scene,player,inventory,equipment,visibility,bases});
  const dayNight=createDayNight({scene,sun,ambient,renderer});dayNight.update(multiplayer.serverNow);
- let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();prepareCamera();visibility.update();auraEffects.update(dt,!document.hidden&&visibility.intersects(player,12));multiplayer.update(dt);render();}requestAnimationFrame(animate);
- window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer,dayNight};
+ let lastFrame=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;dayNight.update(multiplayer.serverNow);distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);updatePlayer(dt);equipment.update();prepareCamera();visibility.update();auraEffects.update(dt,!document.hidden&&visibility.intersects(bases.localAnchor,12));bases.update(dt,visibility);multiplayer.update(dt);render();}requestAnimationFrame(animate);
+ window.thirdPersonGame={ready:true,scene,camera,renderer,player,inventory,auraEffects,craftingStation,equipment,multiplayer,dayNight,bases};
 }catch(error){console.error(error);document.querySelector('#error').style.display='grid';}

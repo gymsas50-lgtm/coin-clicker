@@ -19,7 +19,7 @@ export function initAuraInventory({onEquip=()=>{},getRollSpeed=()=>1,getLuckBonu
  const autoButton=document.querySelector('#auto-roll');
  const tabs=[...document.querySelectorAll('[data-inventory-tab]')];tabs.forEach(button=>button.addEventListener('click',()=>{tab=button.dataset.inventoryTab;selected=null;tabs.forEach(b=>b.setAttribute('aria-selected',String(b===button)));render();}));
  function queueAuto(){clearTimeout(autoTimer);if(auto&&!busy)autoTimer=setTimeout(()=>{if(auto&&!busy)roll.click();},1100);}
- autoButton.addEventListener('click',()=>{auto=!auto;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
+ autoButton.addEventListener('click',()=>{if(auto)return;auto=true;autoButton.textContent=auto?'AUTO: ON':'AUTO ROLL';autoButton.setAttribute('aria-pressed',String(auto));clearTimeout(autoTimer);if(auto&&!busy)roll.click();});
  function chance(a){return a.exclusive?'Developer exclusive':'1 in '+a.denominator;}
  const symbols=['✦','❧','▲','◌','ϟ','≋','≈','◇','♦','⋈','♨','☀','◉','⌘','♣','♜','◈','☾','◷','✧','➤','❀','⚠'];
  function render(){

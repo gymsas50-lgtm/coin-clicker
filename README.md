@@ -579,3 +579,7 @@ doll butterflies gain 6500 dedicated wing particles at full quality; no increase
 ## v1.8.0
 
 Optimize doll without particle reduction: per-butterfly animation frames shared by all wing particles, seed trigonometry cached, immutable hat samples cached, reusable flight helper and color palette cache. Full 28802-particle budget preserved. Deterministic old/new sample comparison matches exactly; headless CPU benchmark improved from approximately 16–19ms to 7ms per update (not an overall FPS claim).
+
+## v1.8.1 — Aura Tree foundations
+
+Shared-map personal gardens, one unique server-assigned slot per active session (32 slots, reused after departure). Tree in plot center displays equipped aura and original overhead name/rarity. Effects moved off avatars to stationary tree anchors, locally and remotely. Automatic rolling only; manual result UI hidden, inventory/crafting/progress retained. Session-based plots; inventory saves remain per nickname. Tree trunk collision; shared workshop retained. Body-shaped motifs in existing aura designs are not yet redrawn to match tree geometry.
