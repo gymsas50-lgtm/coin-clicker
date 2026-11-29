@@ -483,3 +483,7 @@ In-Dev cube field follows a damped world position and rotation, visibly trailing
 ## v1.5.6
 
 In-Dev lightning now uses continuous transparent energy ribbon VFX rather than discrete point dots: bright scarlet cores, feathered red halos, flowing shader pulses, crossed strips for visibility from any angle. One batched draw call for all twelve independently phased bolts. Cubes and spark shapes retained, random air targets every 0.6s and shared inertial anchor preserved. Energy strips are transparent effects, not solid props. Old lightning point calculations skipped.
+
+## v1.5.7
+
+In-Dev recoloured to animated orange-yellow gradients across cubes, body droplets, sparks, continuous energy bolts and lighting. Inventory/name colour updated. Geometry, inertia and independent 0.6s discharges unchanged.
