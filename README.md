@@ -263,3 +263,7 @@ White nicknames with a red [in-dev] suffix for acediadelay and sleeplesspossessi
 ## v1.0.1
 
 Lucky Glove recipe: 2 Lucky, 2 Standard, 5 Simple, 1 Common. Left-hand slot independent from Swift Glove; saves and remote visuals supported. +5% luck means a 5% chance per roll for one extra normalized draw, keeping rarer outcome, including tenth-roll bonuses. Copies do not stack.
+
+## v1.0.2
+
+Block duplicate glove crafts before consuming materials, show Already crafted. Append sleep (124): beveled extruded crescent above player and lavender full-body particles including animated limbs. Append time (199): large back clock and five orbiting miniature clocks with animated hands; blue-pink gradient particles emitted only from the head. Both included in normalized roll pool, saves and multiplayer.
