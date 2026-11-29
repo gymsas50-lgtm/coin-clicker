@@ -375,3 +375,7 @@ Replace seventh aura stage black/red with red/white/pink flame and spark palette
 ## v2.7.4
 
 Seventh aura stage is now yellow (flames, sparks, power bar), replacing red/white/pink. Client-only.
+
+## v2.7.5
+
+Skill1 Barrage: Digit1 on ground, 3s stationary six-arm rapid punches, server 2HP per100ms nearest frontal target, cooldown12s from activation. Server locks position/yaw and blocks normal punches, incoming knockback interrupts. Replicated extra arms and slot cooldown. Barrage can damage both players and zombies, no knockback until lethal hit.
