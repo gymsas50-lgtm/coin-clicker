@@ -1,8 +1,8 @@
 {
   "name": "empty-drive",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "private": true,
-  "description": "Stationary third-person player on an empty stage",
+  "description": "Third-person multiplayer aura world with nickname sessions",
   "scripts": {
     "build": "node src/build.cjs",
     "start": "node server.js"

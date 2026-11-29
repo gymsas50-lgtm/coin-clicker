@@ -19,7 +19,7 @@ export function initEquipment({player,inventory,station}){
  craftButton.addEventListener('click',()=>{if(!inventory.consumeIngredients(recipe)){renderRecipe();return;}items.push({id:nextId++,name:'Swift Glove'});renderRecipe();renderGear();document.querySelector('#craft-status').textContent='Swift Glove crafted! Open Equipment to equip it.';});
  renderRecipe();renderGear();
  return{get speed(){return equipped!==null?1.25:1;},get items(){return items.map(i=>({...i}));},get equipped(){return equipped;},glove,
- update(){const distance=Math.hypot(player.position.x-station.group.position.x,player.position.z-station.group.position.z),near=distance<3;if(!near){dismissed=false;if(!craftPanel.hidden)closeCraft(false);}if(near&&!wasNear&&!dismissed){prepare();closeGear();craftPanel.hidden=false;document.body.classList.add('crafting-open');document.querySelector('#craft-status').textContent='';renderRecipe();}wasNear=near;
+ update(){if(document.body.classList.contains('login-open'))return;const distance=Math.hypot(player.position.x-station.group.position.x,player.position.z-station.group.position.z),near=distance<3;if(!near){dismissed=false;if(!craftPanel.hidden)closeCraft(false);}if(near&&!wasNear&&!dismissed){prepare();closeGear();craftPanel.hidden=false;document.body.classList.add('crafting-open');document.querySelector('#craft-status').textContent='';renderRecipe();}wasNear=near;
  const current=JSON.stringify(inventory.counts);if(current!==signature){signature=current;if(!craftPanel.hidden)renderRecipe();}
  }};
 }

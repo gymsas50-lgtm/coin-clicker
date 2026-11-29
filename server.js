@@ -1,5 +1,5 @@
 'use strict';
-// Clean server foundation. No mining, players, inventory or other game rules.
+// Offline page delivery, live updates, and ephemeral multiplayer presence.
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os');
 const root=__dirname,port=Number(process.env.PORT)||3000;
 // One-time removal of old game saves and the updater's old-page backup.
@@ -22,18 +22,50 @@ load();
 const https=require('https');let remoteRevision='',fastBusy=false;
 function remoteText(url,maxBytes=6000000){return new Promise((resolve,reject)=>{const request=https.get(url,{headers:{'User-Agent':'SandboxUpdater/4','Cache-Control':'no-cache','Accept':'*/*'}},res=>{if(res.statusCode!==200){res.resume();return reject(new Error('HTTP '+res.statusCode));}let size=0,chunks=[];res.on('data',chunk=>{size+=chunk.length;if(size>maxBytes)res.destroy(new Error('Update too large'));else chunks.push(chunk);});res.on('end',()=>resolve(Buffer.concat(chunks).toString('utf8')));res.on('error',reject);});request.setTimeout(6500,()=>request.destroy(new Error('Update timeout')));request.on('error',reject);});}
 async function fastUpdate(){if(fastBusy)return;fastBusy=true;try{const refs=await remoteText('https://github.com/gymsas50-lgtm/coin-clicker.git/info/refs?service=git-upload-pack',1000000),match=refs.match(/([0-9a-f]{40}) refs\/heads\/main/);if(!match||match[1]===remoteRevision)return;const rev=match[1],page=await remoteText('https://raw.githubusercontent.com/gymsas50-lgtm/coin-clicker/'+rev+'/index.html');if(!page.includes('<meta name="app-id" content="arena-coin-clicker">')||!page.includes('</html>'))return;const hash=crypto.createHash('sha256').update(page).digest('hex');if(hash!==version){const temp=path.join(root,'index.fast.download.html');fs.writeFileSync(temp,page,'utf8');fs.renameSync(temp,path.join(root,'index.html'));load();console.log('Page updated: '+rev.slice(0,7));}remoteRevision=rev;}catch{}finally{fastBusy=false;}}
-const fastTimer=setInterval(fastUpdate,1100);fastTimer.unref();
+if(process.env.DISABLE_FAST_UPDATES!=='1'){const fastTimer=setInterval(fastUpdate,1100);fastTimer.unref();}
 const watcher=setInterval(()=>{try{if(fs.statSync(path.join(root,'index.html')).mtimeMs!==stamp)load();}catch(error){console.error('Page update:',error.message);}},500);watcher.unref();
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
+// Session tokens are private; public snapshots never include them. No account persistence.
+const sessions=new Map(),joinLimits=new Map(),MAX_PLAYERS=32,SESSION_TTL=20000;
+const auraNames=new Set(['Default','Common','Uncommon','Normal','Basic','Plain','Simple','Standard','Regular','Ordinary','Usual','Casual','Secret','In-Dev','Lucky','Monster']);
+function prunePlayers(){const now=Date.now();for(const [id,p] of sessions)if(now-p.seen>SESSION_TTL)sessions.delete(id);for(const [ip,rate] of joinLimits)if(now-rate.start>60000)joinLimits.delete(ip);}
+const cleanupTimer=setInterval(prunePlayers,5000);cleanupTimer.unref();
+function roster(){return [...sessions.values()].map(p=>({id:p.id,nickname:p.nickname,...p.state}));}
+function readBody(req){return new Promise((resolve,reject)=>{let size=0,body='',failed=false;req.on('data',chunk=>{size+=chunk.length;if(size>8192){failed=true;return;}body+=chunk;});req.on('end',()=>{if(failed)return reject(new Error('Request too large'));try{resolve(JSON.parse(body));}catch{reject(new Error('Invalid JSON'));}});req.on('error',reject);});}
+async function multiplayer(req,res,pathname){
+ if(req.method!=='POST')return json(res,405,{error:'POST required'});
+ if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
+ let data;try{data=await readBody(req);}catch(error){return json(res,400,{error:error.message});}
+ if(!data||typeof data!=='object')return json(res,400,{error:'Invalid request'});
+ prunePlayers();const now=Date.now();
+ if(pathname==='/api/multiplayer/join'){
+  const ip=req.socket.remoteAddress,limit=joinLimits.get(ip)||{start:now,count:0};joinLimits.set(ip,limit);if(++limit.count>20)return json(res,429,{error:'Too many join attempts. Try again in a minute.'});
+  const nickname=typeof data.nickname==='string'?data.nickname.trim().normalize('NFC'):'';
+  if(!/^[\p{L}\p{N}_-]{3,20}$/u.test(nickname))return json(res,400,{error:'Use 3–20 letters, numbers, _ or -.'});
+  if([...sessions.values()].some(p=>p.nickname.toLowerCase()===nickname.toLowerCase()))return json(res,409,{error:'Nickname is already in use.'});
+  if(sessions.size>=MAX_PLAYERS)return json(res,503,{error:'Server is full (32 players).'});
+  const id=crypto.randomUUID(),token=crypto.randomBytes(32).toString('hex'),spawn=(sessions.size%8)*Math.PI/4,r=sessions.size?2:0;
+  const player={id,token,nickname,seen:now,lastSync:0,state:{x:Math.sin(spawn)*r,y:0,z:Math.cos(spawn)*r,yaw:0,limbs:[0,0,0,0],aura:null,glove:false,rolls:0}};sessions.set(id,player);return json(res,200,{id,token,state:player.state,players:roster()});
+ }
+ const player=sessions.get(data.id);if(!player||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!crypto.timingSafeEqual(Buffer.from(player.token),Buffer.from(data.token)))return json(res,401,{error:'Session expired. Please join again.'});
+ if(pathname==='/api/multiplayer/leave'){sessions.delete(player.id);return json(res,200,{ok:true});}
+ if(pathname!=='/api/multiplayer/sync')return json(res,404,{error:'Not found'});
+ if(now-player.lastSync<45)return json(res,429,{error:'Too many updates'});
+ const state=data.state;if(!state||!['x','y','z','yaw'].every(k=>Number.isFinite(state[k]))||!Array.isArray(state.limbs)||state.limbs.length!==4||!state.limbs.every(Number.isFinite))return json(res,400,{error:'Invalid player state'});
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ player.state={x:clamp(state.x,-49.28,49.28),y:clamp(state.y,0,5),z:clamp(state.z,-49.28,49.28),yaw:Math.atan2(Math.sin(state.yaw),Math.cos(state.yaw)),limbs:state.limbs.map(n=>clamp(n,-1.5,1.5)),aura:auraNames.has(state.aura)?state.aura:null,glove:state.glove===true,rolls:Number.isSafeInteger(state.rolls)?clamp(state.rolls,0,1e9):0};player.seen=now;player.lastSync=now;
+ return json(res,200,{players:roster(),serverTime:now});
+}
 const server=http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
   let url;try{url=new URL(req.url,'http://local');}catch{return json(res,400,{error:'Bad URL'});}
+  if(url.pathname.startsWith('/api/multiplayer/')){multiplayer(req,res,url.pathname).catch(error=>{console.error('Multiplayer:',error.message);if(!res.headersSent)json(res,500,{error:'Server error'});});return;}
   if(req.method!=='GET'&&req.method!=='HEAD')return json(res,404,{error:'Not found'});
   if(url.pathname==='/'||url.pathname==='/index.html'){
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(req.method==='HEAD'?'':html.replaceAll('__GAME_VERSION__',version));
   }
-  if(url.pathname==='/health')return json(res,200,{ok:true,mode:'server-base'});
-  if(url.pathname==='/api/status')return json(res,200,{ok:true,mode:'server-base',serverTime:Date.now()});
+  if(url.pathname==='/health')return json(res,200,{ok:true,mode:'multiplayer',players:sessions.size});
+  if(url.pathname==='/api/status')return json(res,200,{ok:true,mode:'multiplayer',players:sessions.size,serverTime:Date.now()});
   if(url.pathname==='/version'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});return res.end(version);}
   if(url.pathname==='/update-status')return json(res,200,{version,updateAt,serverTime:Date.now()});
   return json(res,404,{error:'Not found'});

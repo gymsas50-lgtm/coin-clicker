@@ -271,5 +271,5 @@ export function createAuraEffects(player){
   }
   p.needsUpdate=true;alpha.needsUpdate=true;size.needsUpdate=true;points.material.opacity=theme===5?.18+Math.sin(t*.7)*.03:.48+rarity*.35+Math.sin(t*1.6)*(.025+rarity*.06);
  }
- group.visible=false;return{group,equip,update};
+ group.visible=false;return{group,equip,update,dispose(){equip(null,-1);highlights.forEach(o=>o.parent?.remove(o));highlightMaterial.dispose();tintMaterial.dispose();map.dispose();group.parent?.remove(group);}};
 }
