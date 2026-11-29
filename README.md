@@ -455,3 +455,7 @@ Punch begun during dash launches its target along locked dash direction with min
 ## v2.9.4
 
 Increased dash-punch launch speed to 24+2 per aura stack (was 11+1.1). Straight direction and black trail unchanged.
+
+## v2.9.5
+
+Perfect dash strike: punch in initial 100ms dash window with close frontal target. Launch speed 52+2 per aura stack, lift 8. Red additive afterimages and short branching lightning bursts while moving; replicated perfectDash hit flag.
