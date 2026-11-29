@@ -295,3 +295,7 @@ Remove purple-stage area damage/knockback. All punches and kicks affect exactly 
 ## v2.5.4
 
 Cubic mountain perimeter level at 24 units, no stepped rows. Front edge moved to89.6 to match terrain colliders. Detect authoritative boundary reflection as rock impact as well as physical contacts, avoiding missed debris when reflected root turns before limb contact; 180ms wall VFX dedupe. Client-only.
+
+## v2.5.5
+
+Zombies spawn at random map coordinates with spacing attempts and player clearance. Unbiased random wandering, boundary steering inward. Player detection requires forward 120-degree cone, 22-unit reach and vertical tolerance; rear targets do not trigger pursuit/turning, windup canceled if no visible target.
