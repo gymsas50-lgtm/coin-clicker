@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createRagdoll} from './ragdoll.js';
 import {applyPunchPose,PUNCH_DURATION} from './punch-animation.js';
 import {initGameCursor} from './game-cursor.js';
 import {initMultiplayer} from './multiplayer.js';
@@ -34,8 +35,11 @@ try{
  const playerHead=player.getObjectByName('Head');
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
- let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
- renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open')||punchAge<punchDuration)return;punchAge=0;punchId++;punchArm=nextPunchArm;nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;});
+ let punchHeld=false;let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
+ function beginPunch(){if(document.body.classList.contains('login-open')||punchAge<punchDuration||player.userData.ragdollActive)return;punchAge=0;punchId++;punchArm=nextPunchArm;nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;}
+ renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open'))return;punchHeld=true;beginPunch();});
+ addEventListener('pointerup',e=>{if(e.button===0)punchHeld=false;});addEventListener('pointercancel',()=>{punchHeld=false;});addEventListener('blur',()=>{punchHeld=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)punchHeld=false;});
+
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();jumpRequested=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();jumpRequested=false;}});
  function setShiftLock(enabled){shiftLock=enabled;document.body.classList.toggle('shift-locked',enabled);document.dispatchEvent(new Event('shiftlockchange'));if(!enabled){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}}
@@ -45,6 +49,8 @@ try{
   shoulder=THREE.MathUtils.damp(shoulder,shiftLock?.65:0,12,dt);
 
   if(document.body.matches('.login-open')){keys.clear();jumpRequested=false;}
+  if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){jumpRequested=false;verticalVelocity=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
+  if(punchHeld&&punchAge>=punchDuration)beginPunch();
   if(jumpRequested&&player.position.y<=.001)verticalVelocity=7.4;jumpRequested=false;
   if(player.position.y>0||verticalVelocity>0){player.position.y+=verticalVelocity*dt-14*dt*dt;verticalVelocity-=28*dt;if(player.position.y<=0){player.position.y=0;verticalVelocity=0;}}
   const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
@@ -53,7 +59,7 @@ try{
   previousPlayerPosition.copy(player.position);
   if(moving){moveDirection.normalize();player.position.addScaledVector(moveDirection,4.5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);const angle=shiftLock?yaw:Math.atan2(-moveDirection.x,-moveDirection.z),delta=Math.atan2(Math.sin(angle-player.rotation.y),Math.cos(angle-player.rotation.y));if(shiftLock)player.rotation.y=yaw;else player.rotation.y+=delta*(1-Math.exp(-18*dt));}
   // Horizontal capsule separation: avatars cannot pass straight through one another.
-  for(const peer of multiplayer.peers.values()){const other=peer.avatar.position;if(Math.abs(player.position.y-other.y)>1.65)continue;const dx=player.position.x-other.x,dz=player.position.z-other.z,d=Math.hypot(dx,dz),min=.65;if(d<min){const push=min-d;player.position.x+=(d>.0001?dx/d:1)*push;player.position.z+=(d>.0001?dz/d:0)*push;}}
+  for(const peer of multiplayer.peers.values()){const other=peer.avatar.position;if(peer.avatar.userData.ragdollActive||Math.abs(player.position.y-other.y)>1.65)continue;const dx=player.position.x-other.x,dz=player.position.z-other.z,d=Math.hypot(dx,dz),min=.65;if(d<min){const push=min-d;player.position.x+=(d>.0001?dx/d:1)*push;player.position.z+=(d>.0001?dz/d:0)*push;}}
   player.position.x=THREE.MathUtils.clamp(player.position.x,-89.28,89.28);player.position.z=THREE.MathUtils.clamp(player.position.z,-89.28,89.28);
   if(shiftLock)player.rotation.y=yaw;
   const travelled=Math.hypot(player.position.x-previousPlayerPosition.x,player.position.z-previousPlayerPosition.z),actualSpeed=dt>0?Math.min(4.5,travelled/dt):0,airborne=player.position.y>.002;
@@ -69,7 +75,7 @@ try{
   applyPunchPose(player,punchAge,punchArm);
  }
 
- function prepareCamera(){playerHead.getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
+ function prepareCamera(){if(player.userData.ragdollActive)target.set(player.position.x,player.position.y+1.05,player.position.z);else playerHead.getWorldPosition(target);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
  function render(){prepareCamera();if(!document.hidden)renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
@@ -79,6 +85,7 @@ try{
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement){dragging=false;setShiftLock(false);}});
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);zoomTarget=THREE.MathUtils.clamp(zoomTarget+delta*.004,2.5,8);},{passive:false});
  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});render();
+ const ragdoll=createRagdoll(player);
  const multiplayer=initMultiplayer({scene,player});
  let lastFrame=performance.now(),physicsAccumulator=0;const physicsStep=1/120;function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;distance=THREE.MathUtils.damp(distance,zoomTarget,10,dt);multiplayer.update(dt);physicsAccumulator=Math.min(.1,physicsAccumulator+dt);while(physicsAccumulator>=physicsStep){updatePlayer(physicsStep);physicsAccumulator-=physicsStep;}render();}requestAnimationFrame(animate);
  window.thirdPersonGame={ready:true,scene,camera,renderer,player,multiplayer};

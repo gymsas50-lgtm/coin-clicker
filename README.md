@@ -55,3 +55,7 @@ Full upper-body R6 punch: 0.2s anticipation with torso/shoulder coil, 85ms strik
 ## v1.9.3
 
 Punch cycle/cooldown reduced from 0.64s to 0.44s, uniformly retimed to preserve anticipation and recovery. Arms light grey #c9c9c9, legs dark grey #686868; torso and head retain #a6a6a6. Remote avatars share matching part materials.
+
+## v1.9.4
+
+Hold LMB to repeat punches; release/blur/cancel/hidden tab stops repeating. Server validates punch sequence and cooldown (410ms minimum), close frontal target (1.75 units, facing cone and vertical tolerance), then issues authoritative 1.6s knockback/ragdoll descriptor. Victim sync cannot override flight. Local and remote characters render joint-constrained Verlet skeletons with gravity, floor contact and loose limbs; recover to walking afterwards. No HP damage. Existing movement remains client-owned, so this is not a fully cheat-proof combat system.
