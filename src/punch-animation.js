@@ -12,8 +12,8 @@ export function applyPunchPose(model,age,armIndex){
   const wind=ease(age/.19),swing=ease((age-.19)/.105),twist=weight*mix(-.52*wind,.7,swing);
   torso.rotation.set(.035*weight,twist,-.045*weight);head.rotation.set(0,-twist*.35,0);
   for(const name of ['Left Arm','Right Arm']){const arm=model.getObjectByName(name),right=name==='Right Arm',sign=right?1:-1;
-   if(right)arm.rotation.set(-.65+weight*mix(-.42*wind,-.15,swing),twist+weight*mix(-.95*wind,1.35,swing),-.28+weight*mix(-.35*wind,.4,swing));
-   else arm.rotation.set(-.35-weight*.3,twist*.35,-.12-weight*.2);
+   if(right)arm.rotation.set(.65+weight*mix(-.2*wind,.25,swing),twist+weight*mix(-.95*wind,1.35,swing),-.28+weight*mix(-.35*wind,.4,swing));
+   else arm.rotation.set(.25+weight*.3,twist*.35,-.12-weight*.2);
    pivot.set(sign*.54,.36,0).applyAxisAngle(up,twist);pivot.y+=1.08;offset.set(0,-.36,0).applyQuaternion(arm.quaternion);arm.position.copy(pivot).add(offset);
   }
   for(const name of ['Left Leg','Right Leg']){const leg=model.getObjectByName(name);leg.rotation.y=-twist*.2;leg.rotation.z=0;}

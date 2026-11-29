@@ -491,3 +491,7 @@ Empty slot 1 restored. E picks up nearby available bat with server ownership/dis
 ## v3.0.3
 
 Equipped bat replaces alternating fist/kick poses with right-handed windup, horizontal swing and follow-through plus bat-ready idle stance. Shared animation renders for local and remote players; server forces right-handed equipped attacks.
+
+## v3.0.4
+
+Corrected bat stance arm pitch to face forward instead of backward; adjusted supporting arm and swing pitch.
