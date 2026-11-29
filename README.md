@@ -423,3 +423,7 @@ In-Dev Prismatic genesis: continuous animated blue→cyan→pink gradient across
 ## v1.4.1
 
 Complete In-Dev redesign as Prismatic aurora: broad wavy curtains, floating faceted particle shards, diagonal comet streams and diffuse stardust. No rings or hand ornaments. External details use delayed world-space position and rotation; subtle body emissions stay attached. Animated blue/cyan/pink gradient, large scale and full particle budget retained.
+
+## v1.4.2
+
+In-Dev Crimson reverie: red droplet-shaped particles attached to torso/head/both animated arms and legs, no body inertia. New wide curved petal-blade forms, scarlet/white star-rain and low cloud with red-white animated gradient; external forms retain delayed follow. Particle-only, no solid geometry. Red HUD rarity colour/light, same Special identity and 16 rarity.

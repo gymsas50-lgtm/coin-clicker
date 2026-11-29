@@ -4,8 +4,7 @@ export function createAuraEffects(player,{quality=1}={}){
  const highlightMaterial=new THREE.MeshBasicMaterial({color:0xff912e,side:THREE.BackSide,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});
  const tintMaterial=new THREE.MeshBasicMaterial({color:0xffa13b,transparent:true,opacity:.09,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});
  const auraLight=new THREE.PointLight(0xffffff,0,6,2);auraLight.name='Aura coloured radiance';auraLight.position.set(0,1.15,0);auraLight.visible=false;group.add(auraLight);
- const shardVertices=[[0,.28],[.14,0],[0,-.28],[-.14,0]];
- const devBlue=new THREE.Color('#2854ff'),devCyan=new THREE.Color('#49d9ff'),devPink=new THREE.Color('#ff83d4'),devTint=new THREE.Color();
+ const devBlue=new THREE.Color('#bc072c'),devCyan=new THREE.Color('#ff3e59'),devPink=new THREE.Color('#fff4f6'),devTint=new THREE.Color();
  const lightBase=new THREE.Color(),lightAccent=new THREE.Color();
  const highlights=[];
  const ogruMaterial=new THREE.MeshBasicMaterial({color:0x03091c,transparent:true,opacity:.86,depthWrite:false});const eyeMaterial=new THREE.MeshBasicMaterial({color:0x1684ff,toneMapped:false});const ogruShells=[];
@@ -19,21 +18,21 @@ export function createAuraEffects(player,{quality=1}={}){
  const leftArm=player.getObjectByName('Left Arm'),rightArm=player.getObjectByName('Right Arm'),handPoint=new THREE.Vector3();
  function followArm(x,y,z,side){const arm=side<0?leftArm:rightArm;return handPoint.set(x-side*.54,y-1.08,z).applyQuaternion(arm.quaternion).add(arm.position);}
  const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(255,255,255,1)');gradient.addColorStop(.12,'rgba(255,255,255,.95)');gradient.addColorStop(.35,'rgba(255,255,255,.32)');gradient.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);const map=new THREE.CanvasTexture(canvas);
- const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Prismatic aurora','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
+ const themes=['Stardust','Forest fireflies','Emerald fountain','Frost constellation','Ion storm','Drifting nebula','Ocean currents','Celestial grimoire','Amethyst ascension','Rose seraph','Crimson ember tempest','Daybreak crown','Astral dominion','Crimson reverie','Emerald fortune','Venom maw','Midnight vessel','Lunar slumber','Chromatic time'];
  function equip(aura,index){auraLight.visible=!!aura;auraLight.intensity=0;ogruShells.forEach(o=>o.visible=!!aura&&index===16);eyes.visible=!!aura&&index===16;highlights.forEach(o=>o.visible=!!aura&&index===13);if(label){group.remove(label);label.material.map.dispose();label.material.dispose();label=null;}if(points){points.geometry.dispose();points.material.dispose();group.remove(points);points=null;}theme=aura?index:-1;group.visible=!!aura;group.userData.aura=aura?.name||null;group.userData.theme=themes[index]||null;time=0;timeStrike=-1;moonHistory.length=0;player.getWorldPosition(moonCenter);player.getWorldPosition(timeAnchor);player.getWorldQuaternion(timeRotation);if(!aura)return;rarity=Math.log(aura.denominator/2)/Math.log(32);lightBase.set(aura.color);lightAccent.copy(lightBase).lerp(new THREE.Color('#eadfff'),.25);auraLight.color.copy(lightBase);auraLight.distance=4.5+rarity*2.5;
   const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=192;const labelContext=labelCanvas.getContext('2d');labelContext.textAlign='center';labelContext.textBaseline='middle';labelContext.lineJoin='round';labelContext.strokeStyle='rgba(10,12,20,.85)';labelContext.lineWidth=6;labelContext.font='bold 64px Arial';labelContext.strokeText(aura.name,256,67);labelContext.fillStyle=aura.color;labelContext.fillText(aura.name,256,67);labelContext.font='38px Arial';labelContext.lineWidth=4;labelContext.strokeText('1 in '+aura.denominator,256,132);labelContext.fillStyle='#f1f1f1';labelContext.fillText('1 in '+aura.denominator,256,132);
   const labelMap=new THREE.CanvasTexture(labelCanvas);labelMap.colorSpace=THREE.SRGBColorSpace;label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelMap,depthWrite:false,toneMapped:false}));label.name='Equipped aura name and rarity';label.scale.set(1.6,.6,1);label.position.y=2.62;group.add(label);
-  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,1700,820,1100,650,1140,1550],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality);seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
+  const counts=[130,190,260,240,520,240,380,550,620,850,760,780,900,1700,820,1100,650,1140,1550],outerCount=Math.round(counts[index]*9*quality*(.25+rarity*1.05)),count=outerCount+Math.round((100+rarity*380)*3*quality*(index===13?2:1));seeds=Array.from({length:count},(_,i)=>({u:Math.random(),v:Math.random(),w:Math.random(),phase:Math.random()*Math.PI*2,id:i}));
   const bodyParts=[{p:[0,1.08,0],s:[.72,.72,.36]},{p:[0,1.705,0],s:[.55,.53,.51]},{p:[-.54,1.08,0],s:[.36,.72,.36]},{p:[.54,1.08,0],s:[.36,.72,.36]},{p:[-.18,.36,0],s:[.36,.72,.36]},{p:[.18,.36,0],s:[.36,.72,.36]}];
-  seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===13&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=[0,0,1,2,3,4,5,4,5][Math.floor(i/4)%9];const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
+  seeds.forEach((seed,i)=>{seed.body=index>=16||i>=outerCount;if(!seed.body)return;seed.bodyPart=(index>=16?i:i-outerCount)%bodyParts.length;if(index===12&&(seed.bodyPart===2||seed.bodyPart===3))seed.bodyPart=0;if(index===18)seed.bodyPart=[0,0,1,2,3,4,5,4,5][Math.floor(i/4)%9];const part=bodyParts[seed.bodyPart],axis=Math.floor(Math.random()*3),sign=Math.random()<.5?-1:1;seed.origin=part.p.map((p,j)=>p+(j===axis?sign*.501:Math.random()-.5)*part.s[j]);seed.direction=[0,0,0];seed.direction[axis]=sign;seed.life=.8+Math.random()*1.5;});
   if(index===17)seeds.forEach(s=>{const azimuth=s.u*Math.PI*2,vertical=s.v*2-1,radius=.6+Math.random()*.055,ring=Math.sqrt(1-vertical*vertical);s.moonX=Math.cos(azimuth)*ring*radius;s.moonY=vertical*radius;s.moonZ=Math.sin(azimuth)*ring*radius;});
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
-  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#b76aff','#ff72b5','#b2d5ff'],['#2854ff','#49d9ff','#ff83d4'],['#23ca83','#9df7ba','#ffd86b'],['#3cff58','#a1f52b','#ff3046'],['#02040c','#071b52','#125eff'],['#a988ed','#d6baff','#eee1ff'],['#3085ff','#aa7cfa','#ff80cf']];
+  const palettes=[['#c4dfff','#ffffff','#ffeec9'],['#53b67b','#acff93','#ffe7a4'],['#1fa879','#56ffad','#d2ff72'],['#6ca8ff','#b7edff','#ece0ff'],['#3568ff','#61d9ff','#c8f5ff'],['#74ccd9','#b9b2fa','#e8faff'],['#1e9fc2','#53e8d1','#b7f9ff'],['#8464ed','#c7a1ff','#8cbcff'],['#8254d0','#d797ff','#f5c8ee'],['#e65ca9','#ffb8dc','#fff0e9'],['#ff5229','#ffab35','#ffe8a1'],['#f0a62e','#ffe077','#fff5d2'],['#b76aff','#ff72b5','#b2d5ff'],['#bc072c','#ff3e59','#fff4f6'],['#23ca83','#9df7ba','#ffd86b'],['#3cff58','#a1f52b','#ff3046'],['#02040c','#071b52','#125eff'],['#a988ed','#d6baff','#eee1ff'],['#3085ff','#aa7cfa','#ff80cf']];
   const palette=palettes[index].map(c=>new THREE.Color(c)),colors=new Float32Array(count*3),sizes=new Float32Array(count),tint=new THREE.Color();
   seeds.forEach((s,i)=>{const colorIndex=i%palette.length;tint.copy(palette[colorIndex]).lerp(palette[(colorIndex+1)%palette.length],s.w*.65);if(index===15)tint.copy(palette[i%3]).multiplyScalar(.8+s.w*.2);if(index===18)tint.copy(palette[0]).lerp(palette[2],s.u);colors.set([tint.r,tint.g,tint.b],i*3);sizes[i]=(.35+Math.pow(Math.random(),2)*1.7)*(.65+rarity*.55);});
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.setAttribute('particleSize',new THREE.BufferAttribute(sizes,1));geometry.setAttribute('particleAlpha',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));seeds.forEach((s,i)=>s.baseSize=sizes[i]);
   const shapeMixes=[[0,0,1,3],[0,2,0,1],[0,2,2,3],[0,1,3,0],[4,3,4,2],[0,0,0,1],[0,2,3,0],[2,3,1,2],[2,2,1,0],[1,2,1,0],[4,2,5,0],[1,1,3,0],[1,4,1,2],[0,1,3,4],[1,3,2,0],[2,4,1,0],[0,4,0,2],[0,1,0,3],[0,2,0,4]],shapes=new Float32Array(count),angles=new Float32Array(count);
-  seeds.forEach((s,i)=>{shapes[i]=shapeMixes[index][i%4];angles[i]=s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
+  seeds.forEach((s,i)=>{shapes[i]=index===13&&s.body?6:shapeMixes[index][i%4];angles[i]=index===13&&s.body?0:s.phase;if(shapes[i]>0){sizes[i]*=1.45;s.baseSize=sizes[i];}});
   geometry.setAttribute('particleShape',new THREE.BufferAttribute(shapes,1));geometry.setAttribute('particleAngle',new THREE.BufferAttribute(angles,1));
   const material=new THREE.PointsMaterial({map,vertexColors:true,size:index===5?.21:index===10?.105:index===9?.058:.065,transparent:true,opacity:index===5?.2:.55+rarity*.35,blending:index===16?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   material.onBeforeCompile=shader=>{
@@ -52,13 +51,14 @@ export function createAuraEffects(player,{quality=1}={}){
     }else if(vParticleShape<2.5){mask=(1.0-smoothstep(.65,.75,abs(p.x)+abs(p.y)))*(.65+.35*exp(-radius*radius*4.0));}
     else if(vParticleShape<3.5){float edge=min(abs(p.x),abs(p.y));mask=(1.0-smoothstep(.06,.14,edge))*(1.0-smoothstep(.18,.9,max(abs(p.x),abs(p.y))));}
     else if(vParticleShape<4.5){float d=length(vec2(p.x*4.0,p.y));mask=(1.0-smoothstep(.4,.9,d))*exp(-abs(p.x)*3.0);}
-    else{float d=max(abs(p.x),abs(p.y));mask=(1.0-smoothstep(.43,.51,d))*.85;}
+    else if(vParticleShape<5.5){float d=max(abs(p.x),abs(p.y));mask=(1.0-smoothstep(.43,.51,d))*.85;}
+    else{float yy=p.y*.8;float width=.31*(1.0-smoothstep(-.1,.8,yy));float d=length(vec2(p.x/max(.07,width), (yy+.15)*1.55));mask=(1.0-smoothstep(.82,1.0,d))*.95;}
     diffuseColor.a *= mask;
     if(diffuseColor.a<0.003)discard;
    `);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a *= vParticleAlpha;');
   };
-  material.customProgramCacheKey=()=> 'shaped-aura-particles-v3';
+  material.customProgramCacheKey=()=> 'shaped-aura-particles-v4';
   for(const key of ['position','particleAlpha','particleSize'])geometry.attributes[key].setUsage(THREE.DynamicDrawUsage);if(index===17||index===13)geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   points=new THREE.Points(geometry,material);points.name=themes[index]+' particles';geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,0),12);points.frustumCulled=true;group.add(points);update(0);
  }
@@ -200,25 +200,16 @@ export function createAuraEffects(player,{quality=1}={}){
      break;
     }
     case 13:{
-     const motif=i%10,side=Math.floor(i/10)%2?1:-1;
-     if(motif<4){ // Broad flowing aurora sheets; no circular paths.
-      const sheet=Math.floor(i/10)%3,u=s.u,v=s.v,drift=Math.sin(u*5.5-t*.8+sheet)*.16;
-      x=side*(.48+u*1.65)+drift;
-      y=.28+v*(1.35+Math.sin(u*Math.PI)*.9)+Math.sin(u*4-t*.65+sheet)*.12;
-      z=.24+sheet*.19+Math.sin(u*4.8-t*.65+sheet)*(.18+u*.24)+(s.w-.5)*.055;
-     }else if(motif<6){ // Faceted floating shards, outlined and filled with particles.
-      const shard=Math.floor(i/10)%7,angle=s.u*Math.PI*2,edge=Math.floor(s.u*4),f=s.u*4-edge;
-      const v0=shardVertices[edge],v1=shardVertices[(edge+1)%4],fill=motif===4?1:Math.sqrt(s.v);
-      const cx=Math.sin(shard*2.4)*1.65,cy=.65+(shard%3)*.72+Math.sin(t*.6+shard)*.14,cz=.35+Math.cos(shard*1.7)*.55,tilt=Math.sin(t*.3+shard)*.45;
-      const sx=(v0[0]*(1-f)+v1[0]*f)*fill,sy=(v0[1]*(1-f)+v1[1]*f)*fill;
-      x=cx+sx*Math.cos(tilt)-sy*Math.sin(tilt);y=cy+sx*Math.sin(tilt)+sy*Math.cos(tilt);z=cz+(s.w-.5)*.04;
-     }else if(motif<8){ // Comet ribbons sweep diagonally upward on either side.
-      const age=(s.u+t*.14)%1,lane=Math.floor(i/10)%3;
-      x=side*(.55+age*1.45)+Math.sin(age*5-t*.5+lane)*.1;
-      y=.15+age*2.65+lane*.1;z=.15+Math.sin(age*3+lane)*.4+(s.v-.5)*(.04+age*.12);
-     }else if(motif===8){ // A low cloud of stardust, not a floor sigil.
-      x=(s.u-.5)*3.5;z=(s.v-.5)*2;y=.05+s.w*.24+Math.sin(t*.6+s.phase)*.025;
-     }else{ x=(s.u-.5)*3.7;y=.35+s.v*2.5+Math.sin(t*.7+a)*.1;z=(s.w-.5)*1.6; }
+     const motif=i%8,side=Math.floor(i/8)%2?1:-1;
+     if(motif<4){ // Broad curved petal blades with a rose-white crest.
+      const petal=Math.floor(i/8)%5,u=s.u,v=s.v,angle=petal*Math.PI*2/5+t*.1,reach=.7+Math.sin(u*Math.PI*.8)*1.25,width=Math.sin(u*Math.PI)*(.2+v*.22),bend=(v-.5)*width;
+      x=Math.cos(angle)*reach-Math.sin(angle)*bend;y=.2+u*2.6+Math.sin(t*.7+petal+u*4)*.12;z=Math.sin(angle)*reach+Math.cos(angle)*bend;
+     }else if(motif===4||motif===5){ // Falling scarlet and white star-rain, distributed around the avatar.
+      const age=(s.u+t*.19)%1,angle=a+t*.09;r=.85+s.v*1.15;
+      x=Math.cos(angle)*r+Math.sin(age*4+a)*.15;y=2.9-age*2.8;z=Math.sin(angle)*r;
+     }else if(motif===6){ // Soft low cloud with drifting luminous flecks.
+      x=(s.u-.5)*3.8;z=(s.v-.5)*3.2;y=.045+s.w*.2+Math.sin(t*.7+a)*.02;
+     }else{const age=(s.u+t*.23)%1;x=side*(.65+age*1.3);y=.35+Math.sin(age*Math.PI)*1.7;z=Math.sin(age*4+a)*(.3+age*.4);}
      break;
     }
     case 14:{
@@ -282,8 +273,9 @@ export function createAuraEffects(player,{quality=1}={}){
     fade=Math.sin(Math.min(1,age*6)*Math.PI/2)*Math.pow(1-age,1.4);
     size.setX(i,s.baseSize*(.65+Math.sin(age*Math.PI)*.55));
    }else{size.setX(i,s.baseSize*(.82+Math.sin(t*1.8+a)*.18));}
+   if(theme===13&&s.body){const age=(s.u+t*.32)%1;x=s.origin[0]+s.direction[0]*.018;y=s.origin[1]-age*.18;z=s.origin[2]+s.direction[2]*.018;fade=.55+Math.sin(age*Math.PI)*.4;size.setX(i,1.05+s.w*.6);}
    if(s.body)hand=s.bodyPart===2?-1:s.bodyPart===3?1:0;
-   if((theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
+   if((theme===13||theme===16||theme===17||theme===18)&&s.bodyPart>=4){const leg=s.bodyPart===4?leftLeg:rightLeg;handPoint.set(x-(s.bodyPart===4?-.18:.18),y-.36,z).applyQuaternion(leg.quaternion).add(leg.position);x=handPoint.x;y=handPoint.y;z=handPoint.z;}
 
    if(hand){const attached=followArm(x,y,z,hand);x=attached.x;y=attached.y;z=attached.z;}
    if(i%37===0&&theme!==18){const angle=s.phase+time*.12,radius=.3+s.u*.8;x=Math.cos(angle)*radius;z=Math.sin(angle)*radius;y=.025+s.v*.02;fade=.16*(1-s.u);size.setX(i,5+s.w*5);}
@@ -311,8 +303,7 @@ export function createAuraEffects(player,{quality=1}={}){
    }
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0)fade=0;
    if(theme===18&&i%4===0&&s.bodyPart===1){fade*=.45;size.setX(i,size.getX(i)*.7);}
-   if(theme===13&&s.body)fade*=.18;
-   if(theme===13){size.setX(i,size.getX(i)*1.3);const gradient=.5+.5*Math.sin(y*.65+Math.atan2(z,x)*.32-time*.3);if(gradient<.5)devTint.copy(devBlue).lerp(devCyan,gradient*2);else devTint.copy(devCyan).lerp(devPink,(gradient-.5)*2);points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
+   if(theme===13){if(s.body){devTint.setRGB(.85,.008,.035);}else{size.setX(i,size.getX(i)*1.2);const gradient=.5+.5*Math.sin(y*.85+Math.atan2(z,x)*.5-time*.25);devTint.copy(devBlue).lerp(devPink,gradient);}points.geometry.attributes.color.setXYZ(i,devTint.r,devTint.g,devTint.b);}
    if((theme===18&&i%4!==0)||(theme===13&&!s.body)){timePoint.set(x,y,z).applyQuaternion(timeRotation).add(timeAnchor).sub(timeCurrent).applyQuaternion(timeInverse);x=timePoint.x;y=timePoint.y;z=timePoint.z;}
    if(theme===18&&i%4!==0&&i%6!==0&&Math.floor(i/12)%2===0){
     const age=time%(Math.PI*2/.8),duration=.32;
