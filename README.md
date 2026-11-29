@@ -199,3 +199,7 @@ Aura density grows every hit (22+4*hits per active body part), mixed flames, elo
 ## v2.3.0
 
 Charged aerial damage interpolates from normal aerial damage to exactly 100 at eight stacks (zombie damage); PvP zero damage unchanged. Normal ground attacks unchanged. Aura shader clips each particle to owning body-part local bounds using per-instance inverse limb matrix, preserving part-relative motion and depth occlusion.
+
+## v2.3.1
+
+Aura renders as overlay (depth test off, render order 100), retains owner-local bounds clipping. Particle size reduced from .33 to .15 base; density increased to 60+12*hits per active part. Four 8192-instance pools, 28000 visible cap. Client-only.
