@@ -591,3 +591,7 @@ Separate circular gardens distributed on two rings (radii 30/63) on an expanded 
 ## v1.8.3 — tree-native aura redesign
 
 All 23 auras now have dedicated tree-native VFX: root patterns, sap/trunk effects, canopy blossoms, orbiting motifs and distinct rare themes. No humanoid shell, clothes, gloves or doll hat in tree effects. Tree canopy tint follows selected aura. doll butterflies/flowering canopy, ERROR corruption/tree jitter, time clocks, sleep moon/history trail, In-Dev independent cubes/energy, Developer world-tree crown/crystals/ascending blue energy. Dedicated particle renderer uses one points batch (1200–6800 full-quality particles), capped 40 Hz and skips offscreen uploads. Names/odds, economy and saves unchanged.
+
+## v1.8.4
+
+Tree aura density increased to 2.1x prior budgets: 1.65x main motifs plus dedicated root veins, branch motes, canopy detail and falling accents. Tree-style-specific flowers/crystals/snow/glitch details. Login always places player 2.8 units in front of own tree, including session resumption; background reconnect preserves movement. Progress unchanged.

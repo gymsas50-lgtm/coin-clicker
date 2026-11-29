@@ -45,7 +45,7 @@ async function multiplayer(req,res,pathname){
   if([...sessions.values()].some(p=>p.nickname.toLowerCase()===nickname.toLowerCase()))return json(res,409,{error:'Nickname is already in use.'});
   if(sessions.size>=MAX_PLAYERS)return json(res,503,{error:'Server is full (32 players).'});
   const id=crypto.randomUUID(),token=crypto.randomBytes(32).toString('hex'),baseSlot=Array.from({length:32},(_,i)=>i).find(slot=>![...sessions.values()].some(p=>p.baseSlot===slot)),inner=baseSlot<12,baseAngle=(inner?baseSlot:baseSlot-12)/(inner?12:20)*Math.PI*2+(inner?.2:.06),baseRadius=inner?30:63,baseX=Math.sin(baseAngle)*baseRadius,baseZ=Math.cos(baseAngle)*baseRadius;
-  const player={id,token,nickname,baseSlot,seen:now,lastSync:0,state:{x:baseX,y:0,z:baseZ+4.8,yaw:0,limbs:[0,0,0,0],aura:null,glove:false,rolls:0}};sessions.set(id,player);return json(res,200,{id,token,state:player.state,players:roster()});
+  const player={id,token,nickname,baseSlot,seen:now,lastSync:0,state:{x:baseX,y:0,z:baseZ+2.8,yaw:0,limbs:[0,0,0,0],aura:null,glove:false,rolls:0}};sessions.set(id,player);return json(res,200,{id,token,state:player.state,players:roster()});
  }
  const player=sessions.get(data.id);if(!player||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token)||!crypto.timingSafeEqual(Buffer.from(player.token),Buffer.from(data.token)))return json(res,401,{error:'Session expired. Please join again.'});
  if(pathname==='/api/multiplayer/leave'){sessions.delete(player.id);return json(res,200,{ok:true});}
