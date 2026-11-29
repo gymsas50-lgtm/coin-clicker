@@ -307,3 +307,7 @@ Rock impacts only: more dust (18–60 puffs vs3–19), larger clouds (2.5x rock 
 ## v2.5.7
 
 Aura confined to both arms at all eight stages. Temporary test grant: nickname acediadelay gets 40 hits/8 power once per new session; normal consumption thereafter. Nickname test hook is not secure entitlement/authentication.
+
+## v2.5.8
+
+Temporary acediadelay test hook keeps maximum charge on each authoritative combat refresh, instead of one-time grant. Other players retain normal accumulation/consumption.
