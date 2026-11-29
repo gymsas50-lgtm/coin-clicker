@@ -235,3 +235,7 @@ Player nameplates show kill : players/zombies above nickname; player count blue,
 ## v2.3.9
 
 10 living zombies. Unengaged zombies wander at .8 units/s, biased toward nearest active player; pursuit retains 22-unit detection. Cluster supervisor reloads worker on server.js change with memory snapshot/restore of sessions, NPCs and serial. Fast updater fetches matched page/backend revision and validates server syntax. Launcher avoids force-killing supervised backend. One-time installation/restart required; Windows launcher changes not tested on Windows.
+
+## v2.4.0
+
+Standing living zombies separate server-side (iterative .82-unit capsules), avoid players. Purple stage (21+ hit progress) aerial contact emits radius-6 spherical AoE around victim: same rolled damage and launch to each target once, no self-hit, single charge spend. Replicated expanding ground wave.
