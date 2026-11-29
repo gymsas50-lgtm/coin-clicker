@@ -51,7 +51,7 @@ try{
   limbs.forEach((limb,i)=>{const swing=Math.sin(walkPhase+(i===0||i===3?0:Math.PI))*.5*walkBlend;limb.rotation.x=swing;limb.position.y=(i<2?1.44:.72)-Math.cos(swing)*.36;limb.position.z=-Math.sin(swing)*.36;});
  }
 
- function render(){target.copy(player.position).y+=1.05;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
+ function render(){player.getObjectByName('Head').getWorldPosition(target);sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);renderer.render(scene,camera);}
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==0||document.body.matches('.inventory-open,.gear-open,.crafting-open,.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
  document.addEventListener('mousemove',e=>{if(!dragging||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);render();});
  function stopOrbit(){dragging=false;if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();}

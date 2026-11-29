@@ -223,3 +223,7 @@ Roll completion uses an independent timer as well as visual animation frames, wi
 ## v0.9.1
 
 Auto Roll starts automatically on successful nickname login (can be disabled manually). All 16 auras now combine particles with distinct physical mesh ornaments: crystals, leaves, orbiting gems, hand gyros, coils, rune seal, shoulder shards, petal wings, crescents, sun rays, astral crown, developer cubes, clover and monster horns/claws. Hand objects follow animated arms. Secret retains no hand ornaments. Geometry/material cleanup on equip changes and multiplayer peer disposal.
+
+## v0.9.2
+
+Removed solid aura ornaments; particle effects retained. Camera orbits the head position. Aura name/chance is fixed immediately above nickname. Saved nicknames log in automatically; private per-tab sessions resume across reloads, disconnected players expire via heartbeat timeout. Inventory progress remains unsaved.
