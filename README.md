@@ -443,3 +443,7 @@ Monster Ravager rework: breathing shoulder spines, torn climbing venom sheets, a
 ## v1.4.6
 
 In-Dev Crimson metamorphosis: travelling silk fans unfold and collapse, accelerating comet ribbons branch and flex, falling meteor flecks spread, rolling fog swells and fountain plumes open outward. Lifecycle-driven particle size/opacity with soft per-layer pulses. Keeps red-black gradient, external positional/rotational inertia, attached red body droplets, no rings and no solid objects.
+
+## v1.4.7
+
+In-Dev rebuilt as Scarlet thunder: branching particle lightning, pulsing suspended diamond fragments, ballistic discharge sparks, asymmetric broken ground fractures and a dark overhead storm cloud. Removes silk fans/comets/fountains. Red-black palette, particle-only geometry, external follow inertia and red attached body droplets retained.
