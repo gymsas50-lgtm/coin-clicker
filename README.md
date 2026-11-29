@@ -547,3 +547,7 @@ ERROR and 404 spawn as separate text sprites, with independent lifetimes, positi
 ## v1.7.2
 
 ERROR black particles removed. Particle budget capped at 4200 at full quality; unchanged ticks skip resampling. New aura samplers bypass legacy body/switch calculations, reusing output object to avoid per-particle garbage allocations. Split body, independent ERROR/404 text and nickname glitches retained.
+
+## v1.7.3
+
+Faster ERROR glitch timing: overhead aura label and split body at 32 Hz; nickname at 34 Hz. Particle budget and camera anchor unchanged.
