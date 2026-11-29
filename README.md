@@ -467,3 +467,7 @@ Removed In-Dev outer cube entirely. Twelve independently spinning small particle
 ## v1.5.2
 
 In-Dev cubes discharge into random air targets every 0.6s, not into other cubes. Per-cube targets are picked once per strike, not jittered each frame; 0.24s soft discharge envelope and impact sparks. Added triangle shards, crescent flecks and hollow sparks to impact particle mix; attached red droplets unchanged.
+
+## v1.5.3
+
+In-Dev cubes now have independent staggered strike phases (slightly randomized offsets), each retaining 0.6s interval. Per-cube target refresh, lightning pulse, cube flash and impact sparks no longer synchronize; aura light uses averaged pulses.
