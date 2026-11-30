@@ -535,3 +535,7 @@ Bat vertical combo starter requires attack initiated in air. Grounded bat attack
 ## v3.1.4
 
 Bat combo finisher launches horizontally with no upward velocity and a 0.45s straight flight segment before gravity resumes. Shared server/client trajectory; vertical starter unchanged.
+
+## v3.1.5
+
+Bat second-hit finisher now launches vertically upward (vy26+0.8 per aura stack), no horizontal velocity. Removed horizontal hover segment; gravity handles eventual descent.
