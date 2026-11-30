@@ -45,11 +45,14 @@ function Update-Site {
     finally { if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue } }
 }
 $listener = New-Object Net.HttpListener
-$listener.Prefixes.Add("http://localhost:$port/")
+$listener.Prefixes.Add("http://+:$port/")
+$players = @{}
 try { $listener.Start() } catch {
     Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
+Write-Host 'LAN: friends open http://YOUR-PC-IP:8080 in their browser. Allow PRIVATE networks in Windows Firewall.'
+Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { Write-Host ("LAN URL: http://" + $_.IPAddress + ":$port/") }
 Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
 Start-Process "http://localhost:$port/"
 $nextUpdate = [DateTime]::MinValue
@@ -63,7 +66,25 @@ try {
                 $route = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
                 $context.Response.Headers['Cache-Control'] = 'no-store'
                 $context.Response.Headers['X-Content-Type-Options'] = 'nosniff'
-                if ($route -eq '/__version') {
+                if ($route -eq '/__players') {
+                    $q = $context.Request.QueryString
+                    $id = [string]$q['id']
+                    if ($id -notmatch '^[a-zA-Z0-9-]{8,64}$') { throw 'Invalid player ID' }
+                    $values = @{}
+                    foreach ($key in @('x','y','z','yaw')) {
+                        $v = 0.0
+                        if (![double]::TryParse($q[$key], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v) -or [Math]::Abs($v) -gt 10000) { throw 'Invalid position' }
+                        $values[$key] = $v
+                    }
+                    $values['id'] = $id
+                    $values['seen'] = [DateTime]::UtcNow
+                    $players[$id] = $values
+                    foreach ($old in @($players.Keys)) { if (([DateTime]::UtcNow - $players[$old].seen).TotalSeconds -gt 5) { $players.Remove($old) } }
+                    $others = @($players.Values | Where-Object { $_.id -ne $id } | ForEach-Object { @{ id=$_.id; x=$_.x; y=$_.y; z=$_.z; yaw=$_.yaw } })
+                    $json = ConvertTo-Json -InputObject @{ players=$others } -Compress -Depth 4
+                    $body = [Text.Encoding]::UTF8.GetBytes($json)
+                    $context.Response.ContentType = 'application/json; charset=utf-8'
+                } elseif ($route -eq '/__version') {
                     $body = [Text.Encoding]::UTF8.GetBytes('{"revision":"' + $revision + '"}')
                     $context.Response.ContentType = 'application/json; charset=utf-8'
                 } else {

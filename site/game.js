@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js'
-const overlay = document.querySelector('#overlay'), message = document.querySelector('#message')
+const message = document.querySelector('#message')
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { message.textContent='WebGL is unavailable. Enable hardware acceleration and try a desktop browser.'; throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0x9bb7be);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15
@@ -27,11 +27,41 @@ function reset(){Object.assign(player,{x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 function moveAxis(axis,delta){player[axis]+=delta;for(const b of solids){if(!overlap(b))continue;if(axis==='x'){player.x=delta>0?b.minX-radius:b.maxX+radius;player.vx=0}if(axis==='z'){player.z=delta>0?b.minZ-radius:b.maxZ+radius;player.vz=0}if(axis==='y'){if(delta<0){player.y=b.maxY;player.grounded=true}else player.y=b.minY-height;player.vy=0}}}
 function tick(dt){let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));const len=Math.hypot(x,z)||1;x/=len;z/=len;const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4;const tx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*speed,tz=(-Math.sin(yaw)*x+Math.cos(yaw)*z)*speed;const blend=1-Math.exp(-(player.grounded?16:5)*dt);player.vx+=(tx-player.vx)*blend;player.vz+=(tz-player.vz)*blend;if(keys.has('Space')&&player.grounded){player.vy=7;player.grounded=false;keys.delete('Space')}player.vy-=20*dt;player.grounded=false;moveAxis('x',player.vx*dt);moveAxis('z',player.vz*dt);moveAxis('y',player.vy*dt);if(player.y < -15)reset()}
-document.querySelector('#play').onclick=async()=>{message.textContent='';try{if(!renderer.domElement.requestPointerLock)throw Error('Pointer lock unsupported');await renderer.domElement.requestPointerLock()}catch{message.textContent='Mouse capture was blocked. Open this site in a desktop browser tab and click again.'}}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0;document.querySelector('#play').innerHTML='RESUME EXPLORING <span>↗</span>'})
+renderer.domElement.onclick=async()=>{message.textContent='';try{if(!renderer.domElement.requestPointerLock)throw Error('Pointer lock unsupported');await renderer.domElement.requestPointerLock()}catch{message.textContent='Mouse capture was blocked. Open this site in a desktop browser tab and click again.'}}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0;document.querySelector('#capture').hidden=locked})
 document.addEventListener('pointerlockerror',()=>{message.textContent='Mouse capture failed. Click to try again in a regular browser tab.'})
 document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
 addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);document.querySelector('#speed').textContent=Math.hypot(player.vx,player.vz).toFixed(1);document.querySelector('#state').textContent=!locked?'PAUSED':!player.grounded?'AIRBORNE':Math.hypot(player.vx,player.vz)>.2?'MOVING':'GROUNDED'}
 reset();requestAnimationFrame(frame)
+
+// Lightweight LAN synchronization: one shared PowerShell host, anonymous session IDs.
+const sessionId = (globalThis.crypto?.randomUUID?.() || ('player-' + Math.random().toString(36).slice(2) + Date.now()))
+const peers = new Map()
+let syncing = false
+setInterval(async () => {
+  if (syncing || document.hidden) return
+  syncing = true
+  try {
+    const q = new URLSearchParams({id:sessionId,x:player.x.toFixed(3),y:player.y.toFixed(3),z:player.z.toFixed(3),yaw:yaw.toFixed(3)})
+    const response = await fetch('/__players?' + q, {cache:'no-store'})
+    if (!response.ok) return
+    const data = await response.json(), seen = new Set()
+    for (const p of data.players) {
+      seen.add(p.id)
+      let peer = peers.get(p.id)
+      if (!peer) {
+        const group = new THREE.Group()
+        const mat = new THREE.MeshStandardMaterial({color:0xc8ff73,roughness:.65})
+        const body = new THREE.Mesh(new THREE.BoxGeometry(.55,1.15,.35),mat);body.position.y=.85;body.castShadow=true;group.add(body)
+        const head = new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.4),mat);head.position.y=1.6;head.castShadow=true;group.add(head)
+        const face = new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.025),new THREE.MeshStandardMaterial({color:0x14232b}));face.position.set(0,1.64,-.215);group.add(face)
+        scene.add(group);peer={group};peers.set(p.id,peer)
+      }
+      peer.group.position.set(p.x,p.y,p.z);peer.group.rotation.y=p.yaw
+    }
+    for (const [id,p] of peers) if (!seen.has(id)) {scene.remove(p.group);p.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});peers.delete(id)}
+    document.querySelector('.badge').innerHTML='<i></i> LAN · '+(peers.size+1)+' ONLINE'
+  } catch {} finally {syncing=false}
+},100)
