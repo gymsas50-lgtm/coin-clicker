@@ -531,3 +531,7 @@ Bat first hit launches vertically (vy16, no horizontal velocity). Re-hit while m
 ## v3.1.3
 
 Bat vertical combo starter requires attack initiated in air. Grounded bat attacks mildly push forward (speed7, lift2). Follow-up against an airborne bat-lift target remains available before landing.
+
+## v3.1.4
+
+Bat combo finisher launches horizontally with no upward velocity and a 0.45s straight flight segment before gravity resumes. Shared server/client trajectory; vertical starter unchanged.
