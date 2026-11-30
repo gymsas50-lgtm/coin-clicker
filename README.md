@@ -579,3 +579,7 @@ Rock dust lifetime extended from 4.2 to 8 seconds with existing gradual fade. Gr
 ## v3.2.5
 
 Rock dust rises after initial burst and drifts slowly across map in shared wind direction with gentle turbulent sway. Eight-second lifetime and ground smoke unchanged.
+
+## v3.2.6
+
+Rock dust lifetime 30 seconds, visible opacity sustained to 18s then smooth fade. Increased vertical rise to 1.15 units/s and wind drift to (1.4,0,0.65) units/s for clearly visible cloud transport. Ground dust unchanged.
