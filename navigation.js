@@ -81,9 +81,10 @@ function startNavigation (bot) {
     nav.route = route; nav.status = result.status
     if (result.status === 'noPath') console.log('No safe reachable route. A sheer wall requires steps or building, which is disabled.')
     if (result.status === 'timeout') console.log('Path search timed out; try a nearer intermediate point.')
+    paint()
     if (bot.viewer) { if (route.length) bot.viewer.drawLine('planned-path', route.map(p => bot.entity.position.clone().set(p.x + .5, p.y + .12, p.z + .5)), 0x49ed91); else bot.viewer.erase('planned-path') }
   })
-  const timer = setInterval(paint, 1500)
+  const timer = setInterval(paint, 750)
   bot.on('death', () => { selected = null; route = []; nav.route = []; nav.target = null; nav.status = 'dead'; bot.pathfinder.setGoal(null); bot.clearControlStates(); sendRoute('clear') })
   bot.once('end', () => clearInterval(timer))
 }

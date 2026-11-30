@@ -56,19 +56,33 @@ public class KikerBridge implements ModInitializer {
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
             !(sender.getGameProfile().getName().equals("Kiker") && message.getContent().getString().startsWith("[KIKER_ROUTE] ")));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (++ticks % 10 != 0) return;
+            if (++ticks % 5 != 0) return;
             long now = System.currentTimeMillis();
             for (ServerPlayerEntity bot : server.getPlayerManager().getPlayerList()) {
                 if (!bot.getGameProfile().getName().equals("Kiker")) continue;
                 if (now - routeTimes.getOrDefault(bot.getUuid(), 0L) > 4500) continue;
                 List<BlockPos> points = routes.get(bot.getUuid());
                 if (points == null) continue;
-                DustParticleEffect green = new DustParticleEffect(new Vector3f(.2f, 1f, .45f), .85f);
-                for (BlockPos pos : points) {
-                    bot.getServerWorld().spawnParticles(green, pos.getX() + .5, pos.getY() + .12, pos.getZ() + .5, 3, .18, .025, .18, 0);
+                DustParticleEffect green = new DustParticleEffect(new Vector3f(.15f, 1f, .35f), 1.4f);
+                for (ServerPlayerEntity viewer : server.getPlayerManager().getPlayerList()) {
+                    if (viewer == bot || viewer.getServerWorld() != bot.getServerWorld() || viewer.squaredDistanceTo(bot) > 128 * 128) continue;
+                    BlockPos previous = null;
+                    for (BlockPos pos : points) {
+                        bot.getServerWorld().spawnParticles(viewer, green, true, pos.getX() + .5, pos.getY() + .25, pos.getZ() + .5, 4, .1, .02, .1, 0);
+                        if (previous != null && previous.getSquaredDistance(pos) <= 25) {
+                            for (int step = 1; step < 4; step++) {
+                                double u = step / 4.0;
+                                bot.getServerWorld().spawnParticles(viewer, green, true,
+                                    previous.getX() + .5 + (pos.getX() - previous.getX()) * u,
+                                    previous.getY() + .25 + (pos.getY() - previous.getY()) * u,
+                                    previous.getZ() + .5 + (pos.getZ() - previous.getZ()) * u, 1, 0, 0, 0, 0);
+                            }
+                        }
+                        previous = pos;
+                    }
+                    BlockPos target = targets.get(bot.getUuid());
+                    if (target != null) bot.getServerWorld().spawnParticles(viewer, ParticleTypes.END_ROD, true, target.getX() + .5, target.getY() + 1.3, target.getZ() + .5, 3, .15, .3, .15, .005);
                 }
-                BlockPos target = targets.get(bot.getUuid());
-                if (target != null) bot.getServerWorld().spawnParticles(ParticleTypes.END_ROD, target.getX() + .5, target.getY() + 1.15, target.getZ() + .5, 2, .15, .2, .15, .005);
             }
         });
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
