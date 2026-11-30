@@ -563,3 +563,7 @@ Straight-flight ragdolls now suppress gravity and net vertical drift during stra
 ## v3.2.1
 
 Q during ragdoll/stun attempts server-rolled 50% escape. Every valid attempt spends 1.5s dash cooldown; success clears stun/ragdoll and grants 260ms hit protection for escape dash. Replicated escapeId resets owner/observer ragdolls; dead players excluded.
+
+## v3.2.2
+
+Rock dust uses irregular procedural multi-lobed cloud texture, smaller stretched puffs, outward wall-normal burst, curved drift and bounded expansion instead of giant radial glow spheres. Reduced rock dust count, varied grey tones; ground effects unchanged.
