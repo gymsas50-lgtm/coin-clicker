@@ -4,3 +4,6 @@ node_modules/
 .next-launch.ps1
 bridge/.gradle/
 bridge/build/
+local-settings.json
+.mod-cache/
+.mod-backups/

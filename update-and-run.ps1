@@ -41,12 +41,23 @@ try {
         }
     }
     foreach ($item in $releaseFiles) { Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $root $item.Name) -Force }
+    $bridgeJar = Join-Path $source 'downloads/kiker-bridge-1.0.0.jar'
+    if (Test-Path -LiteralPath $bridgeJar) {
+        $modCache = Join-Path $root '.mod-cache'
+        New-Item -ItemType Directory -Path $modCache -Force | Out-Null
+        Copy-Item -LiteralPath $bridgeJar -Destination (Join-Path $modCache 'kiker-bridge.jar') -Force
+    }
     Write-Host "Kiker $($package.version) ready." -ForegroundColor Green
 } catch {
     Write-Warning ('Update unavailable: ' + $_.Exception.Message)
     Write-Host 'Using the local copy. If this is the first setup, upload the release files to GitHub.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+}
+
+$modUpdater = Join-Path $root 'mod-update.ps1'
+if (Test-Path -LiteralPath $modUpdater) {
+    try { & $modUpdater -Root $root } catch { Write-Warning ('Mod update failed; no automatic game restart: ' + $_.Exception.Message) }
 }
 
 if (-not (Test-Path (Join-Path $root 'bot.js'))) { throw 'No local bot.js. Extract the entire Kiker archive.' }
