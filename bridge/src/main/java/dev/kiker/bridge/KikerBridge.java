@@ -6,6 +6,9 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.server.command.CommandManager;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -25,12 +28,14 @@ public class KikerBridge implements ModInitializer {
     private final Map<UUID, BlockPos> targets = new HashMap<>();
     private int ticks = 0;
     @Override public void onInitialize() {
-        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
-            String text = message.getContent().getString();
-            if (!sender.getGameProfile().getName().equals("Kiker") || !text.startsWith("[KIKER_ROUTE] ")) return true;
-            String payload = text.substring("[KIKER_ROUTE] ".length()).trim();
-            if (payload.equals("clear")) { routes.remove(sender.getUuid()); return false; }
-            if (text.length() > 256) return false;
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            dispatcher.register(CommandManager.literal("kiker_route")
+                .requires(source -> source.getEntity() instanceof ServerPlayerEntity p && p.getGameProfile().getName().equals("Kiker"))
+                .then(CommandManager.argument("points", StringArgumentType.greedyString()).executes(context -> {
+                    ServerPlayerEntity sender = context.getSource().getPlayerOrThrow();
+                    String payload = StringArgumentType.getString(context, "points").trim();
+            if (payload.equals("clear")) { routes.remove(sender.getUuid()); return 0; }
+            if (payload.length() > 256) return 0;
             List<BlockPos> points = new ArrayList<>();
             try {
                 for (String node : payload.split(";")) {
@@ -38,14 +43,18 @@ public class KikerBridge implements ModInitializer {
                     String[] xyz = node.split(",");
                     if (xyz.length != 3 || points.size() >= 16) break;
                     BlockPos pos = new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
-                    if (Math.abs((long)pos.getX()) > 30000000 || Math.abs((long)pos.getZ()) > 30000000 || pos.getY() < -64 || pos.getY() > 320) return false;
-                    if (pos.getSquaredDistance(sender.getBlockPos()) > 256 * 256) return false;
+                    if (Math.abs((long)pos.getX()) > 30000000 || Math.abs((long)pos.getZ()) > 30000000 || pos.getY() < -64 || pos.getY() > 320) return 0;
+                    if (pos.getSquaredDistance(sender.getBlockPos()) > 256 * 256) return 0;
                     points.add(pos);
                 }
-            } catch (NumberFormatException ex) { return false; }
+            } catch (NumberFormatException ex) { return 0; }
             routes.put(sender.getUuid(), points); routeTimes.put(sender.getUuid(), System.currentTimeMillis());
-            return false;
+                    return 1;
+                })));
         });
+        // Suppress legacy service chat while older bot versions update.
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
+            !(sender.getGameProfile().getName().equals("Kiker") && message.getContent().getString().startsWith("[KIKER_ROUTE] ")));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (++ticks % 10 != 0) return;
             long now = System.currentTimeMillis();
@@ -79,6 +88,7 @@ public class KikerBridge implements ModInitializer {
                 return ActionResult.SUCCESS;
             }
             BlockPos pos = hit.getBlockPos();
+            bot.sendMessage(Text.literal("[KIKER_BRIDGE_V2]"), false);
             targets.put(bot.getUuid(), pos);
             routes.remove(bot.getUuid());
             // System message, not normal player chat. Coordinates identify the selected block.
