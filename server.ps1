@@ -76,11 +76,15 @@ try {
                         if (![double]::TryParse($q[$key], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v) -or [Math]::Abs($v) -gt 10000) { throw 'Invalid position' }
                         $values[$key] = $v
                     }
+                    foreach ($key in @('t','phase','speed','air')) {
+                        $v = 0.0
+                        if ([double]::TryParse($q[$key], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -and ![double]::IsNaN($v) -and ![double]::IsInfinity($v)) { $values[$key]=$v }
+                    }
                     $values['id'] = $id
                     $values['seen'] = [DateTime]::UtcNow
                     $players[$id] = $values
                     foreach ($old in @($players.Keys)) { if (([DateTime]::UtcNow - $players[$old].seen).TotalSeconds -gt 5) { $players.Remove($old) } }
-                    $others = @($players.Values | Where-Object { $_.id -ne $id } | ForEach-Object { @{ id=$_.id; x=$_.x; y=$_.y; z=$_.z; yaw=$_.yaw } })
+                    $others = @($players.Values | Where-Object { $_.id -ne $id } | ForEach-Object { @{ id=$_.id; x=$_.x; y=$_.y; z=$_.z; yaw=$_.yaw; t=$_.t; phase=$_.phase; speed=$_.speed; air=$_.air } })
                     $json = ConvertTo-Json -InputObject @{ players=$others } -Compress -Depth 4
                     $body = [Text.Encoding]::UTF8.GetBytes($json)
                     $context.Response.ContentType = 'application/json; charset=utf-8'

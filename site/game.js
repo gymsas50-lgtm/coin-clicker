@@ -49,9 +49,15 @@ if(thirdPerson){
  camera.position.copy(origin).add(offset);camera.lookAt(origin)
 }
 for(const peer of peers.values()){
- const a=1-Math.exp(-dt*15);peer.group.position.lerp(peer.target,a)
- peer.group.rotation.y+=Math.atan2(Math.sin(peer.yaw-peer.group.rotation.y),Math.cos(peer.yaw-peer.group.rotation.y))*a
- peer.avatar.update(dt,performance.now()-peer.received<400?peer.speed:0,peer.airborne&&performance.now()-peer.received<400)
+ const snapshots=peer.snapshots,renderTime=performance.now()-peer.offset-130
+ while(snapshots.length>2 && snapshots[1].t<=renderTime)snapshots.shift()
+ const left=snapshots[0],right=snapshots[1]||left
+ const alpha=left===right?0:THREE.MathUtils.clamp((renderTime-left.t)/Math.max(1,right.t-left.t),0,1)
+ peer.group.position.lerpVectors(left.position,right.position,alpha)
+ peer.group.rotation.y=left.yaw+Math.atan2(Math.sin(right.yaw-left.yaw),Math.cos(right.yaw-left.yaw))*alpha
+ const stale=performance.now()-peer.received>500
+ const pose=alpha<.5?left:right
+ peer.avatar.update(dt,stale?0:THREE.MathUtils.lerp(left.speed,right.speed,alpha),!stale&&pose.air,THREE.MathUtils.lerp(left.phase,right.phase,alpha))
 }
 renderer.render(scene,camera);document.querySelector('#speed').textContent=Math.hypot(player.vx,player.vz).toFixed(1);document.querySelector('#state').textContent=!locked?'PAUSED':!player.grounded?'AIRBORNE':Math.hypot(player.vx,player.vz)>.2?'MOVING':'GROUNDED'}
 reset();requestAnimationFrame(frame)
@@ -64,8 +70,8 @@ setInterval(async () => {
   if (syncing || document.hidden) return
   syncing = true
   try {
-    const q = new URLSearchParams({id:sessionId,x:player.x.toFixed(3),y:player.y.toFixed(3),z:player.z.toFixed(3),yaw:yaw.toFixed(3)})
-    const response = await fetch('/__players?' + q, {cache:'no-store'})
+    const q = new URLSearchParams({id:sessionId,x:player.x.toFixed(3),y:player.y.toFixed(3),z:player.z.toFixed(3),yaw:yaw.toFixed(3),t:performance.now().toFixed(2),phase:localAvatar.phase.toFixed(4),speed:(locked?Math.hypot(player.vx,player.vz):0).toFixed(3),air:player.grounded?0:1})
+    const response = await fetch('/__players?' + q, {cache:'no-store',signal:AbortSignal.timeout(2500)})
     if (!response.ok) return
     const data = await response.json(), seen = new Set()
     for (const p of data.players) {
@@ -74,14 +80,20 @@ setInterval(async () => {
       if (!peer) {
         const avatar=createAvatar(),group=avatar.group
         scene.add(group);group.position.set(p.x,p.y,p.z)
-        peer={group,avatar,target:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,speed:0,airborne:false,received:performance.now()};peers.set(p.id,peer)
+        peer={group,avatar,target:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,speed:0,airborne:false,received:performance.now(),snapshots:[],offset:Infinity,lastStamp:-Infinity};peers.set(p.id,peer)
       }
       const now=performance.now(),elapsed=Math.max(.05,(now-peer.received)/1000)
-      peer.speed=Math.min(8,Math.hypot(p.x-peer.target.x,p.z-peer.target.z)/elapsed)
-      peer.airborne=Math.abs(p.y-peer.target.y)>.025
-      peer.target.set(p.x,p.y,p.z);peer.yaw=p.yaw;peer.received=now
+      const stamp=Number.isFinite(p.t)?p.t:now
+      if(stamp<=peer.lastStamp)continue
+      const speed=Number.isFinite(p.speed)?p.speed:Math.min(8,Math.hypot(p.x-peer.target.x,p.z-peer.target.z)/elapsed)
+      const air=Number.isFinite(p.air)?p.air===1:Math.abs(p.y-peer.target.y)>.025
+      if(peer.target.distanceTo(new THREE.Vector3(p.x,p.y,p.z))>5){peer.snapshots.length=0;peer.offset=Infinity}
+      peer.offset=Math.min(peer.offset,now-stamp)
+      peer.snapshots.push({t:stamp,position:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,speed,air,phase:Number.isFinite(p.phase)?p.phase:now*.007})
+      if(peer.snapshots.length>20)peer.snapshots.shift()
+      peer.target.set(p.x,p.y,p.z);peer.yaw=p.yaw;peer.received=now;peer.lastStamp=stamp
     }
     for (const [id,p] of peers) if (!seen.has(id)) {scene.remove(p.group);p.avatar.dispose();peers.delete(id)}
     document.querySelector('.badge').innerHTML='<i></i> LAN · '+(peers.size+1)+' ONLINE'
   } catch {} finally {syncing=false}
-},100)
+},50)
