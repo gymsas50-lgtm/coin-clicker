@@ -643,3 +643,7 @@ Environmental damage separate from direct attack: up to5 extra HP per ragdoll ac
 ## v3.4.1
 
 Aura adds0.25 direct HP damage per consumed/used charge stack, capped+2 at8. Only existing aura-enabled attacks scale; bat starters remain independent. Strong hit damage5–7, environment unchanged.
+
+## v3.4.2
+
+Reduced health regeneration from4 to1 HP/s. Five-second no-damage delay retained for players and zombies.
