@@ -527,3 +527,7 @@ Layer locomotion arm swing into bat stance: free arm full sway, bat arm 65%. Smo
 ## v3.1.2
 
 Bat first hit launches vertically (vy16, no horizontal velocity). Re-hit while marked lift is still before first ground contact triggers forward finisher at speed48+2 per aura stack, vy10. Bat airborne reach allows follow-up during 0.9s swing cadence; misses simply fall. Bat combo takes priority over dash launch.
+
+## v3.1.3
+
+Bat vertical combo starter requires attack initiated in air. Grounded bat attacks mildly push forward (speed7, lift2). Follow-up against an airborne bat-lift target remains available before landing.
