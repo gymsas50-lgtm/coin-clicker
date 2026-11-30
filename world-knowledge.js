@@ -37,7 +37,7 @@ function encode (bot, data, distances, goal, candidate, step) {
   for (const [id, count] of counts) { const name = data.items[id]?.name || id; x[4 + hash(name) % 16] += Math.min(1, count / 16) / 4; total += count }
   for (let i = 4; i < 20; i++) x[i] = Math.min(1, x[i])
   const kind = ['mine', 'craft', 'pickup', 'explore', 'wait'].indexOf(candidate.kind); x[20 + Math.max(0, kind)] = 1
-  const h = hash(candidate.name)
+  const h = hash(candidate.kind + ":" + candidate.name)
   for (let i = 0; i < 16; i++) x[25 + i] = ((h >>> i) & 1) ? .5 : -.5
   const d = distances.get(candidate.itemId); x[41] = d === undefined ? 0 : 1 / (1 + d)
   x[42] = Math.min(1, (counts.get(candidate.itemId) || 0) / 16)

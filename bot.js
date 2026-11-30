@@ -22,13 +22,15 @@ async function main () {
     controls = require('node:readline').createInterface({ input: process.stdin, output: process.stdout })
     controls.on('line', line => {
       const [command, goal] = line.trim().split(/\s+/)
-      if (command === 'train') trainer.train(goal || 'crafting_table')
+      if (command === 'free') trainer.train('free')
+      else if (command === '+' || command === '-') trainer.feedback(command === '+' ? 1 : -1)
+      else if (command === 'train') trainer.train(goal || 'crafting_table')
       else if (command === 'stop') trainer.stop('user')
       else if (command === 'status') console.log(JSON.stringify(trainer.status, null, 2))
-      else console.log('Commands: train [item_name], stop, status. Use train only in a new disposable world.')
+      else console.log('Commands: free, +, -, train [item_name], stop, status. Use train only in a new disposable world.')
     })
     controls.on('SIGINT', () => process.emit('SIGINT'))
-    console.log('Neural controls: train = start crafting_table task; stop = halt; status = progress. Training is OFF until train.')
+    console.log('Neural controls: free = open-ended learning; + / - = feedback; train = start crafting_table task; stop = halt; status = progress. Training is OFF until train.')
     try {
       require('prismarine-viewer').mineflayer(bot, { firstPerson: true, viewDistance: 4, port: { port: 3007, host: '127.0.0.1' } })
       vision = require('./vision').startVision(bot)
@@ -36,7 +38,7 @@ async function main () {
   })
   bot.on('spawn', () => {
     bot.clearControlStates()
-    console.log('Kiker spawned. Blaze rod right-click navigation enabled via Kiker Bridge. Neural training starts only with console command train. No attacks.')
+    console.log('Kiker spawned. Blaze rod right-click navigation enabled via Kiker Bridge. Training starts only with train or free. Free mode can attack mobs.')
     console.log('Keep this window open. Press Ctrl+C to disconnect.')
   })
   bot.on('kicked', reason => {
