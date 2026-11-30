@@ -1,0 +1,95 @@
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$repo = 'gymsas50-lgtm/coin-clicker'
+$branch = 'main'
+$port = 8080
+$root = $PSScriptRoot
+$live = Join-Path $root 'site'
+$revision = 'bundled'
+$headers = @{ 'User-Agent' = 'Local-Site-Updater'; 'Accept' = 'application/vnd.github+json' }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$revisionFile = Join-Path $root 'revision.txt'
+if (Test-Path $revisionFile) { $revision = (Get-Content $revisionFile -Raw).Trim() }
+function Update-Site {
+    $stage = Join-Path $root ('.stage-' + [Guid]::NewGuid().ToString('N'))
+    try {
+        $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$branch" -Headers $headers -TimeoutSec 15
+        $sha = [string]$commit.sha
+        if ($sha -notmatch '^[a-f0-9]{40}$') { throw 'Invalid revision' }
+        if ($sha -eq $script:revision) { return }
+        New-Item -ItemType Directory -Path $stage | Out-Null
+        $zip = Join-Path $stage 'source.zip'
+        Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/$repo/zip/$sha" -OutFile $zip -TimeoutSec 45
+        $unpack = Join-Path $stage 'unpacked'
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unpack)
+        $source = (Get-ChildItem -Directory $unpack | Select-Object -First 1).FullName
+        $candidate = Join-Path $source 'site'
+        if (!(Test-Path (Join-Path $candidate 'index.html'))) { throw 'Repository must contain site/index.html; keeping current site.' }
+        $backup = Join-Path $root '.previous-site'
+        if (Test-Path $backup) { Remove-Item -Recurse -Force $backup }
+        if (Test-Path $live) { Move-Item $live $backup }
+        try { Move-Item $candidate $live } catch {
+            if (Test-Path $backup) { Move-Item $backup $live }
+            throw
+        }
+        $script:revision = $sha
+        Set-Content -Path $revisionFile -Value $sha -Encoding ASCII
+        Write-Host ('Updated site: ' + $sha.Substring(0, 8)) -ForegroundColor Green
+    } catch { Write-Host ('Update skipped: ' + $_.Exception.Message) -ForegroundColor Yellow }
+    finally { if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue } }
+}
+$listener = New-Object Net.HttpListener
+$listener.Prefixes.Add("http://localhost:$port/")
+try { $listener.Start() } catch {
+    Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
+    exit 1
+}
+Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
+Start-Process "http://localhost:$port/"
+$nextUpdate = [DateTime]::MinValue
+$pending = $listener.GetContextAsync()
+try {
+    while ($listener.IsListening) {
+        # Finish an outstanding browser request before downloading an update.
+        if ($pending.Wait(100)) {
+            $context = $pending.Result
+            try {
+                $route = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
+                $context.Response.Headers['Cache-Control'] = 'no-store'
+                $context.Response.Headers['X-Content-Type-Options'] = 'nosniff'
+                if ($route -eq '/__version') {
+                    $body = [Text.Encoding]::UTF8.GetBytes('{"revision":"' + $revision + '"}')
+                    $context.Response.ContentType = 'application/json; charset=utf-8'
+                } else {
+                    if ($route -eq '/') { $route = '/index.html' }
+                    $base = [IO.Path]::GetFullPath($live) + [IO.Path]::DirectorySeparatorChar
+                    $file = [IO.Path]::GetFullPath((Join-Path $live $route.TrimStart('/')))
+                    if (!$file.StartsWith($base, [StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $file -PathType Leaf)) {
+                        $context.Response.StatusCode = 404
+                        $body = [Text.Encoding]::UTF8.GetBytes('Not found')
+                    } else {
+                        $types = @{ '.html'='text/html; charset=utf-8'; '.js'='application/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.json'='application/json'; '.png'='image/png'; '.jpg'='image/jpeg'; '.svg'='image/svg+xml'; '.mp3'='audio/mpeg'; '.wasm'='application/wasm' }
+                        $type = $types[[IO.Path]::GetExtension($file).ToLowerInvariant()]
+                        if (!$type) { $type = 'application/octet-stream' }
+                        $context.Response.ContentType = $type
+                        $body = [IO.File]::ReadAllBytes($file)
+                        if ($file.EndsWith('.html', [StringComparison]::OrdinalIgnoreCase)) {
+                            $html = [Text.Encoding]::UTF8.GetString($body)
+                            # Embedded by server so every future HTML page gets live updates.
+                            $watcher = '<script>(()=>{let v=null;setInterval(async()=>{try{let r=await fetch("/__version",{cache:"no-store"});if(!r.ok)return;let n=(await r.json()).revision;if(v!==null&&v!==n)location.reload();v=n}catch{}},3000)})();</script>'
+                            $body = [Text.Encoding]::UTF8.GetBytes($html + $watcher.Replace('let v=null', ('let v=' + [char]34 + $revision + [char]34)))
+                        }
+                    }
+                }
+                $context.Response.ContentLength64 = $body.Length
+                $context.Response.OutputStream.Write($body, 0, $body.Length)
+            } catch { Write-Host ('Request error: ' + $_.Exception.Message) }
+            finally { $context.Response.Close() }
+            $pending = $listener.GetContextAsync()
+        }
+        if ([DateTime]::UtcNow -ge $nextUpdate) {
+            Update-Site
+            $nextUpdate = [DateTime]::UtcNow.AddSeconds(60)
+        }
+    }
+} finally { $listener.Stop(); $listener.Close() }
