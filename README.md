@@ -631,3 +631,7 @@ Airborne F bat huge-arc launch now rolls 10% on successful target hit. Otherwise
 ## v3.3.8
 
 Failed 10% airborne F bat proc falls back to ordinary mild forward bat knockback, not vertical combo launcher.
+
+## v3.3.9
+
+Rebalanced active combat to 20–25 hits per 100HP: normal4, aerial/dash/combo5 for players and zombies alike. Removed aura damage-to-100 scaling while retaining launch strength. Each hit descriptor has a combined direct+environment damage budget of5 across wall/floor contacts; independent falls capped5.
