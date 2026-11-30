@@ -10,35 +10,50 @@ scene.add(new THREE.HemisphereLight(0xbcbcbc,0x242424,.95))
 const sun=new THREE.DirectionalLight(0xd5d5d5,.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
 const solids=[]
 function box(x,y,z,w,h,d,color,solid=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);if(solid)solids.push({minX:x-w/2,maxX:x+w/2,minY:y,maxY:y+h,minZ:z-d/2,maxZ:z+d/2});return mesh}
-// Reference layout: double gate | narrow pier | door | short wall | right-angle return.
-// A plain continuous top line, without raised pillars, booth, road or trims.
-box(0,-.5,0,100,.5,100,0x626262)
-const frontZ=-6,wallHeight=3.4
-// Vehicle gate occupies x=-7.4..-0.6; a fine central seam separates two leaves.
-box(-5.71,.025,frontZ,3.34,3.35,.22,0x727272)
-box(-2.29,.025,frontZ,3.34,3.35,.22,0x727272)
-// Narrow masonry between gate and personnel door.
-box(-.05,0,frontZ,1.1,wallHeight,.5,0x898989)
-// Personnel door, same top line as the wall in the sketch.
-box(1.65,.025,frontZ,2.22,3.35,.22,0x777777)
-box(3.31,0,frontZ,1.02,wallHeight,.5,0x898989)
-// Right wall runs from the corner back toward the player's right-hand side.
-box(3.82,0,7,.5,wallHeight,26.5,0x808080)
-// Subtle vertical panel seams, matching the drawing, not surface textures.
-for(const z of [-.5,5,10.5,16])box(3.559,0,z,.018,wallHeight,.025,0x686868,false)
-// Continue the perimeter outside the initial view.
-box(-7.65,0,7,.5,wallHeight,26.5,0x858585)
-box(-1.915,0,20,11.97,wallHeight,.5,0x858585)
-// Neutral night illumination; fixtures stay out of the reference silhouette.
-const wash=new THREE.SpotLight(0xffffff,110,35,1.15,.8,1.3)
-wash.position.set(-1,7,3);wash.target.position.set(-1,1,-6)
-wash.castShadow=true;wash.shadow.mapSize.set(1024,1024);wash.shadow.normalBias=.025;scene.add(wash,wash.target)
+// Greybox military checkpoint. No texture maps or on-screen signage.
+box(0,-.6,0,150,.6,150,0x484848)
+box(0,.006,-13,8,.018,120,0x363636,false)
+for(const side of [-1,1])box(side*4.25,0,-13,.35,.16,120,0x777777)
+// A continuous perimeter, with vehicle and pedestrian openings at the front.
+box(-20,0,-10,30,4.2,.8,0x717171)
+box(6,0,-10,1.8,4.2,.8,0x717171)
+box(22.6,0,-10,26.8,4.2,.8,0x717171)
+box(8.15,3,-10,2.1,1.2,.8,0x717171)
+box(-35,0,13,.8,4.2,46,0x656565)
+box(36,0,13,.8,4.2,46,0x656565)
+box(.5,0,36,71,4.2,.8,0x656565)
+// Taller gate pillars and two solid framed leaves.
+for(const x of [-5,5,7.1,9.2]){
+ box(x,0,-10,.65,4.65,1.05,0x858585)
+ box(x,4.65,-10,.85,.18,1.25,0x999999)
+}
+for(const x of [-2.45,2.45]){
+ box(x,.12,-10,4.8,3.8,.20,0x414141)
+ for(const y of [.2,1.5,3.8])box(x,y,-9.85,4.8,.09,.08,0x6b6b6b)
+ for(let dx=-2.3;dx<=2.3;dx+=.46)box(x+dx,.18,-9.86,.035,3.65,.055,0x565656,false)
+}
+// Closed pedestrian door, distinct from the main vehicle gate.
+box(8.15,.03,-10,1.45,2.94,.16,0x4c4c4c)
+box(7.48,.03,-9.83,.07,2.94,.08,0x7c7c7c,false)
+box(8.63,1.12,-9.70,.28,.06,.08,0xb4b4b4,false)
+// Stark white practical lights in a foggy, desaturated night.
+function lamp(x,z){
+ box(x,0,z,.13,5,.13,0x545454)
+ box(x,4.95,z-.55,.12,.12,1.2,0x777777)
+ const fixture=box(x,4.82,z-1,.55,.10,.4,0xaaaaaa,false)
+ fixture.material.emissive.setHex(0xffffff);fixture.material.emissiveIntensity=2
+ const spot=new THREE.SpotLight(0xffffff,85,23,.85,.65,1.5)
+ spot.position.set(x,4.8,z-1);spot.target.position.set(x,0,z-3);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.normalBias=.025;scene.add(spot,spot.target)
+}
+lamp(-6,-7);lamp(13,-7)
+// Distant unlit masses behind the gate, disappearing into fog.
+for(const side of [-1,1])for(let i=0;i<6;i++)box(side*(11+i%2*4),0,-25-i*7,4,5+i%3,4,0x3e3e3e)
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false
 const cameraObstacles=scene.children.filter(o=>o.isMesh && o!==localAvatar.group)
 const cameraRay=new THREE.Raycaster()
-const player={x:-.6,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
-function reset(){Object.assign(player,{x:-.6,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
+const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
+function reset(){Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 function moveAxis(axis,delta){player[axis]+=delta;for(const b of solids){if(!overlap(b))continue;if(axis==='x'){player.x=delta>0?b.minX-radius:b.maxX+radius;player.vx=0}if(axis==='z'){player.z=delta>0?b.minZ-radius:b.maxZ+radius;player.vz=0}if(axis==='y'){if(delta<0){player.y=b.maxY;player.grounded=true}else player.y=b.minY-height;player.vy=0}}}
 function tick(dt){
