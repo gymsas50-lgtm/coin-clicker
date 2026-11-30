@@ -46,7 +46,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
    // Deform one continuous leg surface, so no extra joint lumps are added.
    const dy=1.75-drop,dz=-hipZ,d=Math.hypot(dy,dz),half=.875
    const bend=Math.sqrt(Math.max(0,half*half-d*d/4))
-   const kneeY=-dy/2+dz/d*bend,kneeZ=dz/2-dy/d*bend
+   const kneeY=-dy/2-dz/d*bend,kneeZ=dz/2-dy/d*bend
    const upperAngle=Math.atan2(-kneeZ,-kneeY)
    const lowerAngle=Math.atan2(-(dz-kneeZ),dy+kneeY)
    const mesh=legMeshes[i],pos=mesh.geometry.attributes.position,rest=mesh.userData.rest
