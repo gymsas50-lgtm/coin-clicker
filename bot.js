@@ -22,6 +22,13 @@ async function main () {
     host: '127.0.0.1', port, username: 'Kiker', auth: 'offline',
     version: '1.21.1', hideErrors: false
   })
+  let vision
+  bot.once('spawn', () => {
+    try {
+      require('prismarine-viewer').mineflayer(bot, { firstPerson: true, viewDistance: 4, port: { port: 3007, host: '127.0.0.1' } })
+      vision = require('./vision').startVision(bot)
+    } catch (err) { console.error('Viewer startup failed:', err.message) }
+  })
   bot.on('spawn', () => {
     bot.clearControlStates()
     console.log('Kiker spawned. No movement, attacks, chat or learning enabled.')
@@ -35,7 +42,7 @@ async function main () {
     if (err.code === 'ECONNREFUSED') console.error('Open your world to LAN and enter its current port.')
     process.exitCode = 1
   })
-  bot.on('end', reason => console.log('Disconnected:', reason))
+  bot.on('end', reason => { if (vision) vision.stop(); console.log('Disconnected:', reason) })
   let stopping = false
   process.on('SIGINT', () => {
     if (stopping) return process.exit(0)

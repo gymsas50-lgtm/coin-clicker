@@ -22,7 +22,7 @@ try {
     $unpacked = Join-Path $temp 'unpacked'
     Expand-Archive -LiteralPath $zip -DestinationPath $unpacked
     $source = Join-Path $unpacked 'coin-clicker-main'
-    $files = @('bot.js', 'package.json', 'package-lock.json', 'update-and-run.ps1')
+    $files = @('bot.js', 'vision.js', 'package.json', 'package-lock.json', 'update-and-run.ps1')
     foreach ($file in $files) {
         if (-not (Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) { throw "Repository does not contain Kiker yet (missing $file)." }
     }
@@ -30,7 +30,17 @@ try {
     if ($package.name -ne 'kiker-minecraft-bot') { throw 'Repository is not a Kiker release. Keeping local version.' }
     & node --check (Join-Path $source 'bot.js')
     if ($LASTEXITCODE -ne 0) { throw 'Downloaded bot failed JavaScript syntax check.' }
-    foreach ($file in $files) { Copy-Item -LiteralPath (Join-Path $source $file) -Destination (Join-Path $root $file) -Force }
+    # Discover release code files so future modules arrive automatically.
+    $releaseFiles = Get-ChildItem -LiteralPath $source -File | Where-Object {
+        $_.Name -match '^[A-Za-z0-9][A-Za-z0-9._-]*\.(js|json|ps1)$'
+    }
+    foreach ($item in $releaseFiles) {
+        if ($item.Extension -eq '.js') {
+            & node --check $item.FullName
+            if ($LASTEXITCODE -ne 0) { throw ('Invalid release JavaScript: ' + $item.Name) }
+        }
+    }
+    foreach ($item in $releaseFiles) { Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $root $item.Name) -Force }
     Write-Host "Kiker $($package.version) ready." -ForegroundColor Green
 } catch {
     Write-Warning ('Update unavailable: ' + $_.Exception.Message)

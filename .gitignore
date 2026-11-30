@@ -1,0 +1,4 @@
+node_modules/
+.installed-lock
+*.log
+.next-launch.ps1
