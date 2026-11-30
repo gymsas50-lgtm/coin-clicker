@@ -559,3 +559,7 @@ Bat finisher at >=5 aura stacks launches at speed70–100 with no initial vertic
 ## v3.2.0
 
 Straight-flight ragdolls now suppress gravity and net vertical drift during straightFlight interval, with rendered torso altitude anchored to replicated launch height. Restore gravity after interval. Fixes visual body dropping below otherwise horizontal replicated root.
+
+## v3.2.1
+
+Q during ragdoll/stun attempts server-rolled 50% escape. Every valid attempt spends 1.5s dash cooldown; success clears stun/ragdoll and grants 260ms hit protection for escape dash. Replicated escapeId resets owner/observer ragdolls; dead players excluded.

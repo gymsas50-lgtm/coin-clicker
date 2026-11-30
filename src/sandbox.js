@@ -56,7 +56,7 @@ try{
  addEventListener('pointerup',e=>{if(e.button===0)punchHeld=false;});addEventListener('pointercancel',()=>{punchHeld=false;});addEventListener('blur',()=>{punchHeld=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)punchHeld=false;});
 
  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space'].includes(e.code)&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();if(!document.body.matches('.login-open')){if(e.code==='Space'){if(!e.repeat&&player.position.y<=.001)jumpRequested=true;}else keys.add(e.code);}}});
- let dashRequested=false,dashTime=0,dashReadyAt=0;
+ let dashRequested=false,dashTime=0,dashReadyAt=0,escapeBusy=false;
  const dashDirection=new THREE.Vector3();
  addEventListener('keydown',e=>{if(e.code!=='KeyQ'||e.repeat||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.body.matches('.login-open'))return;e.preventDefault();dashRequested=true;});
  addEventListener('keydown',e=>{if(e.code!=='KeyF'||e.repeat||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)||document.body.matches('.login-open'))return;e.preventDefault();if(player.position.y>.08)beginPunch(true);});
@@ -69,6 +69,9 @@ try{
   shoulder=THREE.MathUtils.damp(shoulder,shiftLock?.65:0,12,dt);
 
   if(document.body.matches('.login-open')){keys.clear();jumpRequested=false;dashRequested=false;dashTime=0;}
+  if(player.userData.escapeReset){ragdoll.reset();player.userData.escapeReset=false;verticalVelocity=0;punchAge=1;}
+  const combatState=multiplayer.selfState,hit=combatState?.ragdoll,locked=hit&&multiplayer.serverNow<(hit.recoverUntil||hit.until+320)||combatState?.hitStun&&multiplayer.serverNow<combatState.hitStun.until;
+  if(dashRequested&&locked){dashRequested=false;if(!escapeBusy&&performance.now()>=dashReadyAt&&combatState.hp>0){escapeBusy=true;dashReadyAt=performance.now()+1500;const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),z=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));dashDirection.set(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);if(dashDirection.lengthSq()<.001)dashDirection.set(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));dashDirection.normalize();multiplayer.escape().then(success=>{escapeBusy=false;if(success){ragdoll.reset();player.userData.escapeReset=false;verticalVelocity=0;dashTime=.22;player.userData.dashUntil=performance.now()+220;player.userData.dashX=dashDirection.x;player.userData.dashZ=dashDirection.z;}});}}
   if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){dashRequested=false;dashTime=0;barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;walkBlend=0;airBlend=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
   if(barrageStunPose(player,multiplayer.selfState?.hitStun,multiplayer.serverNow)){dashRequested=false;dashTime=0;barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;punchAge=1;return;}
   if(barragePose(player,multiplayer.selfState?.barrage,multiplayer.serverNow)){dashRequested=false;dashTime=0;jumpRequested=false;verticalVelocity=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
