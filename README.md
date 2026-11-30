@@ -615,3 +615,7 @@ Smoke impact jets enlarged and brightened, render after long smoke, burst outwar
 ## v3.3.4
 
 Connect smoke impact jets with overlapping puffs from zero distance and shared dense central cloud. Removed uniform outward offset that detached every strand from its origin.
+
+## v3.3.5
+
+Smoke jet particles no longer disappear as a separate one-second flash: fast initial jet expansion blends into widening rising inward-drifting dust over the same 30-second smoke lifetime. Lower sustained density and cap eight active bursts.
