@@ -571,3 +571,7 @@ Rock dust uses irregular procedural multi-lobed cloud texture, smaller stretched
 ## v3.2.3
 
 Rock dust puff size increased 2.5x while keeping irregular directional plumes, bounded growth, particle counts and debris sizes unchanged.
+
+## v3.2.4
+
+Rock dust lifetime extended from 4.2 to 8 seconds with existing gradual fade. Ground dust unchanged.
