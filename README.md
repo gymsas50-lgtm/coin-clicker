@@ -523,3 +523,7 @@ Transferred approved HTML bat choreography verbatim into shared bat-animation mo
 ## v3.1.1
 
 Layer locomotion arm swing into bat stance: free arm full sway, bat arm 65%. Smoothly suppress gait during attack and restore during return; shared for owner and observers.
+
+## v3.1.2
+
+Bat first hit launches vertically (vy16, no horizontal velocity). Re-hit while marked lift is still before first ground contact triggers forward finisher at speed48+2 per aura stack, vy10. Bat airborne reach allows follow-up during 0.9s swing cadence; misses simply fall. Bat combo takes priority over dash launch.
