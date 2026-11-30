@@ -46,7 +46,6 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   rig.scale.y=1
   torso.position.set(0,2.76-drop,hipZ-.08*c)
   torso.rotation.x=.20*c
-  head.position.set(0,4-drop,-.15*c)
   for(let i=0;i<2;i++){
    const side=i===0?-1:1
    arms[i].position.set(side*(.83+.035*c),3.19-drop,hipZ-.15*c)
@@ -81,6 +80,9 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const gait=gaitBlend*(1-.35*airBlend)*(1-.60*c)
   rig.position.y=.035*(1-Math.cos(phase*2))*gaitBlend*(1-airBlend)
   torso.rotation.y=Math.sin(phase)*.045*gait
+  // Carry the floating head with the torso, preserving its original small gap.
+  // Only position follows the torso; gaze rotation remains camera-controlled.
+  head.position.set(0,1.24,0).applyQuaternion(torso.quaternion).add(torso.position)
   for(let i=0;i<2;i++){
    const side=i===0?-1:1,swing=Math.sin(phase+i*Math.PI)
    legs[i].rotation.x=swing*.53*gait+.17*airBlend
