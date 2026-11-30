@@ -23,10 +23,19 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
  const head=part(new THREE.SphereGeometry(.40,32,24),rig,0,4,0)
  const eye=part(new THREE.SphereGeometry(.075,24,16),head,0,.025,-.397)
  eye.scale.set(1,1,.3);eye.material=new THREE.MeshStandardMaterial({color:0x080b0b,roughness:.7})
+ // Dense rings along the entire limb are required for smooth knee deformation.
+ function legGeometry(){
+  const profile=[],radius=.21,halfStraight=.735,extent=halfStraight+radius
+  for(let i=0;i<=96;i++){
+   const y=-extent+2*extent*i/96,cap=Math.max(0,Math.abs(y)-halfStraight)
+   profile.push(new THREE.Vector2(Math.sqrt(Math.max(0,radius*radius-cap*cap)),y))
+  }
+  return new THREE.LatheGeometry(profile,32)
+ }
  const arms=[],legs=[],legMeshes=[]
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.83,3.19,0);rig.add(arm);part(new THREE.CapsuleGeometry(.16,1.08,8,20),arm,0,-.54,0);arms.push(arm)
-  const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);const legMesh=part(new THREE.CapsuleGeometry(.21,1.47,12,24),leg,0,-1.015,0);legMesh.userData.rest=Float32Array.from(legMesh.geometry.attributes.position.array);legMeshes.push(legMesh);legs.push(leg)
+  const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);const legMesh=part(legGeometry(),leg,0,-1.015,0);legMesh.userData.rest=Float32Array.from(legMesh.geometry.attributes.position.array);legMeshes.push(legMesh);legs.push(leg)
  }
  let phase=0,airBlend=0,gaitBlend=0,crouchBlend=0
  return {group,head,get phase(){return phase},update(dt,speed,airborne,syncedPhase,crouching=false){
@@ -50,16 +59,20 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
    const upperAngle=Math.atan2(-kneeZ,-kneeY)
    const lowerAngle=Math.atan2(-(dz-kneeZ),dy+kneeY)
    const mesh=legMeshes[i],pos=mesh.geometry.attributes.position,rest=mesh.userData.rest
-   for(let j=0;j<pos.count;j++){
-    const x=rest[j*3],y=rest[j*3+1]-1.015,z=rest[j*3+2]
-    const t=-y/1.75
-    let cy,cz
-    if(t<.5){cy=kneeY*t*2;cz=kneeZ*t*2}
-    else {cy=kneeY+(-dy-kneeY)*(t-.5)*2;cz=kneeZ+(dz-kneeZ)*(t-.5)*2}
-    const mix=THREE.MathUtils.smoothstep(t,.40,.60),angle=THREE.MathUtils.lerp(upperAngle,lowerAngle,mix)
-    pos.setXYZ(j,x,cy-z*Math.sin(angle)+1.015,cz+z*Math.cos(angle))
+   function center(t){
+    const u=THREE.MathUtils.smoothstep(t,.37,.63)
+    const uy=kneeY*t*2,uz=kneeZ*t*2
+    const ly=kneeY+(-dy-kneeY)*(t-.5)*2,lz=kneeZ+(dz-kneeZ)*(t-.5)*2
+    return [THREE.MathUtils.lerp(uy,ly,u),THREE.MathUtils.lerp(uz,lz,u)]
    }
-   pos.needsUpdate=true;mesh.geometry.computeVertexNormals()
+   for(let j=0;j<pos.count;j++){
+    const x=rest[j*3],y=rest[j*3+1]-1.015,z=rest[j*3+2],t=-y/1.75
+    const [cy,cz]=center(t),before=center(t-.0005),after=center(t+.0005)
+    const ty=after[0]-before[0],tz=after[1]-before[1],length=Math.hypot(ty,tz)||1
+    // Cross-sections remain perpendicular to the smoothed centerline.
+    pos.setXYZ(j,x,cy+z*tz/length+1.015,cz-z*ty/length)
+   }
+   pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()
   }
   airBlend+=((airborne?1:0)-airBlend)*smooth
   gaitBlend+=(Math.min(1,Math.max(0,speed)/3)-gaitBlend)*smooth
