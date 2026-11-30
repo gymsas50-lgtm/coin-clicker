@@ -587,3 +587,7 @@ Rock dust lifetime 30 seconds, visible opacity sustained to 18s then smooth fade
 ## v3.2.7
 
 Rock dust wind now follows inward wall normal with slight tangential drift instead of fixed world direction. Particle centers constrained within arena; rise and 30-second life retained.
+
+## v3.2.8
+
+Rock smoke disperses into independently diverging puffs, stretches horizontally and loses density with age instead of remaining a compact floating ball. Inward wind, rise and 30-second expiry retained.
