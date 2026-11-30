@@ -575,3 +575,7 @@ Rock dust puff size increased 2.5x while keeping irregular directional plumes, b
 ## v3.2.4
 
 Rock dust lifetime extended from 4.2 to 8 seconds with existing gradual fade. Ground dust unchanged.
+
+## v3.2.5
+
+Rock dust rises after initial burst and drifts slowly across map in shared wind direction with gentle turbulent sway. Eight-second lifetime and ground smoke unchanged.
