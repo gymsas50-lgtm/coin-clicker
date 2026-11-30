@@ -17,13 +17,13 @@ for(const side of [-1,1])box(side*4.25,0,-13,.35,.16,120,0x777777)
 // A continuous perimeter, with vehicle and pedestrian openings at the front.
 box(-20,0,-10,30,4.2,.8,0x717171)
 box(6,0,-10,1.8,4.2,.8,0x717171)
-box(24.4,0,-10,23.2,4.2,.8,0x717171)
-box(10,3,-10,5.7,1.2,.8,0x717171)
+box(22.6,0,-10,26.8,4.2,.8,0x717171)
+box(8.15,3,-10,2.1,1.2,.8,0x717171)
 box(-35,0,13,.8,4.2,46,0x656565)
 box(36,0,13,.8,4.2,46,0x656565)
 box(.5,0,36,71,4.2,.8,0x656565)
 // Taller gate pillars and two solid framed leaves.
-for(const x of [-5,5,7.1,12.8]){
+for(const x of [-5,5,7.1,9.2]){
  box(x,0,-10,.65,4.65,1.05,0x858585)
  box(x,4.65,-10,.85,.18,1.25,0x999999)
 }
@@ -33,9 +33,9 @@ for(const x of [-2.45,2.45]){
  for(let dx=-2.3;dx<=2.3;dx+=.46)box(x+dx,.18,-9.86,.035,3.65,.055,0x565656,false)
 }
 // Closed pedestrian door, distinct from the main vehicle gate.
-box(9.95,.03,-10,4.9,2.94,.16,0x4c4c4c)
-box(8.95,.03,-9.83,.07,2.94,.08,0x7c7c7c,false)
-box(9.45,1.12,-9.70,.28,.06,.08,0xb4b4b4,false)
+box(8.15,.03,-10,1.45,2.94,.16,0x4c4c4c)
+box(7.48,.03,-9.83,.07,2.94,.08,0x7c7c7c,false)
+box(8.63,1.12,-9.70,.28,.06,.08,0xb4b4b4,false)
 // Interior guardhouse, open side entrance and genuine window gaps.
 box(8.4,0,-3.1,4.4,.16,4.6,0x777777)
 box(8.4,.16,-5.35,4.4,3.1,.18,0x666666)
