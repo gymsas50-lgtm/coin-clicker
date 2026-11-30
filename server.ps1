@@ -51,12 +51,11 @@ function Update-Site {
 }
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://+:$port/")
-$players = @{}
 try { $listener.Start() } catch {
     Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
-Write-Host 'LAN: friends open http://YOUR-PC-IP:8080 in their browser. Allow PRIVATE networks in Windows Firewall.'
+Write-Host 'Single-player mode. Click the game to capture the mouse.'
 Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { Write-Host ("LAN URL: http://" + $_.IPAddress + ":$port/") }
 Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
 if ($env:SITE_STARTED -ne '1') { Start-Process "http://localhost:$port/" }
@@ -71,38 +70,7 @@ try {
                 $route = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
                 $context.Response.Headers['Cache-Control'] = 'no-store'
                 $context.Response.Headers['X-Content-Type-Options'] = 'nosniff'
-                if ($route -eq '/__presence') {
-                    $id = [string]$context.Request.QueryString['id']
-                    if ($players.ContainsKey($id)) {
-                        if ($context.Request.QueryString['leave'] -eq '1') { $players.Remove($id) }
-                        else { $players[$id]['away'] = ($context.Request.QueryString['away'] -eq '1'); $players[$id]['seen'] = [DateTime]::UtcNow }
-                    }
-                    $body = [Text.Encoding]::UTF8.GetBytes('{}')
-                    $context.Response.ContentType = 'application/json'
-                } elseif ($route -eq '/__players') {
-                    $q = $context.Request.QueryString
-                    $id = [string]$q['id']
-                    if ($id -notmatch '^[a-zA-Z0-9-]{8,64}$') { throw 'Invalid player ID' }
-                    $values = @{}
-                    foreach ($key in @('x','y','z','yaw')) {
-                        $v = 0.0
-                        if (![double]::TryParse($q[$key], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v) -or [Math]::Abs($v) -gt 10000) { throw 'Invalid position' }
-                        $values[$key] = $v
-                    }
-                    foreach ($key in @('t','phase','speed','air','pitch','crouch')) {
-                        $v = 0.0
-                        if ([double]::TryParse($q[$key], [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -and ![double]::IsNaN($v) -and ![double]::IsInfinity($v)) { $values[$key]=$v }
-                    }
-                    $values['away'] = ($q['away'] -eq '1')
-                    $values['id'] = $id
-                    $values['seen'] = [DateTime]::UtcNow
-                    $players[$id] = $values
-                    foreach ($old in @($players.Keys)) { if (([DateTime]::UtcNow - $players[$old].seen).TotalSeconds -gt $(if ($players[$old].away) { 86400 } else { 60 })) { $players.Remove($old) } }
-                    $others = @($players.Values | Where-Object { $_.id -ne $id } | ForEach-Object { @{ id=$_.id; x=$_.x; y=$_.y; z=$_.z; yaw=$_.yaw; pitch=$_.pitch; t=$_.t; phase=$_.phase; speed=$_.speed; air=$_.air; crouch=$_.crouch } })
-                    $json = ConvertTo-Json -InputObject @{ players=$others } -Compress -Depth 4
-                    $body = [Text.Encoding]::UTF8.GetBytes($json)
-                    $context.Response.ContentType = 'application/json; charset=utf-8'
-                } elseif ($route -eq '/__version') {
+                if ($route -eq '/__version') {
                     $body = [Text.Encoding]::UTF8.GetBytes('{"revision":"' + $revision + '"}')
                     $context.Response.ContentType = 'application/json; charset=utf-8'
                 } else {
