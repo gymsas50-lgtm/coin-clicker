@@ -1,8 +1,8 @@
 {
   "name": "kiker-minecraft-bot",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Kiker: idle Minecraft Java 1.21.1 LAN bot",
+  "description": "Kiker: trainable neural Minecraft crafting agent",
   "scripts": {
     "start": "node bot.js"
   },
@@ -12,6 +12,7 @@
   "dependencies": {
     "mineflayer": "4.39.0",
     "prismarine-viewer": "1.33.0",
-    "mineflayer-pathfinder": "2.4.5"
+    "mineflayer-pathfinder": "2.4.5",
+    "minecraft-data": "3.119.0"
   }
 }

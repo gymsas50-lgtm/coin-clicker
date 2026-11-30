@@ -8,15 +8,27 @@ async function main () {
   if (!/^\d+$/.test(answer.trim())) throw new Error('Port must be a number from 1 to 65535.')
   const port = Number(answer.trim())
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Port must be a number from 1 to 65535.')
+  console.log('Kiker version:', require('./package.json').version)
   const mineflayer = require('mineflayer')
   console.log(`Connecting Kiker to 127.0.0.1:${port}, Minecraft Java 1.21.1...`)
   const bot = mineflayer.createBot({
     host: '127.0.0.1', port, username: 'Kiker', auth: 'offline',
     version: '1.21.1', hideErrors: false
   })
-  let vision
+  let vision, trainer, controls
   bot.once('spawn', () => {
     require('./navigation').startNavigation(bot)
+    trainer = require('./neural-training').startNeuralTraining(bot)
+    controls = require('node:readline').createInterface({ input: process.stdin, output: process.stdout })
+    controls.on('line', line => {
+      const [command, goal] = line.trim().split(/\s+/)
+      if (command === 'train') trainer.train(goal || 'crafting_table')
+      else if (command === 'stop') trainer.stop('user')
+      else if (command === 'status') console.log(JSON.stringify(trainer.status, null, 2))
+      else console.log('Commands: train [item_name], stop, status. Use train only in a new disposable world.')
+    })
+    controls.on('SIGINT', () => process.emit('SIGINT'))
+    console.log('Neural controls: train = start crafting_table task; stop = halt; status = progress. Training is OFF until train.')
     try {
       require('prismarine-viewer').mineflayer(bot, { firstPerson: true, viewDistance: 4, port: { port: 3007, host: '127.0.0.1' } })
       vision = require('./vision').startVision(bot)
@@ -24,7 +36,7 @@ async function main () {
   })
   bot.on('spawn', () => {
     bot.clearControlStates()
-    console.log('Kiker spawned. Blaze rod right-click navigation enabled via Kiker Bridge. No learning or attacks.')
+    console.log('Kiker spawned. Blaze rod right-click navigation enabled via Kiker Bridge. Neural training starts only with console command train. No attacks.')
     console.log('Keep this window open. Press Ctrl+C to disconnect.')
   })
   bot.on('kicked', reason => {
@@ -35,11 +47,12 @@ async function main () {
     if (err.code === 'ECONNREFUSED') console.error('Open your world to LAN and enter its current port.')
     process.exitCode = 1
   })
-  bot.on('end', reason => { if (vision) vision.stop(); console.log('Disconnected:', reason) })
+  bot.on('end', reason => { if (vision) vision.stop(); if (controls) controls.close(); console.log('Disconnected:', reason) })
   let stopping = false
   process.on('SIGINT', () => {
     if (stopping) return process.exit(0)
     stopping = true
+    if (trainer) trainer.stop('shutdown')
     bot.quit('Kiker stopped')
     setTimeout(() => process.exit(0), 1200).unref()
   })

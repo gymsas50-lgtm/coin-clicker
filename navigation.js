@@ -46,11 +46,13 @@ function startNavigation (bot) {
     for (const p of nodes) { const item = `${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)};`; if (message.length + item.length > 245) break; message += item }
     if (nodes.length && bridgeRoutes) { sendRoute(message); nav.routeSentAt = new Date().toISOString(); nav.routePointsSent = nodes.length }
   }
+  bot.on('neural_training_start', () => { episode = null; selected = null; route = []; nav.route = []; nav.target = null; bot.pathfinder.setGoal(null); sendRoute('clear') })
   bot.on('messagestr', (message, position) => {
     if (position !== 'system') return
     if (message === '[KIKER_BRIDGE_V2]') { bridgeRoutes = true; nav.bridgeRoutes = true; console.log('Bridge confirmed: route particles supported.'); return }
     const match = /^\[KIKER_PATH_V1\] (-?\d+) (-?\d+) (-?\d+)$/.exec(message)
     if (!match) return
+    if (bot.neuralState?.busy) { console.log('Training active. Type stop before setting a wand target.'); return }
     const [x, y, z] = match.slice(1).map(Number)
     if (![x, y, z].every(Number.isSafeInteger) || Math.abs(x) > 30000000 || Math.abs(z) > 30000000 || y < -64 || y > 319) return
     const point = bot.entity.position.clone().set(x, y, z)
