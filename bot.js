@@ -16,6 +16,7 @@ async function main () {
   })
   let vision
   bot.once('spawn', () => {
+    require('./navigation').startNavigation(bot)
     try {
       require('prismarine-viewer').mineflayer(bot, { firstPerson: true, viewDistance: 4, port: { port: 3007, host: '127.0.0.1' } })
       vision = require('./vision').startVision(bot)
@@ -23,7 +24,7 @@ async function main () {
   })
   bot.on('spawn', () => {
     bot.clearControlStates()
-    console.log('Kiker spawned. No movement, attacks, chat or learning enabled.')
+    console.log('Kiker spawned. Blaze rod right-click navigation enabled via Kiker Bridge. No learning or attacks.')
     console.log('Keep this window open. Press Ctrl+C to disconnect.')
   })
   bot.on('kicked', reason => {

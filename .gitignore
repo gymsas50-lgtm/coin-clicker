@@ -2,3 +2,5 @@ node_modules/
 .installed-lock
 *.log
 .next-launch.ps1
+bridge/.gradle/
+bridge/build/
