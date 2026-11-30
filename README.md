@@ -603,3 +603,7 @@ Added separate 240ms wall impact needle bursts: fast eased extension and smooth 
 ## v3.3.1
 
 Wall impact spikes thickened 3.6x, lengthened roughly 2x, brightened and kept visible for 420ms with brief opacity hold before fade. Render after dust with normal depth occlusion.
+
+## v3.3.2
+
+Replaced solid bright impact cones with tapered jets of irregular grey dust puffs. Fast radial extension, widening and smooth 550ms dissolution; long rock smoke unchanged.

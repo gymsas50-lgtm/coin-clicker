@@ -1,6 +1,6 @@
 {
   "name": "empty-drive",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "private": true,
   "description": "Third-person multiplayer aura world with nickname sessions",
   "scripts": {
