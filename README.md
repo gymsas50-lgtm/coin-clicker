@@ -555,3 +555,7 @@ Restore aura gain on successful non-finisher bat hits, including jump starter. S
 ## v3.1.9
 
 Bat finisher at >=5 aura stacks launches at speed70–100 with no initial vertical impulse and a shared 0.65s straight-flight interval before gravity resumes. Lower-charge finishers and starter unaffected.
+
+## v3.2.0
+
+Straight-flight ragdolls now suppress gravity and net vertical drift during straightFlight interval, with rendered torso altitude anchored to replicated launch height. Restore gravity after interval. Fixes visual body dropping below otherwise horizontal replicated root.

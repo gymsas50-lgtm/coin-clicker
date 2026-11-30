@@ -10,6 +10,9 @@ export function createRagdoll(model){
  function reset(){model.userData.dashStrikeTrail=false;model.userData.perfectDashTrail=false;settledAt=null;recoveryStart=null;stuckRoot=null;wallPending=null;model.userData.wallStuck=false;for(const[name,part]of Object.entries(parts)){part.position.set(...canonical[name]);part.rotation.set(0,0,0);part.userData.baseAngle=0;}model.userData.ragdollActive=false;model.userData.recovering=false;recoveryPoses=null;recoveryProgress=0;world=null;bodies=null;active=false;accumulator=0;}
  function physicsStep(hit){
   if(settled)return;
+  const straight=!!hit.straightFlight&&simulatedSteps/240<hit.straightFlight;
+  world.gravity.y=straight?0:-28;
+  if(straight){let mass=0,vy=0;for(const body of Object.values(bodies)){mass+=body.mass;vy+=body.velocity.y*body.mass;}if(mass>0)for(const body of Object.values(bodies))body.velocity.y-=vy/mass;}
   world.step(1/240);
   // Brake the whole articulated body once the torso/head lands, not when a
   // dangling foot briefly brushes the floor during takeoff.
@@ -79,6 +82,7 @@ export function createRagdoll(model){
   // Individual bodies retain all relative motion, collisions and angular momentum.
   // Otherwise free rigid-body drag and server analytic drag land in different places.
   if(!stuckRoot&&(!hit.dead||now<hit.start+5000)){let mass=0,cx=0,cz=0;for(const[name,body]of Object.entries(bodies)){if(name===hit.severPart||(hit.severAll&&name!=='Torso'))continue;mass+=body.mass;cx+=body.position.x*body.mass;cz+=body.position.z*body.mass;}const dx=model.position.x-cx/mass,dz=model.position.z-cz/mass;for(const[name,body]of Object.entries(bodies)){if(name===hit.severPart||(hit.severAll&&name!=='Torso'))continue;body.position.x+=dx;body.position.z+=dz;body.previousPosition.x+=dx;body.previousPosition.z+=dz;body.interpolatedPosition.x+=dx;body.interpolatedPosition.z+=dz;body.aabbNeedsUpdate=true;}}
+  if(!stuckRoot&&hit.straightFlight&&now<hit.start+hit.straightFlight*1000){const dy=model.position.y+1.08-bodies.Torso.position.y;for(const body of Object.values(bodies)){body.position.y+=dy;body.previousPosition.y+=dy;body.interpolatedPosition.y+=dy;body.aabbNeedsUpdate=true;}}
   for(const[name,body]of Object.entries(bodies)){const part=parts[name];worldPosition.set(body.position.x,body.position.y,body.position.z).sub(model.position).applyQuaternion(inverse);worldRotation.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);part.position.copy(worldPosition);part.quaternion.copy(inverse).multiply(worldRotation);}
   return true;
  },reset,get physics(){return world;},get bodies(){return bodies;}};
