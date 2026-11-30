@@ -27,8 +27,8 @@ const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.v
 let thirdPerson=false
 const cameraObstacles=scene.children.filter(o=>o.isMesh && o!==localAvatar.group)
 const cameraRay=new THREE.Raycaster()
-const player={x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false};const radius=.32,height=1.8,eye=1.62,keys=new Set();let yaw=0,pitch=0,locked=false,accumulator=0,last=performance.now()
-function reset(){Object.assign(player,{x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;keys.clear()}
+const player={x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false};const radius=.32,height=1.8,eye=1.62,keys=new Set();let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
+function reset(){Object.assign(player,{x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 function moveAxis(axis,delta){player[axis]+=delta;for(const b of solids){if(!overlap(b))continue;if(axis==='x'){player.x=delta>0?b.minX-radius:b.maxX+radius;player.vx=0}if(axis==='z'){player.z=delta>0?b.minZ-radius:b.maxZ+radius;player.vz=0}if(axis==='y'){if(delta<0){player.y=b.maxY;player.grounded=true}else player.y=b.minY-height;player.vy=0}}}
 function tick(dt){let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));const len=Math.hypot(x,z)||1;x/=len;z/=len;const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4;const tx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*speed,tz=(-Math.sin(yaw)*x+Math.cos(yaw)*z)*speed;const blend=1-Math.exp(-(player.grounded?16:5)*dt);player.vx+=(tx-player.vx)*blend;player.vz+=(tz-player.vz)*blend;if(keys.has('Space')&&player.grounded){player.vy=7;player.grounded=false;keys.delete('Space')}player.vy-=20*dt;player.grounded=false;moveAxis('x',player.vx*dt);moveAxis('z',player.vz*dt);moveAxis('y',player.vy*dt);if(player.y < -15)reset()}
@@ -38,7 +38,17 @@ document.addEventListener('pointerlockerror',()=>{message.textContent='Mouse cap
 document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
 addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);localAvatar.group.rotation.y=yaw
+// Head leads; torso follows using frame-rate-independent angular smoothing.
+const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
+function followBody(current,target,dt,speed){
+ const rate=speed>.2?7:4.5
+ let next=current+angleDelta(target,current)*(1-Math.exp(-rate*dt))
+ const remaining=angleDelta(target,next),limit=Math.PI*65/180
+ if(Math.abs(remaining)>limit)next=target-Math.sign(remaining)*limit
+ return next
+}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz));localAvatar.group.rotation.y=bodyYaw
+localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw)
 localAvatar.head.rotation.x=pitch
 localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded)
 if(thirdPerson){
@@ -55,7 +65,9 @@ for(const peer of peers.values()){
  const left=snapshots[0],right=snapshots[1]||left
  const alpha=left===right?0:THREE.MathUtils.clamp((renderTime-left.t)/Math.max(1,right.t-left.t),0,1)
  peer.group.position.lerpVectors(left.position,right.position,alpha)
- peer.group.rotation.y=left.yaw+Math.atan2(Math.sin(right.yaw-left.yaw),Math.cos(right.yaw-left.yaw))*alpha
+ const lookYaw=left.yaw+angleDelta(right.yaw,left.yaw)*alpha
+ peer.group.rotation.y=followBody(peer.group.rotation.y,lookYaw,dt,THREE.MathUtils.lerp(left.speed,right.speed,alpha))
+ peer.avatar.head.rotation.y=angleDelta(lookYaw,peer.group.rotation.y)
  const stale=performance.now()-peer.received>500
  peer.avatar.head.rotation.x=THREE.MathUtils.lerp(left.pitch,right.pitch,alpha)
  const pose=alpha<.5?left:right
