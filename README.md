@@ -595,3 +595,7 @@ Rock smoke disperses into independently diverging puffs, stretches horizontally 
 ## v3.2.9
 
 Removed needle-like rock smoke stretching: near-equal puff axes, slower diffusion and time-based gentle rotation instead of frame-accumulated spin. Retains irregular texture, inward drift and 30-second fade.
+
+## v3.3.0
+
+Added separate 240ms wall impact needle bursts: fast eased extension and smooth opacity decay, oriented inward from wall, strength-scaled, capped and debounced. Long-lived rock dust unchanged.
