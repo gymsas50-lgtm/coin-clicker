@@ -8,3 +8,5 @@ local-settings.json
 .mod-cache/
 .mod-backups/
 learning-score.json
+route-experience.json
+route-experience.json.tmp
