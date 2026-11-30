@@ -583,3 +583,7 @@ Rock dust rises after initial burst and drifts slowly across map in shared wind 
 ## v3.2.6
 
 Rock dust lifetime 30 seconds, visible opacity sustained to 18s then smooth fade. Increased vertical rise to 1.15 units/s and wind drift to (1.4,0,0.65) units/s for clearly visible cloud transport. Ground dust unchanged.
+
+## v3.2.7
+
+Rock dust wind now follows inward wall normal with slight tangential drift instead of fixed world direction. Particle centers constrained within arena; rise and 30-second life retained.
