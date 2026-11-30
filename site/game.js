@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js'
+import { createAvatar } from './avatar.js'
 const message = document.querySelector('#message')
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { message.textContent='WebGL is unavailable. Enable hardware acceleration and try a desktop browser.'; throw Error('WebGL unavailable') }
@@ -22,6 +23,10 @@ box(0,.013,5,3,.02,3,0xc8ff73,false)
 // Typographic landmarks, generated locally without fonts or network requests.
 function sign(text,x,y,z){const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#d9e5d7';ctx.font='bold 155px Arial';ctx.textAlign='center';ctx.fillText(text,512,185);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);scene.add(m)}
 sign('FIELD / 01',0,5,-35.45)
+const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
+let thirdPerson=false
+const cameraObstacles=scene.children.filter(o=>o.isMesh && o!==localAvatar.group)
+const cameraRay=new THREE.Raycaster()
 const player={x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false};const radius=.32,height=1.8,eye=1.62,keys=new Set();let yaw=0,pitch=0,locked=false,accumulator=0,last=performance.now()
 function reset(){Object.assign(player,{x:0,y:0,z:8,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
@@ -31,9 +36,24 @@ renderer.domElement.onclick=async()=>{message.textContent='';try{if(!renderer.do
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0;document.querySelector('#capture').hidden=locked})
 document.addEventListener('pointerlockerror',()=>{message.textContent='Mouse capture failed. Click to try again in a regular browser tab.'})
 document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
-addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset()});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
+addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);document.querySelector('#speed').textContent=Math.hypot(player.vx,player.vz).toFixed(1);document.querySelector('#state').textContent=!locked?'PAUSED':!player.grounded?'AIRBORNE':Math.hypot(player.vx,player.vz)>.2?'MOVING':'GROUNDED'}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);localAvatar.group.rotation.y=yaw
+localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded)
+if(thirdPerson){
+ const origin=new THREE.Vector3(player.x,player.y+1.35,player.z)
+ const offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
+ cameraRay.set(origin,offset.clone().normalize());cameraRay.far=offset.length()
+ const hits=cameraRay.intersectObjects(cameraObstacles,false)
+ if(hits.length)offset.setLength(Math.max(.15,hits[0].distance-.18))
+ camera.position.copy(origin).add(offset);camera.lookAt(origin)
+}
+for(const peer of peers.values()){
+ const a=1-Math.exp(-dt*15);peer.group.position.lerp(peer.target,a)
+ peer.group.rotation.y+=Math.atan2(Math.sin(peer.yaw-peer.group.rotation.y),Math.cos(peer.yaw-peer.group.rotation.y))*a
+ peer.avatar.update(dt,performance.now()-peer.received<400?peer.speed:0,peer.airborne&&performance.now()-peer.received<400)
+}
+renderer.render(scene,camera);document.querySelector('#speed').textContent=Math.hypot(player.vx,player.vz).toFixed(1);document.querySelector('#state').textContent=!locked?'PAUSED':!player.grounded?'AIRBORNE':Math.hypot(player.vx,player.vz)>.2?'MOVING':'GROUNDED'}
 reset();requestAnimationFrame(frame)
 
 // Lightweight LAN synchronization: one shared PowerShell host, anonymous session IDs.
@@ -52,16 +72,16 @@ setInterval(async () => {
       seen.add(p.id)
       let peer = peers.get(p.id)
       if (!peer) {
-        const group = new THREE.Group()
-        const mat = new THREE.MeshStandardMaterial({color:0xc8ff73,roughness:.65})
-        const body = new THREE.Mesh(new THREE.BoxGeometry(.55,1.15,.35),mat);body.position.y=.85;body.castShadow=true;group.add(body)
-        const head = new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.4),mat);head.position.y=1.6;head.castShadow=true;group.add(head)
-        const face = new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.025),new THREE.MeshStandardMaterial({color:0x14232b}));face.position.set(0,1.64,-.215);group.add(face)
-        scene.add(group);peer={group};peers.set(p.id,peer)
+        const avatar=createAvatar(),group=avatar.group
+        scene.add(group);group.position.set(p.x,p.y,p.z)
+        peer={group,avatar,target:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,speed:0,airborne:false,received:performance.now()};peers.set(p.id,peer)
       }
-      peer.group.position.set(p.x,p.y,p.z);peer.group.rotation.y=p.yaw
+      const now=performance.now(),elapsed=Math.max(.05,(now-peer.received)/1000)
+      peer.speed=Math.min(8,Math.hypot(p.x-peer.target.x,p.z-peer.target.z)/elapsed)
+      peer.airborne=Math.abs(p.y-peer.target.y)>.025
+      peer.target.set(p.x,p.y,p.z);peer.yaw=p.yaw;peer.received=now
     }
-    for (const [id,p] of peers) if (!seen.has(id)) {scene.remove(p.group);p.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});peers.delete(id)}
+    for (const [id,p] of peers) if (!seen.has(id)) {scene.remove(p.group);p.avatar.dispose();peers.delete(id)}
     document.querySelector('.badge').innerHTML='<i></i> LAN · '+(peers.size+1)+' ONLINE'
   } catch {} finally {syncing=false}
 },100)
