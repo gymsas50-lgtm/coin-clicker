@@ -623,3 +623,7 @@ Smoke jet particles no longer disappear as a separate one-second flash: fast ini
 ## v3.3.6
 
 F while airborne with bat launches target in a very high ballistic arc: vertical40, forward18 (~28.6 extra height). Separate from normal LMB lift/finisher combo, no aura spending/scaling, bat swing retained instead of kick.
+
+## v3.3.7
+
+Airborne F bat huge-arc launch now rolls 10% on successful target hit. Otherwise uses ordinary bat jump launcher; no miss/no-damage penalty. Roll is server-side.
