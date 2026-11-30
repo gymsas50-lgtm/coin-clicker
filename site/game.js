@@ -39,11 +39,13 @@ box(8.63,1.12,-9.70,.28,.06,.08,0xb4b4b4,false)
 // Stark white practical lights in a foggy, desaturated night.
 function lamp(x,z){
  box(x,0,z,.13,5,.13,0x545454)
- box(x,4.95,z+.55,.12,.12,1.2,0x777777)
- const fixture=box(x,4.82,z+1,.55,.10,.4,0xaaaaaa,false)
+ const towardRoad=x<0?1:-1
+ const lampX=x+towardRoad*1.65
+ box(x+towardRoad*.85,4.95,z,1.8,.12,.12,0x777777)
+ const fixture=box(lampX,4.82,z,.65,.10,.42,0xaaaaaa,false)
  fixture.material.emissive.setHex(0xffffff);fixture.material.emissiveIntensity=2
  const spot=new THREE.SpotLight(0xffffff,85,23,.85,.65,1.5)
- spot.position.set(x,4.8,z+1);spot.target.position.set(x,0,z+5);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.normalBias=.025;scene.add(spot,spot.target)
+ spot.position.set(lampX,4.8,z);spot.target.position.set(0,0,z);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.normalBias=.025;scene.add(spot,spot.target)
 }
 lamp(-6,-7);lamp(13,-7)
 // Distant unlit masses behind the gate, disappearing into fog.
