@@ -547,3 +547,7 @@ Corrected bat finisher direction to forward (speed48+2 per aura stack), small li
 ## v3.1.7
 
 Non-finisher bat attacks neither gain nor consume aura and use zero aura damage/launch scaling. Only airborne bat combo finisher scales with stored aura and consumes it on successful hit. Unarmed charge rules unchanged.
+
+## v3.1.8
+
+Restore aura gain on successful non-finisher bat hits, including jump starter. Starter still has no aura-dependent damage/launch and never spends charge. Finisher scales with and consumes stored charge.
