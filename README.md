@@ -607,3 +607,7 @@ Wall impact spikes thickened 3.6x, lengthened roughly 2x, brightened and kept vi
 ## v3.3.2
 
 Replaced solid bright impact cones with tapered jets of irregular grey dust puffs. Fast radial extension, widening and smooth 550ms dissolution; long rock smoke unchanged.
+
+## v3.3.3
+
+Smoke impact jets enlarged and brightened, render after long smoke, burst outward in 140ms then continue drifting while dissolving over one second. No solid spikes or additive glow.
