@@ -539,3 +539,7 @@ Bat combo finisher launches horizontally with no upward velocity and a 0.45s str
 ## v3.1.5
 
 Bat second-hit finisher now launches vertically upward (vy26+0.8 per aura stack), no horizontal velocity. Removed horizontal hover segment; gravity handles eventual descent.
+
+## v3.1.6
+
+Corrected bat finisher direction to forward (speed48+2 per aura stack), small lift4 prevents an immediate downward launch. First jump-hit vertical launcher unchanged.
