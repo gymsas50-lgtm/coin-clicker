@@ -1,21 +1,13 @@
 'use strict'
-const readline = require('node:readline/promises')
-const { stdin, stdout } = require('node:process')
 
 async function main () {
   if (Number(process.versions.node.split('.')[0]) < 22) {
     throw new Error('Install Node.js 22 or newer from https://nodejs.org/')
   }
-  const rl = readline.createInterface({ input: stdin, output: stdout })
-  let port
-  try {
-    const answer = process.argv[2] || await rl.question('Minecraft LAN port: ')
-    if (!/^\d+$/.test(answer.trim())) throw new Error('Port must be a number from 1 to 65535.')
-    port = Number(answer.trim())
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Port must be a number from 1 to 65535.')
-  } finally {
-    rl.close()
-  }
+  const answer = process.argv[2] || '25565'
+  if (!/^\d+$/.test(answer.trim())) throw new Error('Port must be a number from 1 to 65535.')
+  const port = Number(answer.trim())
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Port must be a number from 1 to 65535.')
   const mineflayer = require('mineflayer')
   console.log(`Connecting Kiker to 127.0.0.1:${port}, Minecraft Java 1.21.1...`)
   const bot = mineflayer.createBot({
