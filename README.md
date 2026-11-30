@@ -647,3 +647,7 @@ Aura adds0.25 direct HP damage per consumed/used charge stack, capped+2 at8. Onl
 ## v3.4.2
 
 Reduced health regeneration from4 to1 HP/s. Five-second no-damage delay retained for players and zombies.
+
+## v3.4.3
+
+Health regeneration now restores1 HP per5 seconds (0.2 HP/s), after existing5-second damage-free delay.
