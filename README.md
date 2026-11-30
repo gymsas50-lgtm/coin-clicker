@@ -567,3 +567,7 @@ Q during ragdoll/stun attempts server-rolled 50% escape. Every valid attempt spe
 ## v3.2.2
 
 Rock dust uses irregular procedural multi-lobed cloud texture, smaller stretched puffs, outward wall-normal burst, curved drift and bounded expansion instead of giant radial glow spheres. Reduced rock dust count, varied grey tones; ground effects unchanged.
+
+## v3.2.3
+
+Rock dust puff size increased 2.5x while keeping irregular directional plumes, bounded growth, particle counts and debris sizes unchanged.
