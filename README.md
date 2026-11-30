@@ -619,3 +619,7 @@ Connect smoke impact jets with overlapping puffs from zero distance and shared d
 ## v3.3.5
 
 Smoke jet particles no longer disappear as a separate one-second flash: fast initial jet expansion blends into widening rising inward-drifting dust over the same 30-second smoke lifetime. Lower sustained density and cap eight active bursts.
+
+## v3.3.6
+
+F while airborne with bat launches target in a very high ballistic arc: vertical40, forward18 (~28.6 extra height). Separate from normal LMB lift/finisher combo, no aura spending/scaling, bat swing retained instead of kick.
