@@ -13,8 +13,14 @@ if (Test-Path $revisionFile) { $revision = (Get-Content $revisionFile -Raw).Trim
 function Update-Site {
     $stage = Join-Path $root ('.stage-' + [Guid]::NewGuid().ToString('N'))
     try {
-        $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/$branch" -Headers $headers -TimeoutSec 15
-        $sha = [string]$commit.sha
+        # Public Atom feed avoids the unauthenticated REST API's hourly quota.
+        $feedResponse = Invoke-WebRequest -UseBasicParsing -Uri ("https://github.com/$repo/commits/$branch.atom?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -Headers @{ 'User-Agent' = 'Local-Site-Updater'; 'Cache-Control' = 'no-cache' } -TimeoutSec 10
+        [xml]$feed = $feedResponse.Content
+        $ns = New-Object Xml.XmlNamespaceManager($feed.NameTable)
+        $ns.AddNamespace('a', 'http://www.w3.org/2005/Atom')
+        $entry = $feed.SelectSingleNode('/a:feed/a:entry/a:id', $ns)
+        if (!$entry) { throw 'No commit in update feed' }
+        $sha = ($entry.InnerText -split '/')[-1]
         if ($sha -notmatch '^[a-f0-9]{40}$') { throw 'Invalid revision' }
         if ($sha -eq $script:revision) { return }
         New-Item -ItemType Directory -Path $stage | Out-Null
@@ -76,7 +82,7 @@ try {
                         if ($file.EndsWith('.html', [StringComparison]::OrdinalIgnoreCase)) {
                             $html = [Text.Encoding]::UTF8.GetString($body)
                             # Embedded by server so every future HTML page gets live updates.
-                            $watcher = '<script>(()=>{let v=null;setInterval(async()=>{try{let r=await fetch("/__version",{cache:"no-store"});if(!r.ok)return;let n=(await r.json()).revision;if(v!==null&&v!==n)location.reload();v=n}catch{}},3000)})();</script>'
+                            $watcher = '<script>(()=>{let v=null;setInterval(async()=>{try{let r=await fetch("/__version",{cache:"no-store"});if(!r.ok)return;let n=(await r.json()).revision;if(v!==null&&v!==n)location.reload();v=n}catch{}},1000)})();</script>'
                             $body = [Text.Encoding]::UTF8.GetBytes($html + $watcher.Replace('let v=null', ('let v=' + [char]34 + $revision + [char]34)))
                         }
                     }
@@ -89,7 +95,7 @@ try {
         }
         if ([DateTime]::UtcNow -ge $nextUpdate) {
             Update-Site
-            $nextUpdate = [DateTime]::UtcNow.AddSeconds(60)
+            $nextUpdate = [DateTime]::UtcNow.AddSeconds(5)
         }
     }
 } finally { $listener.Stop(); $listener.Close() }
