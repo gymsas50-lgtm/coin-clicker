@@ -611,3 +611,7 @@ Replaced solid bright impact cones with tapered jets of irregular grey dust puff
 ## v3.3.3
 
 Smoke impact jets enlarged and brightened, render after long smoke, burst outward in 140ms then continue drifting while dissolving over one second. No solid spikes or additive glow.
+
+## v3.3.4
+
+Connect smoke impact jets with overlapping puffs from zero distance and shared dense central cloud. Removed uniform outward offset that detached every strand from its origin.
