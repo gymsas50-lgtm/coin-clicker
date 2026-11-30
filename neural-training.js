@@ -23,13 +23,13 @@ function startNeuralTraining (bot) {
   function safeBlock (block) {
     if (!block?.diggable || block.hardness < 0 || block.hardness > 3 || block.boundingBox !== 'block') return false
     if (/bedrock|lava|water|fire|chest|barrel|furnace|spawner|tnt|command|portal|sand$|gravel$|anvil|sculk/.test(block.name)) return false
-    if (block.position.y < Math.floor(bot.entity.position.y)) return false // never dig support underneath feet
+    if (block.position && bot.entity?.position && block.position.y < Math.floor(bot.entity.position.y)) return false // never dig support underneath feet
     return true
   }
   function candidates (distances, goalId) {
     const all = [], counts = inventoryCounts(bot)
     const positions = bot.findBlocks({ matching: block => safeBlock(block), maxDistance: 20, count: 96 })
-    const blocks = positions.map(p => bot.blockAt(p)).filter(safeBlock).map(block => {
+    const blocks = positions.map(p => bot.blockAt(p)).filter(block => block?.position && safeBlock(block)).map(block => {
       const drops = data.blocks[block.type]?.drops || []
       const itemId = [...drops].sort((a, b) => (distances.get(a) ?? 100) - (distances.get(b) ?? 100))[0]
       return { kind: 'mine', name: block.name, itemId, position: block.position, hardness: block.hardness, relevance: distances.get(itemId) ?? 100 }
@@ -84,6 +84,7 @@ function startNeuralTraining (bot) {
   }
   async function train (goalName = 'crafting_table') {
     if (running || status.busy) { console.log('Training is already running or stopping.'); return }
+    if (!bot.entity?.position || !bot.blockAt(bot.entity.position.offset(0, -1, 0))) { console.log('World is not loaded yet. Wait a few seconds and type train again.'); return }
     const goal = data.itemsByName[goalName.replace(/^minecraft:/, '')]
     if (!goal) { console.log('Unknown item:', goalName); return }
     if ((inventoryCounts(bot).get(goal.id) || 0) > 0) { console.log('Goal already in inventory. Remove it before a new episode.'); return }
@@ -120,7 +121,7 @@ function startNeuralTraining (bot) {
       }
       agent.episodes++; status.episodes = agent.episodes; status.successes = agent.successes
       status.result ||= running ? 'episode_limit' : 'stopped'
-    } catch (err) { status.result = 'error'; status.lastError = err.message; console.error('Training error:', err.message) } finally {
+    } catch (err) { status.result = 'error'; status.lastError = err.message; console.error('Training error:', err.stack || err.message) } finally {
       activeTransition = null; running = false; status.running = false; status.busy = false; cancelActions(); save()
       console.log('Episode ended:', status.result, 'Total reward:', totalReward.toFixed(2))
     }
