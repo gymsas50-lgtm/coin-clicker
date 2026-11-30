@@ -1,2 +1,0 @@
-import * as THREE from 'three';
-export function smoothArmPose(avatar,dt){for(const name of ['Left Arm','Right Arm']){const arm=avatar.getObjectByName(name);if(!arm)continue;let state=arm.userData.renderPose;if(!state||avatar.userData.ragdollActive||avatar.userData.hasBat){arm.userData.renderPose={p:arm.position.clone(),q:arm.quaternion.clone()};continue;}const blend=1-Math.exp(-18*Math.min(.1,dt));state.p.lerp(arm.position,blend);state.q.slerp(arm.quaternion,blend);arm.position.copy(state.p);arm.quaternion.copy(state.q);}}

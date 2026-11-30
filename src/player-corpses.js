@@ -1,7 +1,0 @@
-import * as THREE from 'three';
-export function createPlayerCorpses(scene){
- const deaths=new Map(),corpses=[],parts=['Torso','Head','Left Arm','Right Arm','Left Leg','Right Leg'];
- return{receive(data,avatar,now){if(data.npc||!avatar)return;const previous=deaths.get(data.id);if(data.hp===0){if(!previous)deaths.set(data.id,{start:now});return;}if(!previous)return;deaths.delete(data.id);
- const corpse=new THREE.Group();corpse.name='Player corpse';avatar.updateMatrixWorld(true);
- for(const name of parts){const source=avatar.getObjectByName(name);if(!source)continue;const material=source.material.clone(),mesh=new THREE.Mesh(source.geometry,material);source.getWorldPosition(mesh.position);source.getWorldQuaternion(mesh.quaternion);source.getWorldScale(mesh.scale);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.baseColor=material.color.clone();corpse.add(mesh);}scene.add(corpse);corpses.push({corpse,start:previous.start});while(corpses.length>40){const old=corpses.shift();old.corpse.removeFromParent();for(const m of old.corpse.children)m.material.dispose();}},update(now){for(let i=corpses.length-1;i>=0;i--){const item=corpses[i],age=now-item.start,u=THREE.MathUtils.smoothstep(age,60000,65000);for(const mesh of item.corpse.children)mesh.material.color.copy(mesh.userData.baseColor).multiplyScalar(1-u);if(age>=80000){item.corpse.removeFromParent();for(const mesh of item.corpse.children)mesh.material.dispose();corpses.splice(i,1);}}}};
-}
