@@ -28,9 +28,11 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const arm=new THREE.Group();arm.position.set(side*.83,3.19,0);rig.add(arm);part(new THREE.CapsuleGeometry(.16,1.08,8,20),arm,0,-.54,0);arms.push(arm)
   const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);part(new THREE.CapsuleGeometry(.21,1.47,8,20),leg,0,-1.015,0);legs.push(leg)
  }
- let phase=0,airBlend=0,gaitBlend=0
- return {group,head,get phase(){return phase},update(dt,speed,airborne,syncedPhase){
+ let phase=0,airBlend=0,gaitBlend=0,crouchBlend=0
+ return {group,head,get phase(){return phase},update(dt,speed,airborne,syncedPhase,crouching=false){
   const smooth=1-Math.exp(-Math.max(0,dt)*14)
+  crouchBlend+=((crouching?1:0)-crouchBlend)*smooth
+  rig.scale.y=1-.32*crouchBlend
   airBlend+=((airborne?1:0)-airBlend)*smooth
   gaitBlend+=(Math.min(1,Math.max(0,speed)/3)-gaitBlend)*smooth
   phase=Number.isFinite(syncedPhase)?syncedPhase:phase+dt*Math.max(3,speed*2.1)
