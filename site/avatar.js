@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js'
 export function createAvatar () {
  const group=new THREE.Group(), rig=new THREE.Group();group.add(rig);group.scale.setScalar(.405)
- const material=new THREE.MeshStandardMaterial({color:0x839b98,roughness:.48,metalness:.03})
+ const material=new THREE.MeshStandardMaterial({color:0x858585,roughness:.48,metalness:.03})
  function part(geometry,parent,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const torsoProfile=new THREE.CatmullRomCurve3([
  new THREE.Vector3(0,-.78,0),
