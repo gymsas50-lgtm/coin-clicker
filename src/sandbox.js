@@ -51,7 +51,7 @@ try{
  const target=new THREE.Vector3(0,1.05,0),moveDirection=new THREE.Vector3(),sunOffset=new THREE.Vector3(-5,9,5),keys=new Set();
  const limbs=['Left Arm','Right Arm','Left Leg','Right Leg'].map(name=>player.getObjectByName(name));let walkPhase=0,walkBlend=0,airBlend=0,verticalVelocity=0,jumpRequested=false;
  let punchHeld=false;let punchAge=1,punchArm=1,nextPunchArm=1,punchId=0;const punchDuration=PUNCH_DURATION;
- function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<(player.userData.hasBat?.78:punchDuration)||player.userData.ragdollActive||multiplayer.selfState?.hitStun&&multiplayer.serverNow<multiplayer.selfState.hitStun.until||multiplayer.selfState?.barrage&&multiplayer.serverNow<multiplayer.selfState.barrage.until)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=player.userData.hasBat?1:kick?2:nextPunchArm;if(!kick&&!player.userData.hasBat)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
+ function beginPunch(kick=false){if(document.body.classList.contains('login-open')||punchAge<(player.userData.hasBat?.9:punchDuration)||player.userData.ragdollActive||multiplayer.selfState?.hitStun&&multiplayer.serverNow<multiplayer.selfState.hitStun.until||multiplayer.selfState?.barrage&&multiplayer.serverNow<multiplayer.selfState.barrage.until)return;punchAge=0;punchId=Math.max(punchId,multiplayer.selfState?.punchId||0)+1;punchArm=player.userData.hasBat?1:kick?2:nextPunchArm;if(!kick&&!player.userData.hasBat)nextPunchArm=1-nextPunchArm;player.userData.punching=true;player.userData.punchArm=punchArm;player.userData.punchId=punchId;player.userData.punchAge=0;multiplayer.punch();}
  renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('login-open'))return;punchHeld=true;beginPunch();});
  addEventListener('pointerup',e=>{if(e.button===0)punchHeld=false;});addEventListener('pointercancel',()=>{punchHeld=false;});addEventListener('blur',()=>{punchHeld=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden)punchHeld=false;});
 
@@ -72,7 +72,7 @@ try{
   if(ragdoll.update(multiplayer.selfState?.ragdoll,dt,multiplayer.serverNow)){dashRequested=false;dashTime=0;barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;walkBlend=0;airBlend=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
   if(barrageStunPose(player,multiplayer.selfState?.hitStun,multiplayer.serverNow)){dashRequested=false;dashTime=0;barragePose(player,null,multiplayer.serverNow);jumpRequested=false;verticalVelocity=0;punchAge=1;return;}
   if(barragePose(player,multiplayer.selfState?.barrage,multiplayer.serverNow)){dashRequested=false;dashTime=0;jumpRequested=false;verticalVelocity=0;punchAge=1;player.userData.punching=false;player.userData.punchAge=1;return;}
-  if(punchHeld&&punchAge>=(player.userData.hasBat?.78:punchDuration))beginPunch();
+  if(punchHeld&&punchAge>=(player.userData.hasBat?.9:punchDuration))beginPunch();
   if(jumpRequested&&player.position.y<=.001)verticalVelocity=7.4;jumpRequested=false;
   if(player.position.y>0||verticalVelocity>0){player.position.y+=verticalVelocity*dt-14*dt*dt;verticalVelocity-=28*dt;if(player.position.y<=0){player.position.y=0;verticalVelocity=0;}}
   const x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
@@ -90,7 +90,7 @@ try{
   walkBlend=THREE.MathUtils.damp(walkBlend,actualSpeed/4.5,14,dt);
   airBlend=THREE.MathUtils.damp(airBlend,airborne?1:0,airborne?16:20,dt);
   if(!airborne)walkPhase+=travelled*3.1;
-  punchAge+=dt;player.userData.punching=punchAge<(player.userData.hasBat?.78:punchDuration);
+  punchAge+=dt;player.userData.punching=punchAge<(player.userData.hasBat?.9:punchDuration);
   limbs.forEach((limb,i)=>{const arm=i<2,phase=walkPhase+(i===0||i===3?0:Math.PI),stride=Math.sin(phase)*(arm?.52:.7)*walkBlend,airPose=arm?.9:(i===2?-.28:.28),angle=THREE.MathUtils.lerp(stride,airPose,airBlend);
    limb.rotation.set(THREE.MathUtils.damp(limb.userData.baseAngle||0,angle,24,dt),0,0);limb.userData.baseAngle=limb.rotation.x;
    limb.position.y=(arm?1.44:.72)-Math.cos(limb.rotation.x)*.36;limb.position.z=-Math.sin(limb.rotation.x)*.36;

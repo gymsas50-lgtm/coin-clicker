@@ -515,3 +515,7 @@ Corrected screenshot-reported waist-level bat hold: raised hand outside shoulder
 ## v3.0.9
 
 Apply equipped bat pose at final render stage after attachment update; bypass independent arm damping for bat users so inverse-grip orientation matches displayed arm.
+
+## v3.1.0
+
+Transferred approved HTML bat choreography verbatim into shared bat-animation module: relaxed rigid grip, sharp strike with left follow-through, slow smooth return with wrist roll, restrained torso motion. 0.9s cycle, server hit at 0.3s, minimum interval 0.88s. Local and remote render use the same pose implementation.
