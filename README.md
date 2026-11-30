@@ -551,3 +551,7 @@ Non-finisher bat attacks neither gain nor consume aura and use zero aura damage/
 ## v3.1.8
 
 Restore aura gain on successful non-finisher bat hits, including jump starter. Starter still has no aura-dependent damage/launch and never spends charge. Finisher scales with and consumes stored charge.
+
+## v3.1.9
+
+Bat finisher at >=5 aura stacks launches at speed70–100 with no initial vertical impulse and a shared 0.65s straight-flight interval before gravity resumes. Lower-charge finishers and starter unaffected.
