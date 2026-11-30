@@ -47,7 +47,7 @@ function lamp(x,z){
  const spot=new THREE.SpotLight(0xffffff,85,23,.85,.65,1.5)
  spot.position.set(lampX,4.8,z);spot.target.position.set(0,0,z);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.normalBias=.025;scene.add(spot,spot.target)
 }
-lamp(-6,-7);lamp(13,-7)
+lamp(-6,-7);lamp(5.3,-7)
 // Distant unlit masses behind the gate, disappearing into fog.
 for(const side of [-1,1])for(let i=0;i<6;i++)box(side*(11+i%2*4),0,-25-i*7,4,5+i%3,4,0x3e3e3e)
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
