@@ -627,3 +627,7 @@ F while airborne with bat launches target in a very high ballistic arc: vertical
 ## v3.3.7
 
 Airborne F bat huge-arc launch now rolls 10% on successful target hit. Otherwise uses ordinary bat jump launcher; no miss/no-damage penalty. Roll is server-side.
+
+## v3.3.8
+
+Failed 10% airborne F bat proc falls back to ordinary mild forward bat knockback, not vertical combo launcher.
