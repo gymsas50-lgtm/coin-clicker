@@ -7,3 +7,4 @@ bridge/build/
 local-settings.json
 .mod-cache/
 .mod-backups/
+learning-score.json

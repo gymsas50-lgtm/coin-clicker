@@ -41,7 +41,7 @@ try {
         }
     }
     foreach ($item in $releaseFiles) { Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $root $item.Name) -Force }
-    $bridgeJar = Join-Path $source 'downloads/kiker-bridge-1.0.0.jar'
+    $bridgeJar = Join-Path $source 'downloads/kiker-bridge.jar'
     if (Test-Path -LiteralPath $bridgeJar) {
         $modCache = Join-Path $root '.mod-cache'
         New-Item -ItemType Directory -Path $modCache -Force | Out-Null

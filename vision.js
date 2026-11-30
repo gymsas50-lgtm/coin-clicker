@@ -18,7 +18,7 @@ function observe (bot) {
     visible.push({ name: entity.username || entity.displayName || entity.name || entity.type, distance: Number(distance.toFixed(1)), id: entity.id })
   }
   const block = bot.blockAtCursor(6)
-  return { time: new Date().toISOString(), position: bot.entity.position, yaw, pitch, lookingAt: block ? { name: block.name, position: block.position } : null, visible: visible.sort((a, b) => a.distance - b.distance), note: 'Geometric perception: 90 degree cone, range 24, centre-point ray test. Not image understanding.' }
+  return { navigation: bot.navigationState || null, time: new Date().toISOString(), position: bot.entity.position, yaw, pitch, lookingAt: block ? { name: block.name, position: block.position } : null, visible: visible.sort((a, b) => a.distance - b.distance), note: 'Geometric perception: 90 degree cone, range 24, centre-point ray test. Not image understanding.' }
 }
 
 function startVision (bot) {
