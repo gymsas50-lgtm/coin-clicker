@@ -543,3 +543,7 @@ Bat second-hit finisher now launches vertically upward (vy26+0.8 per aura stack)
 ## v3.1.6
 
 Corrected bat finisher direction to forward (speed48+2 per aura stack), small lift4 prevents an immediate downward launch. First jump-hit vertical launcher unchanged.
+
+## v3.1.7
+
+Non-finisher bat attacks neither gain nor consume aura and use zero aura damage/launch scaling. Only airborne bat combo finisher scales with stored aura and consumes it on successful hit. Unarmed charge rules unchanged.
