@@ -1,5 +1,6 @@
 'use strict'
 const { INPUT } = require('./neural-q')
+const { features: visionFeatures } = require('./perception')
 function ingredientIds (recipe) {
   const raw = recipe.ingredients || (recipe.inShape || []).flat()
   return raw.map(i => typeof i === 'number' ? i : i?.id).filter(i => Number.isInteger(i) && i >= 0)
@@ -47,6 +48,7 @@ function encode (bot, data, distances, goal, candidate, step) {
   x[46] = delta ? Math.min(1, delta.norm() / 24) : 0
   x[47] = Math.min(1, (candidate.hardness || 0) / 5)
   x[48] = Math.min(1, total / 128); x[49] = candidate.itemId === goal ? 1 : 0; x[50] = candidate.kind === 'craft' ? Math.min(1, (candidate.count || 1) / 4) : 0; x[51] = 1
+  const sensors = visionFeatures(bot); for (let i = 0; i < 12; i++) x[52 + i] = sensors[i]
   return x
 }
 module.exports = { ingredientIds, recipeDistances, inventoryCounts, potential, encode }

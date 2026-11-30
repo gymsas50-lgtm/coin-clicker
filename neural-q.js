@@ -2,11 +2,15 @@
 // Our own trainable MLP: action-value network, replay, target network, Huber SGD.
 // No pretrained model or fixed sequence of Minecraft actions.
 const fs = require('node:fs')
-const INPUT = 52, HIDDEN = 32
+const INPUT = 64, HIDDEN = 32
 class Network {
   constructor (saved) {
     const random = scale => (Math.random() * 2 - 1) * scale
     this.w = saved?.w ? Float64Array.from(saved.w) : Float64Array.from({ length: INPUT * HIDDEN }, () => random(Math.sqrt(2 / INPUT)))
+    if (saved?.w?.length === 52 * HIDDEN) {
+      this.w = new Float64Array(INPUT * HIDDEN)
+      for (let j = 0; j < HIDDEN; j++) for (let i = 0; i < 52; i++) this.w[j * INPUT + i] = saved.w[j * 52 + i]
+    }
     this.b = saved?.b ? Float64Array.from(saved.b) : new Float64Array(HIDDEN)
     this.v = saved?.v ? Float64Array.from(saved.v) : Float64Array.from({ length: HIDDEN }, () => random(Math.sqrt(2 / HIDDEN)))
     this.c = saved?.c || 0
@@ -29,7 +33,7 @@ class Network {
     this.c -= rate * error
     return Math.abs(q - target)
   }
-  export () { return { w: Array.from(this.w), b: Array.from(this.b), v: Array.from(this.v), c: this.c } }
+  export () { return { input: INPUT, w: Array.from(this.w), b: Array.from(this.b), v: Array.from(this.v), c: this.c } }
 }
 class NeuralAgent {
   constructor (file) {

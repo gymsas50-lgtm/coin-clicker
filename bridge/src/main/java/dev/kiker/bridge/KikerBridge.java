@@ -13,6 +13,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import org.joml.Vector3f;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.util.hit.HitResult;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.item.Items;
@@ -60,6 +63,26 @@ public class KikerBridge implements ModInitializer {
             long now = System.currentTimeMillis();
             for (ServerPlayerEntity bot : server.getPlayerManager().getPlayerList()) {
                 if (!bot.getGameProfile().getName().equals("Kiker")) continue;
+                // Real server raycasts from the eye, same 5x3 sensor fan as the bot.
+                Vec3d eye = bot.getEyePos();
+                DustParticleEffect rayColor = new DustParticleEffect(new Vector3f(.3f, .75f, 1f), .45f);
+                DustParticleEffect hitColor = new DustParticleEffect(new Vector3f(1f, .55f, .12f), .9f);
+                for (float pitchOffset : new float[] {-22.5f, 0f, 22.5f}) {
+                    for (float yawOffset : new float[] {-45f, -22.5f, 0f, 22.5f, 45f}) {
+                        Vec3d direction = Vec3d.fromPolar(Math.max(-89f, Math.min(89f, bot.getPitch() - pitchOffset)), bot.getYaw() - yawOffset);
+                        Vec3d far = eye.add(direction.multiply(24));
+                        var hit = bot.getServerWorld().raycast(new RaycastContext(eye, far, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, bot));
+                        Vec3d end = hit.getPos();
+                        for (ServerPlayerEntity viewer : server.getPlayerManager().getPlayerList()) {
+                            if (viewer == bot || viewer.getServerWorld() != bot.getServerWorld() || viewer.squaredDistanceTo(bot) > 40 * 40) continue;
+                            for (int dot = 1; dot <= 10; dot++) {
+                                Vec3d point = eye.lerp(end, dot / 10.0);
+                                bot.getServerWorld().spawnParticles(viewer, rayColor, true, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+                            }
+                            if (hit.getType() != HitResult.Type.MISS) bot.getServerWorld().spawnParticles(viewer, hitColor, true, end.x, end.y, end.z, 2, .02, .02, .02, 0);
+                        }
+                    }
+                }
                 if (now - routeTimes.getOrDefault(bot.getUuid(), 0L) > 4500) continue;
                 List<BlockPos> points = routes.get(bot.getUuid());
                 if (points == null) continue;

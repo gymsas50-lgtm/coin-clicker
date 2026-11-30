@@ -1,8 +1,10 @@
 'use strict'
 const http = require('node:http')
+const { sense, eyePosition } = require('./perception')
 
 function observe (bot) {
-  const eye = bot.entity.position.offset(0, bot.entity.height || 1.62, 0)
+  const eye = eyePosition(bot)
+  const sensor = sense(bot)
   const yaw = bot.entity.yaw, pitch = bot.entity.pitch
   const forward = { x: -Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(yaw) * Math.cos(pitch) }
   const visible = []
@@ -18,7 +20,7 @@ function observe (bot) {
     visible.push({ name: entity.username || entity.displayName || entity.name || entity.type, distance: Number(distance.toFixed(1)), id: entity.id })
   }
   const block = bot.blockAtCursor(6)
-  return { neural: bot.neuralState || null, navigation: bot.navigationState || null, time: new Date().toISOString(), position: bot.entity.position, yaw, pitch, lookingAt: block ? { name: block.name, position: block.position } : null, visible: visible.sort((a, b) => a.distance - b.distance), note: 'Geometric perception: 90 degree cone, range 24, centre-point ray test. Not image understanding.' }
+  return { sight: sensor, neural: bot.neuralState || null, navigation: bot.navigationState || null, time: new Date().toISOString(), position: bot.entity.position, yaw, pitch, lookingAt: block ? { name: block.name, position: block.position } : null, visible: visible.sort((a, b) => a.distance - b.distance), note: 'Geometric perception: 90 degree cone, range 24, centre-point ray test. Not image understanding.' }
 }
 
 function startVision (bot) {

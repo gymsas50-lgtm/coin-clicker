@@ -2,13 +2,14 @@
 const path = require('node:path')
 const { goals: { GoalNear } } = require('mineflayer-pathfinder')
 const { NeuralAgent } = require('./neural-q')
+const { sense, canSee } = require('./perception')
 const { recipeDistances, inventoryCounts, potential, encode } = require('./world-knowledge')
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 function startNeuralTraining (bot) {
   const data = require('minecraft-data')(bot.version)
   const agent = new NeuralAgent(path.join(__dirname, 'neural-model.json'))
   let running = false, generation = 0, activeTransition = null
-  const status = bot.neuralState = { running: false, model: 'own 52-32-1 tanh Q-network', steps: agent.steps, episodes: agent.episodes, successes: agent.successes, epsilon: agent.epsilon() }
+  const status = bot.neuralState = { running: false, model: 'own 64-32-1 tanh Q-network with ray sensors', steps: agent.steps, episodes: agent.episodes, successes: agent.successes, epsilon: agent.epsilon() }
   const save = () => { try { agent.save() } catch (err) { console.error('Model save failed:', err.message) } }
   const cancelActions = () => { bot.pathfinder.setGoal(null); try { bot.stopDigging() } catch {} bot.clearControlStates() }
   const stop = reason => { if (reason === 'dead' && activeTransition) { agent.learn(activeTransition, -10, [], true); activeTransition = null } running = false; generation++; status.running = false; status.result = reason; cancelActions(); save(); console.log('Neural training stopped:', reason) }
@@ -27,9 +28,10 @@ function startNeuralTraining (bot) {
     return true
   }
   function candidates (distances, goalId) {
+    try { sense(bot) } catch {}
     const all = [], counts = inventoryCounts(bot)
     const positions = bot.findBlocks({ matching: block => safeBlock(block), maxDistance: 20, count: 96 })
-    const blocks = positions.map(p => bot.blockAt(p)).filter(block => block?.position && safeBlock(block)).map(block => {
+    const blocks = positions.map(p => bot.blockAt(p)).filter(block => block?.position && safeBlock(block) && canSee(bot, block.position.offset(.5, .5, .5), block.position)).map(block => {
       const drops = data.blocks[block.type]?.drops || []
       const itemId = [...drops].sort((a, b) => (distances.get(a) ?? 100) - (distances.get(b) ?? 100))[0]
       return { kind: 'mine', name: block.name, itemId, position: block.position, hardness: block.hardness, relevance: distances.get(itemId) ?? 100 }
@@ -48,7 +50,7 @@ function startNeuralTraining (bot) {
       all.push({ kind: 'craft', name: data.items[id]?.name || String(id), itemId: id, recipe, count: recipe.result.count }); crafts++
     }
     for (const entity of Object.values(bot.entities)) {
-      if (entity.name !== 'item' || entity.position.distanceTo(bot.entity.position) > 16) continue
+      if (entity.name !== 'item' || entity.position.distanceTo(bot.entity.position) > 16 || !canSee(bot, entity.position.offset(0, .15, 0))) continue
       let item; try { item = entity.getDroppedItem?.() } catch {}
       all.push({ kind: 'pickup', name: item?.name || 'dropped_item', itemId: item?.type, position: entity.position.clone(), entityId: entity.id })
       if (all.filter(c => c.kind === 'pickup').length >= 5) break
