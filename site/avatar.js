@@ -45,7 +45,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const c=crouchBlend,drop=1.24*c,hipZ=.24*c
   rig.scale.y=1
   torso.position.set(0,2.76-drop,hipZ-.08*c)
-  torso.rotation.x=.20*c
+  torso.rotation.x=-.16*c // Lean toward forward (-Z), not backward.
   for(let i=0;i<2;i++){
    const side=i===0?-1:1
    arms[i].position.set(side*(.83+.035*c),3.19-drop,hipZ-.15*c)
