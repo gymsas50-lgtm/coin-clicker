@@ -591,3 +591,7 @@ Rock dust wind now follows inward wall normal with slight tangential drift inste
 ## v3.2.8
 
 Rock smoke disperses into independently diverging puffs, stretches horizontally and loses density with age instead of remaining a compact floating ball. Inward wind, rise and 30-second expiry retained.
+
+## v3.2.9
+
+Removed needle-like rock smoke stretching: near-equal puff axes, slower diffusion and time-based gentle rotation instead of frame-accumulated spin. Retains irregular texture, inward drift and 30-second fade.
