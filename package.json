@@ -1,0 +1,15 @@
+{
+  "name": "kiker-minecraft-bot",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Kiker: idle Minecraft Java 1.21.1 LAN bot",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0"
+  }
+}
