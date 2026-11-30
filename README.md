@@ -599,3 +599,7 @@ Removed needle-like rock smoke stretching: near-equal puff axes, slower diffusio
 ## v3.3.0
 
 Added separate 240ms wall impact needle bursts: fast eased extension and smooth opacity decay, oriented inward from wall, strength-scaled, capped and debounced. Long-lived rock dust unchanged.
+
+## v3.3.1
+
+Wall impact spikes thickened 3.6x, lengthened roughly 2x, brightened and kept visible for 420ms with brief opacity hold before fade. Render after dust with normal depth occlusion.
