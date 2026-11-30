@@ -639,3 +639,7 @@ Rebalanced active combat to 20–25 hits per 100HP: normal4, aerial/dash/combo5 
 ## v3.4.0
 
 Environmental damage separate from direct attack: up to5 extra HP per ragdoll across wall/floor contacts, speed-scaled, normal jumps safe. Living players and zombies regenerate4 HP/s after5 seconds without damage; damage resets delay, dead entities never heal. Server-time integration prevents repeated roster calls accelerating healing.
+
+## v3.4.1
+
+Aura adds0.25 direct HP damage per consumed/used charge stack, capped+2 at8. Only existing aura-enabled attacks scale; bat starters remain independent. Strong hit damage5–7, environment unchanged.
