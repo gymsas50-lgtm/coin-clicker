@@ -651,3 +651,7 @@ Reduced health regeneration from4 to1 HP/s. Five-second no-damage delay retained
 ## v3.4.3
 
 Health regeneration now restores1 HP per5 seconds (0.2 HP/s), after existing5-second damage-free delay.
+
+## v3.4.4
+
+Removed distance fog. Added procedural blue gradient sky, slowly drifting layered clouds, sun disc/halo and angular sun rays aligned with directional light. Single sky draw, no external assets, rock smoke retained.

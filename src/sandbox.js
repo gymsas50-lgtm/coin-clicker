@@ -1,3 +1,4 @@
+import {createSky} from './sky.js';
 import {createBatTrail} from './bat-trail.js';
 import {addGroundBats} from './ground-bats.js';
 import {applyCameraShake} from './camera-shake.js';
@@ -17,11 +18,12 @@ try{
  document.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();if(document.activeElement instanceof HTMLElement)document.activeElement.blur();}},true);
 
  const renderer=new THREE.WebGLRenderer({antialias:true,stencil:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.body.prepend(renderer.domElement);
- const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=new THREE.Fog(0xc5d5e2,45,170);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xc5d5e2);scene.fog=null;
  const groundBats=addGroundBats(scene);
  const heldBats=new WeakMap();
  function updateBats(){const targets=[{avatar:player,state:multiplayer.selfState},...[...multiplayer.peers.values()]],taken=new Set(targets.map(t=>t.state?.batId).filter(id=>id!=null));for(const bat of groundBats)bat.visible=!taken.has(bat.userData.batId);for(const t of targets){let bat=heldBats.get(t.avatar);if(t.state?.batId!=null&&!bat){bat=groundBats[0].clone(true);bat.name='Aura Bat';bat.visible=true;bat.rotation.set(-Math.PI/2,0,0);bat.position.set(0,-.3,-.55);t.avatar.getObjectByName('Right Arm').add(bat);heldBats.set(t.avatar,bat);}if(bat)bat.visible=t.state?.batId!=null;t.avatar.userData.hasBat=t.state?.batId!=null;t.avatar.userData.batPowerHits=t.state?.powerHits||0;}const slot=document.querySelector('#slot-item');slot.textContent=multiplayer.selfState?.batId!=null?'BAT':'';}
  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||document.body.matches('.login-open')||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const nearest=groundBats.filter(b=>b.visible&&b.position.distanceTo(player.position)<2.5).sort((a,b)=>a.position.distanceToSquared(player.position)-b.position.distanceToSquared(player.position))[0];if(nearest)multiplayer.pickup(nearest.userData.batId);});
+ const sky=createSky(scene);
  const batTrail=createBatTrail(scene);
  const dashEffects=createDashEffects(scene);
  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,240);
@@ -103,7 +105,7 @@ try{
  }
 
  function prepareCamera(){target.set(player.position.x,player.position.y+1.705,player.position.z);target.x+=Math.cos(yaw)*shoulder;target.z-=Math.sin(yaw)*shoulder;sun.position.copy(player.position).add(sunOffset);sun.target.position.copy(player.position);camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.lookAt(target);camera.updateMatrixWorld();}
- function render(){prepareCamera();applyCameraShake(camera);if(!document.hidden)renderer.render(scene,camera);}
+ function render(){prepareCamera();applyCameraShake(camera);sky.update(camera,performance.now());if(!document.hidden)renderer.render(scene,camera);}
  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
  renderer.domElement.addEventListener('pointerdown',async e=>{if(e.button!==2||document.body.matches('.login-open'))return;dragging=true;try{await renderer.domElement.requestPointerLock();if(!dragging&&!shiftLock&&document.pointerLockElement===renderer.domElement)document.exitPointerLock();}catch{dragging=false;}});
  document.addEventListener('mousemove',e=>{if((!dragging&&!shiftLock)||document.pointerLockElement!==renderer.domElement)return;yaw-=e.movementX*.006;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,-.08,1.15);if(shiftLock)player.rotation.y=yaw;});
