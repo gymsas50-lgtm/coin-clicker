@@ -26,12 +26,22 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const arm=new THREE.Group();arm.position.set(side*.83,3.19,0);rig.add(arm);part(new THREE.CapsuleGeometry(.16,1.08,8,20),arm,0,-.54,0);arms.push(arm)
   const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);part(new THREE.CapsuleGeometry(.21,1.47,8,20),leg,0,-1.015,0);legs.push(leg)
  }
- let phase=0
+ let phase=0,airBlend=0,gaitBlend=0
  return {group,head,update(dt,speed,airborne){
+  const smooth=1-Math.exp(-Math.max(0,dt)*14)
+  airBlend+=((airborne?1:0)-airBlend)*smooth
+  gaitBlend+=(Math.min(1,Math.max(0,speed)/3)-gaitBlend)*smooth
   phase+=dt*Math.max(3,speed*2.1)
-  const gait=Math.min(1,speed/3),jump=airborne?1:0
-  rig.position.y=speed>.2&&!airborne?.035*(1-Math.cos(phase*2)):0
+  // Keep locomotion underneath the additive jump pose, even in mid-air.
+  const gait=gaitBlend*(1-.35*airBlend)
+  rig.position.y=.035*(1-Math.cos(phase*2))*gaitBlend*(1-airBlend)
   torso.rotation.y=Math.sin(phase)*.045*gait
-  for(let i=0;i<2;i++){const side=i===0?-1:1;legs[i].rotation.x=airborne?-.17:Math.sin(phase+i*Math.PI)*.53*gait;arms[i].rotation.x=airborne?-.7:-Math.sin(phase+i*Math.PI)*.48*gait;arms[i].rotation.z=side*(.025+jump*.18)}
+  for(let i=0;i<2;i++){
+   const side=i===0?-1:1,swing=Math.sin(phase+i*Math.PI)
+   legs[i].rotation.x=swing*.53*gait+.17*airBlend
+   // Camera forward is -Z. A positive X rotation swings a hanging arm forward.
+   arms[i].rotation.x=-swing*.48*gait+.70*airBlend
+   arms[i].rotation.z=side*(.025+airBlend*.18)
+  }
  },dispose(){group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});material.dispose()}}
 }
