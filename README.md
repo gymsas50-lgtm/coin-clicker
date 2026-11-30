@@ -519,3 +519,7 @@ Apply equipped bat pose at final render stage after attachment update; bypass in
 ## v3.1.0
 
 Transferred approved HTML bat choreography verbatim into shared bat-animation module: relaxed rigid grip, sharp strike with left follow-through, slow smooth return with wrist roll, restrained torso motion. 0.9s cycle, server hit at 0.3s, minimum interval 0.88s. Local and remote render use the same pose implementation.
+
+## v3.1.1
+
+Layer locomotion arm swing into bat stance: free arm full sway, bat arm 65%. Smoothly suppress gait during attack and restore during return; shared for owner and observers.
