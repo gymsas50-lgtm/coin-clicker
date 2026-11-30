@@ -39,6 +39,7 @@ document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.00
 addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);localAvatar.group.rotation.y=yaw
+localAvatar.head.rotation.x=pitch
 localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded)
 if(thirdPerson){
  const origin=new THREE.Vector3(player.x,player.y+1.35,player.z)
@@ -56,6 +57,7 @@ for(const peer of peers.values()){
  peer.group.position.lerpVectors(left.position,right.position,alpha)
  peer.group.rotation.y=left.yaw+Math.atan2(Math.sin(right.yaw-left.yaw),Math.cos(right.yaw-left.yaw))*alpha
  const stale=performance.now()-peer.received>500
+ peer.avatar.head.rotation.x=THREE.MathUtils.lerp(left.pitch,right.pitch,alpha)
  const pose=alpha<.5?left:right
  peer.avatar.update(dt,stale?0:THREE.MathUtils.lerp(left.speed,right.speed,alpha),!stale&&pose.air,THREE.MathUtils.lerp(left.phase,right.phase,alpha))
 }
@@ -70,7 +72,7 @@ setInterval(async () => {
   if (syncing || document.hidden) return
   syncing = true
   try {
-    const q = new URLSearchParams({id:sessionId,x:player.x.toFixed(3),y:player.y.toFixed(3),z:player.z.toFixed(3),yaw:yaw.toFixed(3),t:performance.now().toFixed(2),phase:localAvatar.phase.toFixed(4),speed:(locked?Math.hypot(player.vx,player.vz):0).toFixed(3),air:player.grounded?0:1})
+    const q = new URLSearchParams({id:sessionId,x:player.x.toFixed(3),y:player.y.toFixed(3),z:player.z.toFixed(3),yaw:yaw.toFixed(3),pitch:pitch.toFixed(4),t:performance.now().toFixed(2),phase:localAvatar.phase.toFixed(4),speed:(locked?Math.hypot(player.vx,player.vz):0).toFixed(3),air:player.grounded?0:1})
     const response = await fetch('/__players?' + q, {cache:'no-store',signal:AbortSignal.timeout(2500)})
     if (!response.ok) return
     const data = await response.json(), seen = new Set()
@@ -89,7 +91,7 @@ setInterval(async () => {
       const air=Number.isFinite(p.air)?p.air===1:Math.abs(p.y-peer.target.y)>.025
       if(peer.target.distanceTo(new THREE.Vector3(p.x,p.y,p.z))>5){peer.snapshots.length=0;peer.offset=Infinity}
       peer.offset=Math.min(peer.offset,now-stamp)
-      peer.snapshots.push({t:stamp,position:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,speed,air,phase:Number.isFinite(p.phase)?p.phase:now*.007})
+      peer.snapshots.push({t:stamp,position:new THREE.Vector3(p.x,p.y,p.z),yaw:p.yaw,pitch:Number.isFinite(p.pitch)?THREE.MathUtils.clamp(p.pitch,-1.5,1.5):0,speed,air,phase:Number.isFinite(p.phase)?p.phase:now*.007})
       if(peer.snapshots.length>20)peer.snapshots.shift()
       peer.target.set(p.x,p.y,p.z);peer.yaw=p.yaw;peer.received=now;peer.lastStamp=stamp
     }
