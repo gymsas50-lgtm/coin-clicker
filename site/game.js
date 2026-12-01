@@ -21,7 +21,7 @@ const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
 const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
-let tester=null
+let tester=null,showHitboxes=false
 const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
 const xp=createXp(document.querySelector('#game-hud'))
 function gainXp(amount){
@@ -68,7 +68,7 @@ document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
 })
 function isPaused(){return death.remaining>0||!login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
@@ -209,6 +209,22 @@ function drawHitEffects(){
  for(const label of damageLabels){const t=label.age/label.life;ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.fillStyle='#a9453f';ctx.fillText('−'+label.damage,label.x,label.y-27*(1-(1-t)**2))}
  ctx.restore()
 }
+function weaponReach(){return shop.bladeTip+(shop.weapon==='iron'?14:0)}
+function drawHitboxes(){
+ if(!showHitboxes)return
+ ctx.save();ctx.lineWidth=1.5;ctx.setLineDash([4,3])
+ ctx.strokeStyle='#72e6ac';ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.stroke()
+ ctx.strokeStyle='#ff8282';for(const npc of npcs){ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius,0,Math.PI*2);ctx.stroke()}
+ ctx.setLineDash([])
+ if(death.remaining<=0){
+  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation,base=12+pose.reach
+  ctx.translate(player.x,player.y);ctx.rotate(angle)
+  const active=attack.active&&attack.time>=.09&&attack.time<=.21
+  ctx.strokeStyle=active?'#fff19b':'#87d6ff';ctx.fillStyle=active?'#fff19b30':'#87d6ff18'
+  ctx.beginPath();ctx.roundRect(base+9-4,9,weaponReach()-9+8,8,4);ctx.fill();ctx.stroke()
+ }
+ ctx.restore()
+}
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function updateCombat(npc,dt,previousAngle,attackDt=dt){
  npc.flash=Math.max(0,npc.flash-dt)
@@ -219,7 +235,7 @@ function updateCombat(npc,dt,previousAngle,attackDt=dt){
   const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
-  const bx=player.x+c*(base+shop.bladeTip)-s*13,by=player.y+s*(base+shop.bladeTip)+c*13
+  const bx=player.x+c*(base+weaponReach())-s*13,by=player.y+s*(base+weaponReach())+c*13
   if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
  }
 }
@@ -258,5 +274,6 @@ function frame(now){
  ctx.restore()
  if(death.remaining>0)drawDeathSword();else drawWoodenSword()
  drawHitEffects()
+ drawHitboxes()
 }
 resize();requestAnimationFrame(frame)
