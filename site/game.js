@@ -149,7 +149,7 @@ function drawSlash(hand=1){
  if(!attack.active||attack.time<.10||attack.time>trailEnd)return
  const end=Math.min(.19,attack.time),start=Math.max(.10,end-(silver?.12:.095))
  const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.19))
- const stone=shop.weapon!=='wood',color=(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
+ const stone=shop.weapon!=='wood',color=shop.weapon==='gold'?'255,214,104':(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
  function point(time,tip){
