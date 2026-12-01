@@ -1,10 +1,11 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
+const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0}
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
-const attack={active:false,time:0,duration:.38,angle:0,held:false}
-function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle}
+const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
+function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
  if(time<.09)return {rotation:-.8*smooth(time/.09),reach:-3*smooth(time/.09)}
@@ -24,7 +25,8 @@ function resize(){
  width=innerWidth;height=innerHeight
  const dpr=Math.min(devicePixelRatio||1,2)
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)
- if(!initialized){player.x=width/2;player.y=height/2;initialized=true}
+ npc.x=width/2;npc.y=height/2
+ if(!initialized){player.x=width/2-125;player.y=height/2;initialized=true}
  keepInside()
 }
 function keepInside(){
@@ -39,7 +41,7 @@ document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=fal
 addEventListener('resize',resize)
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
- ctx.save();ctx.translate(player.x,player.y);ctx.rotate((attack.active?attack.angle:player.angle)+pose.rotation);ctx.translate(12+pose.reach,13)
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
  ctx.lineJoin='round';ctx.lineWidth=1.5;ctx.strokeStyle='#654222'
  // Carved wooden blade with a broad bevel and a rounded point.
  ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(40,-4);ctx.lineTo(48,0);ctx.lineTo(40,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle='#c39459';ctx.fill();ctx.stroke()
@@ -56,7 +58,7 @@ function drawWoodenSword(){
 }
 function drawSlash(){
  if(!attack.active||attack.time<.09||attack.time>.27)return
- const t=Math.min(1,(attack.time-.09)/.12),end=attack.angle-.8+2.2*(1-(1-t)**3)
+ const t=Math.min(1,(attack.time-.09)/.12),end=player.angle-.8+2.2*(1-(1-t)**3)
  ctx.save();ctx.translate(player.x,player.y);ctx.lineCap='round'
  for(let i=0;i<3;i++){
   ctx.beginPath();ctx.arc(0,0,52+i*3,end-.5-Math.min(1,t)*.45,end-.03)
@@ -64,9 +66,32 @@ function drawSlash(){
  }
  ctx.restore()
 }
+function drawNpc(){
+ ctx.save();ctx.globalAlpha=npc.hp>0?1:.3
+ ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius,0,Math.PI*2);ctx.fillStyle=npc.flash>0?'#e7a49b':'#a9544c';ctx.fill()
+ const barWidth=58,left=npc.x-barWidth/2,top=npc.y-npc.radius-15
+ ctx.fillStyle='#e9e9e9';ctx.beginPath();ctx.roundRect(left,top,barWidth,6,3);ctx.fill()
+ if(npc.hp>0){ctx.fillStyle='#69a36d';ctx.beginPath();ctx.roundRect(left,top,barWidth*npc.hp/npc.maxHp,6,3);ctx.fill()}
+ ctx.fillStyle='#555';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText(npc.hp+'/'+npc.maxHp,npc.x,top-5);ctx.restore()
+}
+function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
+function updateCombat(dt,previousAngle){
+ npc.flash=Math.max(0,npc.flash-dt)
+ if(!attack.active||attack.hit||npc.hp<=0||attack.time<.09||attack.time-dt>.21)return
+ // Sweep the blade through the frame, including any player-controlled turn.
+ const from=Math.max(.09,attack.time-dt),to=Math.min(.21,attack.time),angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
+ for(let i=0;i<=12;i++){
+  const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
+  const base=12+pose.reach
+  const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
+  const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.14;attack.hit=true;break}
+ }
+}
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now
+ const previousAngle=player.angle
  if(!document.hidden){
   if(attack.active){attack.time+=dt;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
   let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
@@ -76,7 +101,9 @@ function frame(now){
  }
  if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&attack.held&&!attack.active)startAttack()
+ if(!document.hidden)updateCombat(dt,previousAngle)
  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height)
+ drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
  drawWoodenSword()
