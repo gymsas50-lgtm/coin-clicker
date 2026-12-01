@@ -11,7 +11,7 @@ const snowAura=createSnowAura()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
 const npcs=[]
-const randomSpawnDelay=()=>10+Math.random()*10
+const randomSpawnDelay=()=>3+Math.random()*3
 let spawnTimer=randomSpawnDelay()
 function npcMaxHp(){return 5+Math.floor(xp.level/3)}
 function newNpc(){const hp=npcMaxHp();return {x:0,y:0,radius:19,hp,maxHp:hp,flash:0,displayHp:hp,trailHp:hp,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95}}
