@@ -6,7 +6,7 @@ export function treeLayout(cx,cz){
  for(let i=0;i<count;i++){
   let x,z
   for(let attempt=0;attempt<80;attempt++){
-   x=cx*16+2.4+random()*11.2;z=cz*16+2.4+random()*11.2
+   x=cx*16+.8+random()*14.4;z=cz*16+.8+random()*14.4
    if(Math.hypot(x,z-3)<2.2)continue
    if(trees.every(t=>Math.hypot(x-t.x,z-t.z)>3.2))break
   }
