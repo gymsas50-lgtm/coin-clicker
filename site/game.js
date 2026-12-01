@@ -1,4 +1,3 @@
-import {createFootsteps} from './footsteps.js'
 import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
 import { createChunks } from './chunks.js'
@@ -31,7 +30,6 @@ function applyWorldTime(){
 }
 function setTimeOfDay(name){if(!(name in PHASE_HOURS))return;worldHour=PHASE_HOURS[name];applyWorldTime()}
 applyWorldTime()
-const footsteps=createFootsteps()
 const hotbar=createHotbar(scene,renderer)
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
@@ -119,7 +117,6 @@ function frame(now){
  yaw+=(targetYaw-yaw)*lookBlend;pitch+=(targetPitch-pitch)*lookBlend
  flyYaw+=(flyTargetYaw-flyYaw)*lookBlend;flyPitch+=(flyTargetPitch-flyPitch)*lookBlend
  if(!document.hidden){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
- footsteps.update(dt,player,freeCamera,crouched)
  stepCameraOffset*=Math.exp(-dt*16)
  if(freeCamera){camera.position.copy(flyPosition);camera.rotation.set(flyPitch,flyYaw,0)}
  else{camera.position.set(player.x,player.y+eye+stepCameraOffset,player.z);camera.rotation.set(pitch,yaw,0)}
