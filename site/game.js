@@ -86,7 +86,12 @@ function fly(dt){
  if(v.lengthSq()>0)v.normalize().multiplyScalar(dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?35:10))
  flyPosition.add(v)
 }
+const fpsDisplay=document.querySelector('#fps')
+let fpsFrames=0,fpsStart=performance.now()
+document.addEventListener('visibilitychange',()=>{fpsFrames=0;fpsStart=performance.now()})
 function frame(now){
+ if(!document.hidden){fpsFrames++;if(now-fpsStart>=500){fpsDisplay.textContent=`FPS: ${Math.round(fpsFrames*1000/(now-fpsStart))}`;fpsFrames=0;fpsStart=now}}
+
  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now
  if(locked){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
  stepCameraOffset*=Math.exp(-dt*16)
