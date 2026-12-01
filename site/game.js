@@ -16,7 +16,7 @@ function setTimeOfDay(name){
  const preset=TIME_PRESETS[name];if(!preset)return
  timePreset=name;sky.setTime(name);sun.color.setHex(preset.light);sun.intensity=preset.intensity
  ambient.color.setHex(name==='night'?0x8ca7ce:0xd3deeb);ambient.intensity=preset.ambient
- scene.fog.color.setHex(preset.fog);lightDirection.fromArray(preset.direction).normalize().multiplyScalar(55)
+ scene.fog.color.setHex(preset.fog);scene.fog.near=preset.fogNear;scene.fog.far=preset.fogFar;lightDirection.fromArray(preset.direction).normalize().multiplyScalar(55)
  document.querySelectorAll('[data-time]').forEach(b=>{b.classList.toggle('active',b.dataset.time===name);b.setAttribute('aria-pressed',String(b.dataset.time===name))})
 }
 setTimeOfDay('day')

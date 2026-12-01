@@ -1,9 +1,9 @@
 import * as THREE from './vendor/three.module.js'
 export const TIME_PRESETS={
- morning:{top:0x6287c5,horizon:0xf0cfaa,cloudDark:0x8494aa,cloudLight:0xffe2bf,orb:0xffd5a0,light:0xffddb3,intensity:1.45,ambient:.95,fog:0xbfb2a5,direction:[-1,.24,.35]},
- day:{top:0x4d8bcb,horizon:0xd2e7f8,cloudDark:0xb1c0d2,cloudLight:0xfffdf6,orb:0xfff4d8,light:0xffffff,intensity:1.8,ambient:2,fog:0xc4d6e4,direction:[-18,35,12]},
- evening:{top:0x585476,horizon:0xe59b75,cloudDark:0x70657d,cloudLight:0xe8b19b,orb:0xffa65b,light:0xffbb83,intensity:1.15,ambient:.65,fog:0xa18b92,direction:[1,.16,-.25]},
- night:{top:0x080f22,horizon:0x26344a,cloudDark:0x192237,cloudLight:0x3e4c65,orb:0xc1d8ff,light:0xaac6ee,intensity:.26,ambient:.22,fog:0x182333,direction:[.4,.65,-.6]}
+ morning:{top:0x6287c5,horizon:0xf0cfaa,cloudDark:0x8494aa,cloudLight:0xffe2bf,orb:0xffd5a0,light:0xffddb3,intensity:1.45,ambient:.95,fog:0xbfb2a5,fogNear:5,fogFar:38,direction:[-1,.24,.35]},
+ day:{top:0x4d8bcb,horizon:0xd2e7f8,cloudDark:0xb1c0d2,cloudLight:0xfffdf6,orb:0xfff4d8,light:0xffffff,intensity:1.8,ambient:2,fog:0xc4d6e4,fogNear:75,fogFar:180,direction:[-18,35,12]},
+ evening:{top:0x585476,horizon:0xe59b75,cloudDark:0x70657d,cloudLight:0xe8b19b,orb:0xffa65b,light:0xffbb83,intensity:1.15,ambient:.65,fog:0xa18b92,fogNear:22,fogFar:75,direction:[1,.16,-.25]},
+ night:{top:0x080f22,horizon:0x26344a,cloudDark:0x192237,cloudLight:0x3e4c65,orb:0xc1d8ff,light:0xaac6ee,intensity:.26,ambient:.22,fog:0x182333,fogNear:2,fogFar:23,direction:[.4,.65,-.6]}
 }
 export function createSky(scene){
  const sunDirection=new THREE.Vector3(-18,35,12).normalize()
