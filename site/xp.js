@@ -1,7 +1,7 @@
 export function createXp(hud){
  let total=0
  const root=document.createElement('div');root.id='xp-bar'
- root.innerHTML='<div id="xp-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="xp-fill"></div><span id="xp-text">0/10</span></div><span id="xp-level" aria-label="Level 1">1</span>'
+ root.innerHTML='<span id="xp-level" aria-label="Level 1">1</span><div id="xp-track" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div id="xp-fill"></div><span id="xp-text">0/10</span></div>'
  hud.append(root)
  const track=root.querySelector('#xp-track'),fill=root.querySelector('#xp-fill'),text=root.querySelector('#xp-text')
  function refresh(){
