@@ -1,3 +1,4 @@
+import {createXp} from './xp.js'
 import {createSnowAura} from './snow-aura.js'
 import {createLogin} from './login.js'
 import {createTester} from './tester.js'
@@ -16,6 +17,7 @@ canvas.addEventListener('pointerleave',()=>{pointer.active=false})
 const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
 let tester=null
 const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
+const xp=createXp(document.querySelector('#game-hud'))
 document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
@@ -180,7 +182,7 @@ function updateCombat(dt,previousAngle,attackDt=dt){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+shop.bladeTip)-s*13,by=player.y+s*(base+shop.bladeTip)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){xp.add(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.hit=true;break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
