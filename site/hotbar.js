@@ -27,6 +27,15 @@ export function createHotbar(scene,renderer){
  const reflector=new THREE.Mesh(new THREE.ConeGeometry(.036,.025,48,1,true),rim);reflector.rotation.x=-Math.PI/2;reflector.position.z=-.108;model.add(reflector)
  const button=new THREE.Mesh(new THREE.SphereGeometry(.009,16,10),rubber);button.scale.set(1,.4,1.5);button.position.set(0,.027,-.012);model.add(button)
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});scene.add(model)
+ // Depth-tested optical glare: hidden by terrain and strongest along the lens axis.
+ const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128
+ const glowContext=glowCanvas.getContext('2d'),gradient=glowContext.createRadialGradient(64,64,0,64,64,64)
+ gradient.addColorStop(0,'rgba(255,255,245,1)');gradient.addColorStop(.07,'rgba(255,250,224,.95)');gradient.addColorStop(.22,'rgba(255,237,194,.40)');gradient.addColorStop(.55,'rgba(218,234,255,.09)');gradient.addColorStop(1,'rgba(218,234,255,0)')
+ glowContext.fillStyle=gradient;glowContext.fillRect(0,0,128,128)
+ const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0xfff4df,transparent:true,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,toneMapped:false,opacity:0}));scene.add(glow)
+ const viewer=new THREE.Vector3()
+ let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
  let initialized=false,wasHeld=false
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
@@ -44,8 +53,17 @@ export function createHotbar(scene,renderer){
   else if(grip){grip.updateWorldMatrix(true,false);model.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
   else{model.position.set(player.x,player.y+eye-.25,player.z)}
   direction.set(0,0,-1).applyQuaternion(lag)
-  position.set(0,0,-.14).applyQuaternion(lag).add(model.position)
+  position.set(0,0,-.129).applyQuaternion(lag).add(model.position)
   light.position.copy(position);light.target.position.copy(position).addScaledVector(direction,20)
-  lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?.7:0
+  viewer.copy(camera.position).sub(position)
+  const distance=viewer.length(),facing=viewer.normalize().dot(direction)
+  const alignment=THREE.MathUtils.smoothstep(facing,.76,.997)
+  const targetGlare=lit?(.035*Math.max(0,facing)+alignment*.92):0
+  glare+=(targetGlare-glare)*(1-Math.exp(-Math.min(dt,.05)*16))
+  glow.visible=held&&glare>.001;glow.position.copy(position).addScaledVector(direction,.004)
+  glow.material.opacity=glare
+  const haloSize=.12+alignment*Math.min(2.6,.30+distance*.11)
+  glow.scale.setScalar(haloSize)
+  lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?4:0
  },get selected(){return selected}}
 }
