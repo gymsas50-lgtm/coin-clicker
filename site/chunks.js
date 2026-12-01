@@ -1,7 +1,9 @@
 import * as THREE from './vendor/three.module.js'
 import { createGrassTexture } from './grass.js'
+import { createTreeFactory } from './trees.js'
 export const CHUNK_SIZE=16,CHUNK_RADIUS=7
 export function createChunks(scene,solids,obstacles){
+ const trees=createTreeFactory()
  const chunks=new Map(),geometry=new THREE.BoxGeometry(16,1,16)
  const grass=createGrassTexture()
  const material=new THREE.MeshStandardMaterial({color:0xffffff,map:grass,roughness:1})
@@ -11,7 +13,7 @@ export function createChunks(scene,solids,obstacles){
  const borderGeo=new THREE.BufferGeometry();borderGeo.setAttribute('position',new THREE.Float32BufferAttribute(bottom,3))
  const verticalGeo=new THREE.BufferGeometry();verticalGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertical,3))
  const options={visibleOnly:true,borders:true,vertical:true},frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),bounds=new THREE.Box3()
- function remove(key,c){scene.remove(c.mesh,c.border,c.vertical);solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
+ function remove(key,c){scene.remove(c.mesh,c.border,c.vertical,c.trees.group);for(const collider of c.trees.colliders)solids.splice(solids.indexOf(collider),1);for(const mesh of c.trees.meshes){obstacles.splice(obstacles.indexOf(mesh),1);mesh.dispose()}solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
  function update(x,z,camera,supportPosition={x,z}){
   const cx=Math.floor(x/16),cz=Math.floor(z/16),wanted=new Set()
   if(camera){camera.updateMatrixWorld();matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix)}
@@ -22,7 +24,7 @@ export function createChunks(scene,solids,obstacles){
   for(const key of candidates){
    const [ix,iz]=key.split(',').map(Number)
    const dx=ix-cx,dz=iz-cz
-   bounds.min.set(ix*16,-1,iz*16);bounds.max.set((ix+1)*16,.03,(iz+1)*16)
+   bounds.min.set(ix*16,-1,iz*16);bounds.max.set((ix+1)*16,8.5,(iz+1)*16)
    const visible=!options.visibleOnly||!camera||frustum.intersectsBox(bounds)
    // Invisible support only around the feet, independent of camera direction.
    const support=Math.abs(ix-supportX)<=1&&Math.abs(iz-supportZ)<=1
@@ -34,11 +36,12 @@ export function createChunks(scene,solids,obstacles){
     const collider={minX:ix*16,maxX:(ix+1)*16,minY:-1,maxY:0,minZ:iz*16,maxZ:(iz+1)*16};mesh.userData.collider=collider
     const border=new THREE.LineSegments(borderGeo,borderMaterial),vertical=new THREE.LineSegments(verticalGeo,borderMaterial)
     border.position.set(ix*16,0,iz*16);vertical.position.copy(border.position)
-    scene.add(mesh,border,vertical);solids.push(collider);obstacles.push(mesh);c={mesh,collider,border,vertical};chunks.set(key,c)
+    const vegetation=trees.create(ix,iz)
+    scene.add(mesh,border,vertical,vegetation.group);solids.push(collider,...vegetation.colliders);obstacles.push(mesh,...vegetation.meshes);c={mesh,collider,border,vertical,trees:vegetation};chunks.set(key,c)
    }
-   c.mesh.visible=visible;c.border.visible=visible&&options.borders;c.vertical.visible=visible&&options.borders&&options.vertical
+   c.mesh.visible=visible;c.trees.group.visible=visible;c.border.visible=visible&&options.borders;c.vertical.visible=visible&&options.borders&&options.vertical
   }
   for(const [key,c]of chunks)if(!wanted.has(key))remove(key,c)
  }
- return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose()}}
+ return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose();trees.dispose()}}
 }
