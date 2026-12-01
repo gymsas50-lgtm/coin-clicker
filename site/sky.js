@@ -21,8 +21,8 @@ export function createSky(scene){
    vec3 d=normalize(vDirection);float h=max(d.y,0.0);
    vec3 color=mix(uHorizon,uTop,pow(h,.48));
    float sun=max(dot(d,uSun),0.0);
-   color+=uOrb*pow(sun,30.0)*.24;
-   color+=uOrb*(3.0-uNight*1.8)*smoothstep(.99972,.99986,sun);
+   color+=uOrb*pow(sun,30.0)*.08;
+   color+=uOrb*(1.65-uNight*.65)*smoothstep(.99960,.99990,sun);
    if(d.y>.025){
     vec2 p=d.xz/(d.y+.16)*2.0+vec2(uTime*.006,uTime*.002);
     float cloud=smoothstep(.48,.74,fbm(p));
