@@ -82,9 +82,9 @@ const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowf
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false;attack.targets=new Set()}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
- if(time<.26)return {rotation:-.8*smooth(time/.26),reach:-3*smooth(time/.26)}
- if(time<.36){const t=(time-.26)/.10;return {rotation:-.8+2.2*(1-(1-t)**3),reach:-3+8*Math.sin(t*Math.PI/2)}}
- const t=smooth((time-.36)/.02);return {rotation:1.4*(1-t),reach:5*(1-t)}
+ if(time<.10){const t=smooth(time/.10);return {rotation:-.8*t,reach:-3*t}}
+ if(time<.19){const t=smooth((time-.10)/.09);return {rotation:-.8+2.2*t,reach:-3+8*t}}
+ const t=smooth((time-.19)/.19);return {rotation:1.4*(1-t),reach:5*(1-t)}
 }
 canvas.addEventListener('pointerdown',event=>{
  if(event.button!==0||document.hidden||isPaused())return
@@ -146,9 +146,9 @@ function drawWoodenSword(){
 }
 function drawSlash(hand=1){
  const silver=shop.weapon==='longSilver'||shop.weapon==='forgedSilver',trailEnd=.38
- if(!attack.active||attack.time<.26||attack.time>trailEnd)return
- const end=Math.min(.36,attack.time),start=Math.max(.26,end-(silver?.12:.095))
- const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.36))
+ if(!attack.active||attack.time<.10||attack.time>trailEnd)return
+ const end=Math.min(.19,attack.time),start=Math.max(.10,end-(silver?.12:.095))
+ const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.19))
  const stone=shop.weapon!=='wood',color=(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
@@ -227,7 +227,7 @@ function drawHitboxes(){
  if(death.remaining<=0){
   const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation,base=12+pose.reach
   ctx.translate(player.x,player.y);ctx.rotate(angle)
-  const active=attack.active&&attack.time>=.36&&attack.time<.38
+  const active=attack.active&&attack.time>=.19&&attack.time<.23
   ctx.strokeStyle=active?'#fff19b':'#87d6ff';ctx.fillStyle=active?'#fff19b30':'#87d6ff18'
   ctx.beginPath();ctx.roundRect(base+9-4,9,weaponReach()-9+8,8,4);ctx.fill();ctx.stroke()
   if(shop.weapon==='atomic'){
@@ -240,9 +240,9 @@ function drawHitboxes(){
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function updateCombat(npc,dt,previousAngle,attackDt=dt){
  npc.flash=Math.max(0,npc.flash-dt)
- if(!attack.active||attack.targets?.has(npc)||npc.hp<=0||attack.time<.36||attack.time-attackDt>=.36)return
+ if(!attack.active||attack.targets?.has(npc)||npc.hp<=0||attack.time<.19||attack.time-attackDt>=.19)return
  // Sweep the blade through the frame, including any player-controlled turn.
- const from=.26,to=.36,angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
+ const from=.10,to=.19,angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
  for(let i=0;i<=12;i++){
   const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
   const base=12+pose.reach
