@@ -1,3 +1,4 @@
+import {isEmptyChunk} from './terrain.js'
 import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
 import { createChunks } from './chunks.js'
@@ -40,7 +41,14 @@ const chunks=createChunks(scene,solids,cameraObstacles)
 chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
 const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,targetYaw=0,targetPitch=0,lookSmoothing=35,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
-function reset(){stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;targetYaw=0;targetPitch=0;bodyYaw=0;keys.clear()}
+let paletteDistorted=false
+renderer.domElement.style.transition='filter 1.2s ease'
+function enterVoid(){
+ paletteDistorted=true;renderer.domElement.style.filter='hue-rotate(145deg) saturate(2.4) contrast(1.16)'
+ Object.assign(player,{x:0,y:70,z:3,vx:0,vy:0,vz:0,grounded:false})
+ stepCameraOffset=0;canStep=false;accumulator=0
+}
+function reset(){paletteDistorted=false;renderer.domElement.style.filter='none';stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;targetYaw=0;targetPitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 let canStep=false,stepBase=0,stepCameraOffset=0
 function moveAxis(axis,delta){
@@ -72,7 +80,7 @@ function tick(dt){
  if(wantsCrouch)crouched=true
  else if(crouched){height=1.8;if(!solids.some(overlap))crouched=false}
  height=crouched?1.2:1.8;eye+=( (crouched?1.04:1.62)-eye)*(1-Math.exp(-dt*16))
-let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));const len=Math.hypot(x,z)||1;x/=len;z/=len;const speed=crouched?1.8:(keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4);const tx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*speed,tz=(-Math.sin(yaw)*x+Math.cos(yaw)*z)*speed;const blend=1-Math.exp(-(player.grounded?16:5)*dt);player.vx+=(tx-player.vx)*blend;player.vz+=(tz-player.vz)*blend;if(keys.has('Space')&&player.grounded){player.vy=7;player.grounded=false;keys.delete('Space')}canStep=player.grounded&&player.vy<=0;stepBase=player.y;player.vy-=20*dt;player.grounded=false;moveAxis('x',player.vx*dt);moveAxis('z',player.vz*dt);moveAxis('y',player.vy*dt);if(player.y < -15)reset()}
+let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));const len=Math.hypot(x,z)||1;x/=len;z/=len;const speed=crouched?1.8:(keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4);const tx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*speed,tz=(-Math.sin(yaw)*x+Math.cos(yaw)*z)*speed;const blend=1-Math.exp(-(player.grounded?16:5)*dt);player.vx+=(tx-player.vx)*blend;player.vz+=(tz-player.vz)*blend;if(keys.has('Space')&&player.grounded){player.vy=7;player.grounded=false;keys.delete('Space')}canStep=player.grounded&&player.vy<=0;stepBase=player.y;player.vy-=20*dt;player.grounded=false;moveAxis('x',player.vx*dt);moveAxis('z',player.vz*dt);moveAxis('y',player.vy*dt);if(player.y < -.8&&player.vy<0&&isEmptyChunk(Math.floor(player.x/16),Math.floor(player.z/16)))enterVoid();else if(player.y < -15)reset()}
 const mouseInput=createMouseInput()
 async function captureMouse(){
  if(!renderer.domElement.requestPointerLock)return
