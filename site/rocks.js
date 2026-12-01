@@ -5,7 +5,7 @@ import {bushLayout} from './bushes.js'
 export function rockLayout(cx,cz){
  let seed=(Math.imul(cx,19349663)^Math.imul(cz,83492791)^0x741ab5)>>>0
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- const count=1+Math.floor(random()*2),result=[],plants=[...treeLayout(cx,cz),...bushLayout(cx,cz)]
+ const count=Math.floor(random()*3),result=[],plants=[...treeLayout(cx,cz),...bushLayout(cx,cz)]
  for(let i=0;i<count;i++){
   let x,z
   for(let attempt=0;attempt<150;attempt++){
