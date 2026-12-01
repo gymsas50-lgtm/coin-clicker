@@ -43,10 +43,15 @@ export function createHotbar(scene,renderer){
  const viewer=new THREE.Vector3()
  let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
- let initialized=false,wasHeld=false
+ let initialized=false,wasHeld=false,drawProgress=0
+ const drawOffset=new THREE.Vector3(),tilt=new THREE.Quaternion()
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
-  const held=selected===0,wantsLight=flashlightEnabled(selected,phase)
-  if(wantsLight&&battery>0&&!document.hidden){
+  const held=selected===0
+  drawProgress=THREE.MathUtils.clamp(drawProgress+(held?1:-1)*Math.max(0,dt)/(held?.38:.28),0,1)
+  const drawAmount=drawProgress*drawProgress*(3-2*drawProgress),lowered=1-drawAmount
+  const wantsLight=flashlightEnabled(selected,phase)&&drawProgress===1
+  light.intensity=wantsLight&&battery>0?48:0
+  if(light.intensity>0&&!document.hidden){
    batteryUseSeconds+=Math.max(0,Math.min(dt,.1))
    if(batteryUseSeconds>=5){const spent=Math.floor(batteryUseSeconds/5);batteryUseSeconds-=spent*5;battery=Math.max(0,battery-spent);saveBattery()}
   }
@@ -60,23 +65,24 @@ export function createHotbar(scene,renderer){
   // Lag both the orbit around the eyes and the aim, using camera rotation only.
   // Translation stays immediate: walking adds no inertia or procedural bob.
   lag.slerp(orientation,1-Math.exp(-Math.min(dt,.05)*13));wasHeld=held
-  model.visible=held
-  model.quaternion.copy(lag)
-  if(showModel){model.position.copy(offset).applyQuaternion(lag).add(camera.position)}
+  model.visible=drawProgress>0
+  tilt.setFromAxisAngle(new THREE.Vector3(1,0,0),-.85*lowered)
+  model.quaternion.copy(lag).multiply(tilt)
+  if(showModel){model.position.copy(drawOffset.copy(offset).add(new THREE.Vector3(.035*lowered,-.48*lowered,.13*lowered))).applyQuaternion(lag).add(camera.position)}
   else if(grip){grip.updateWorldMatrix(true,false);model.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
   else{model.position.set(player.x,player.y+eye-.25,player.z)}
-  direction.set(0,0,-1).applyQuaternion(lag)
-  position.set(0,0,-.129).applyQuaternion(lag).add(model.position)
+  direction.set(0,0,-1).applyQuaternion(model.quaternion)
+  position.set(0,0,-.129).applyQuaternion(model.quaternion).add(model.position)
   light.position.copy(position);light.target.position.copy(position).addScaledVector(direction,20)
   viewer.copy(camera.position).sub(position)
   const distance=viewer.length(),facing=viewer.normalize().dot(direction)
   const alignment=THREE.MathUtils.smoothstep(facing,.76,.997)
   const targetGlare=lit?(.035*Math.max(0,facing)+alignment*.92):0
   glare+=(targetGlare-glare)*(1-Math.exp(-Math.min(dt,.05)*16))
-  glow.visible=held&&glare>.001;glow.position.copy(position).addScaledVector(direction,.004)
+  glow.visible=lit&&glare>.001;glow.position.copy(position).addScaledVector(direction,.004)
   glow.material.opacity=glare
   const haloSize=.12+alignment*Math.min(2.6,.30+distance*.11)
   glow.scale.setScalar(haloSize)
   lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?4:0
- },get selected(){return selected}}
+ },get selected(){return selected},get drawAmount(){return drawProgress*drawProgress*(3-2*drawProgress)}}
 }

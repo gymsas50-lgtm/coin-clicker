@@ -92,7 +92,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
    // Camera forward is -Z. A positive X rotation swings a hanging arm forward.
    arms[i].rotation.x=-swing*.48*gait+.70*airBlend+.42*c
    arms[i].rotation.z=side*(.025+airBlend*.18)
-   if(i===1&&holdingFlashlight){arms[i].rotation.x=2.48;arms[i].rotation.z=-.045}
+   if(i===1&&holdingFlashlight){const hold=THREE.MathUtils.clamp(Number(holdingFlashlight),0,1);arms[i].rotation.x=THREE.MathUtils.lerp(arms[i].rotation.x,2.48,hold);arms[i].rotation.z=THREE.MathUtils.lerp(arms[i].rotation.z,-.045,hold)}
   }
  },dispose(){group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});material.dispose();eye.material.dispose()}}
 }
