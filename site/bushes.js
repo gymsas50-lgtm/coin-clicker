@@ -1,8 +1,10 @@
+import {isMeadowChunk} from './terrain.js'
 import {WORLD_SEED} from './world-seed.js'
 import * as THREE from './vendor/three.module.js'
 import {createLeafTexture} from './leaves.js'
 import {treeLayout} from './trees.js'
 export function bushLayout(cx,cz){
+ if(isMeadowChunk(cx,cz))return []
  let seed=(Math.imul(cx,92737111)^Math.imul(cz,689287499)^0xa17c9f3^WORLD_SEED)>>>0
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const count=3+Math.floor(random()*3),result=[],trees=treeLayout(cx,cz)
