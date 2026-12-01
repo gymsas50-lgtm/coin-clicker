@@ -12,7 +12,7 @@ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
 const death={remaining:0,sword:null}
 const npcs=[]
-function npcLimit(){return 5+xp.level-1}
+function npcLimit(){return Math.min(15,5+xp.level-1)}
 function spawnInterval(){const factor=.9**Math.floor((xp.level-1)/2);return {min:Math.max(.25,3*factor),max:Math.max(.25,6*factor)}}
 function randomSpawnDelay(){const interval=spawnInterval();return interval.min+Math.random()*(interval.max-interval.min)}
 let spawnTimer=0
