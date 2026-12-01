@@ -96,6 +96,7 @@ function drawWoodenSword(){
  ctx.beginPath();ctx.arc(-9,0,3.5,0,Math.PI*2);ctx.fillStyle='#80562d';ctx.fill();ctx.stroke()
  // Small matching hand grips the hilt.
  ctx.beginPath();ctx.arc(-1,0,4.5,0,Math.PI*2);ctx.fillStyle='#383838';ctx.fill()
+ if(shop.snowAura)snowAura.draw(ctx,shop.bladeTip)
  ctx.restore()
 }
 function drawSlash(){
@@ -202,7 +203,6 @@ function frame(now){
  coinDrops.draw(ctx)
  snowflakeDrops.draw(ctx)
  drawNpc()
- if(shop.snowAura)snowAura.draw(ctx,player)
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
  drawWoodenSword()
