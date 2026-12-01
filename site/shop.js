@@ -1,8 +1,5 @@
-import {resetGameSavesIfNeeded} from './save-reset.js'
 export function createShop(onOpen){
- resetGameSavesIfNeeded()
  let coins=0,damageLevel=0,speedLevel=0,opened=false
- try{const s=JSON.parse(localStorage.getItem('circle-upgrades')||'{}');coins=Number.isSafeInteger(s.coins)?Math.max(0,s.coins):0;damageLevel=Number.isSafeInteger(s.damageLevel)?Math.max(0,Math.min(4,s.damageLevel)):0;speedLevel=Number.isSafeInteger(s.speedLevel)?Math.max(0,Math.min(5,s.speedLevel)):0}catch{}
  const hud=document.createElement('div');hud.id='game-hud';hud.innerHTML='<button id="shop-toggle" type="button">Shop</button><div id="coin-counter" aria-label="Coins"><span class="coin-icon"></span><span id="coin-count">0</span></div>';document.body.append(hud)
  const sword=`<svg class="weapon-art" viewBox="0 0 260 260" aria-label="Wooden sword" role="img"><defs><linearGradient id="wood-face" x2="1" y2="1"><stop stop-color="#e7c48c"/><stop offset="1" stop-color="#b7854d"/></linearGradient></defs><g transform="translate(130 133) rotate(35)"><ellipse cx="8" cy="28" rx="31" ry="94" fill="#000" opacity=".13"/><path d="M-10 37V-78L0-101 10-78V37Z" fill="url(#wood-face)" stroke="#78542f" stroke-width="2"/><path d="M0-97V36H-8V-77Z" fill="#f3d59e" opacity=".6"/><path d="M4-65 5-15M-4-46-3 20M4 1 4 27" fill="none" stroke="#916332" opacity=".5"/><rect x="-30" y="34" width="60" height="10" rx="3" fill="#a17440" stroke="#6e4d2c" stroke-width="2"/><rect x="-7" y="45" width="14" height="42" rx="3" fill="#987043" stroke="#68472b" stroke-width="2"/><path d="m-5 51 10 4m-10 5 10 4m-10 5 10 4m-10 5 10 4" stroke="#62472d" stroke-width="2"/><rect x="-11" y="86" width="22" height="9" rx="3" fill="#b18850" stroke="#6e4d2c" stroke-width="2"/></g></svg>`
  const overlay=document.createElement('div');overlay.id='shop-overlay';overlay.hidden=true
@@ -11,12 +8,11 @@ export function createShop(onOpen){
  for(const root of [hud,overlay])root.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()})
  addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault()},{capture:true})
  const counter=hud.querySelector('#coin-count'),wallet=overlay.querySelector('#shop-coin-count')
- function save(){try{localStorage.setItem('circle-upgrades',JSON.stringify({coins,damageLevel,speedLevel}))}catch{}}
  function refresh(){counter.textContent=String(coins);wallet.textContent=String(coins);overlay.querySelector('#weapon-damage').textContent=String(1+damageLevel);overlay.querySelector('#weapon-speed').textContent=Math.round((1+speedLevel*.15)*100)+'%'}
  function setOpen(value){opened=value;overlay.hidden=!opened;onOpen();if(opened)overlay.querySelector('#shop-close').focus();else{const canvas=document.querySelector('#game');canvas.tabIndex=-1;canvas.focus({preventScroll:true})}}
  hud.querySelector('#shop-toggle').onclick=()=>setOpen(!opened);overlay.querySelector('#shop-close').onclick=()=>setOpen(false)
  overlay.addEventListener('click',e=>{if(e.target===overlay)setOpen(false)})
  addEventListener('keydown',e=>{if(!opened)return;if(e.code==='Escape'){e.preventDefault();setOpen(false)}if(e.code==='Tab'){const buttons=[...overlay.querySelectorAll('button:not(:disabled)')];const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}})
  refresh()
- return {get opened(){return opened},get damage(){return 1+damageLevel},get attackRate(){return 1+speedLevel*.15},addCoins(amount){if(!Number.isSafeInteger(amount)||amount<=0)return;coins=Math.min(Number.MAX_SAFE_INTEGER,coins+amount);save();refresh()}}
+ return {get opened(){return opened},get damage(){return 1+damageLevel},get attackRate(){return 1+speedLevel*.15},addCoins(amount){if(!Number.isSafeInteger(amount)||amount<=0)return;coins=Math.min(Number.MAX_SAFE_INTEGER,coins+amount);refresh()}}
 }
