@@ -12,8 +12,10 @@ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
 const death={remaining:0,sword:null}
 const npcs=[]
-const randomSpawnDelay=()=>3+Math.random()*3
-let spawnTimer=randomSpawnDelay()
+function npcLimit(){return 5+xp.level-1}
+function spawnInterval(){const factor=.9**Math.floor((xp.level-1)/2);return {min:Math.max(.25,3*factor),max:Math.max(.25,6*factor)}}
+function randomSpawnDelay(){const interval=spawnInterval();return interval.min+Math.random()*(interval.max-interval.min)}
+let spawnTimer=0
 function npcMaxHp(){return 5+Math.floor(xp.level/3)}
 function newNpc(){const hp=npcMaxHp();return {x:0,y:0,radius:19,hp,maxHp:hp,flash:0,displayHp:hp,trailHp:hp,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95}}
 const hitParticles=[],damageLabels=[],impactRings=[],corpses=[]
@@ -24,8 +26,11 @@ const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
 let tester=null,showHitboxes=false
 const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
 const xp=createXp(document.querySelector('#game-hud'))
+spawnTimer=randomSpawnDelay()
 function gainXp(amount){
+ const previousLevel=xp.level
  xp.add(amount)
+ if(xp.level!==previousLevel)spawnTimer=Math.min(spawnTimer,randomSpawnDelay())
  const maxHp=npcMaxHp()
  for(const npc of npcs){
   if(npc.hp<=0)continue
@@ -69,7 +74,7 @@ document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},giveAtomic(){shop.giveAtomic();attack.active=false;attack.held=false},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total,npcLimit:npcLimit(),spawnMin:spawnInterval().min,spawnMax:spawnInterval().max}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},giveAtomic(){shop.giveAtomic();attack.active=false;attack.held=false},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
 })
 function isPaused(){return death.remaining>0||!login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
@@ -110,7 +115,7 @@ addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false}
 document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
 addEventListener('resize',resize)
 function spawnNpc(){
- if(npcs.length>=5)return
+ if(npcs.length>=npcLimit())return
  const npc=newNpc()
  const left=Math.min(38,width/2),right=Math.max(left,width-38),top=Math.min(65,height/2),bottom=Math.max(top,height-38)
  const desiredDistance=Math.min(200,Math.hypot(width,height)*.35)
@@ -140,9 +145,10 @@ function drawWoodenSword(){
  }
 }
 function drawSlash(hand=1){
- if(!attack.active||attack.time<.09||attack.time>.33)return
- const end=Math.min(.21,attack.time),start=Math.max(.09,end-.095)
- const fade=Math.min(1,(.33-attack.time)/.12)
+ const silver=shop.weapon==='longSilver',trailEnd=silver?.38:.33
+ if(!attack.active||attack.time<.09||attack.time>trailEnd)return
+ const end=Math.min(.21,attack.time),start=Math.max(.09,end-(silver?.12:.095))
+ const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.21))
  const stone=shop.weapon!=='wood',color=(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
@@ -157,7 +163,7 @@ function drawSlash(hand=1){
   const t0=start+(end-start)*i/steps,t1=start+(end-start)*(i+1)/steps
   const a=point(t0,false),b=point(t0,true),c=point(t1,true),d=point(t1,false)
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath()
-  ctx.fillStyle=`rgba(${color},${(.10+.48*(i+1)/steps)*fade})`;ctx.fill()
+  ctx.fillStyle=`rgba(${color},${((silver?.25:.10)+(silver?.60:.48)*(i+1)/steps)*fade})`;ctx.fill()
  }
  ctx.restore()
 }
