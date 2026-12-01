@@ -4,6 +4,7 @@ import { createChunks } from './chunks.js'
 import { createSky,TIME_PRESETS } from './sky.js'
 import { createPost } from './post.js'
 import { createMouseInput } from './mouse-input.js'
+import {createHotbar} from './hotbar.js'
 import {sampleTime,advanceTime,formatTime,PHASE_HOURS} from './day-cycle.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
@@ -29,6 +30,7 @@ function applyWorldTime(){
 }
 function setTimeOfDay(name){if(!(name in PHASE_HOURS))return;worldHour=PHASE_HOURS[name];applyWorldTime()}
 applyWorldTime()
+const hotbar=createHotbar(scene,renderer)
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0,flyTargetYaw=0,flyTargetPitch=0
@@ -121,6 +123,7 @@ function frame(now){
  localAvatar.group.position.set(player.x,player.y,player.z)
  if(!freeCamera)bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz))
  localAvatar.group.rotation.y=bodyYaw;localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw);localAvatar.head.rotation.x=pitch
+ localAvatar.group.visible=freeCamera||thirdPerson
  localAvatar.head.visible=freeCamera||thirdPerson
  localAvatar.update(dt,!document.hidden&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
  if(thirdPerson&&!freeCamera){
@@ -132,6 +135,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
+ hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson)
  sky.update(dt,camera,post.active);post.render(scene,camera,lightDirection,timePreset!=='night')
 }
 reset();requestAnimationFrame(frame)
