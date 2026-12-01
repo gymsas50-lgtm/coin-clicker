@@ -74,7 +74,7 @@ document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total,npcLimit:npcLimit(),spawnMin:spawnInterval().min,spawnMax:spawnInterval().max}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},giveAtomic(){shop.giveAtomic();attack.active=false;attack.held=false},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total,npcLimit:npcLimit(),spawnMin:spawnInterval().min,spawnMax:spawnInterval().max}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},unlockAll(){shop.unlockAllSwords()},giveAtomic(){shop.giveAtomic();attack.active=false;attack.held=false},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
 })
 function isPaused(){return death.remaining>0||!login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
@@ -149,7 +149,7 @@ function drawSlash(hand=1){
  if(!attack.active||attack.time<.10||attack.time>trailEnd)return
  const end=Math.min(.19,attack.time),start=Math.max(.10,end-(silver?.12:.095))
  const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.19))
- const stone=shop.weapon!=='wood',color=shop.weapon==='gold'?'255,214,104':(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
+ const stone=shop.weapon!=='wood',color=(shop.weapon==='gold'||shop.weapon==='goldPlatinum')?'255,214,104':(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
  function point(time,tip){
