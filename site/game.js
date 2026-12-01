@@ -34,7 +34,7 @@ function gainXp(amount){
  }
 }
 const health=document.createElement('div');health.id='player-health';document.querySelector('#game-hud').append(health)
-function refreshHealth(){health.textContent='♥ '+player.hp+'/'+player.maxHp;health.setAttribute('aria-label','Health '+player.hp+' of '+player.maxHp)}
+function refreshHealth(){health.textContent=player.hp+'/'+player.maxHp;health.setAttribute('aria-label','Health '+player.hp+' of '+player.maxHp)}
 function resetArena(){death.remaining=0;death.sword=null;player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=randomSpawnDelay();keys.clear();attack.active=false;attack.held=false;refreshHealth()}
 function die(){
  if(death.remaining>0)return
@@ -287,6 +287,7 @@ function frame(now){
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=player.invulnerable>0&&Math.floor(player.invulnerable*12)%2?'#a96b6b':'#252525';ctx.fill()
  ctx.restore()
  if(death.remaining>0)drawDeathSword();else drawWoodenSword()
+ health.style.left=player.x+'px';health.style.top=Math.max(14,player.y-player.radius-17)+'px';health.style.opacity=death.remaining>0?'.35':'1'
  drawHitEffects()
  drawHitboxes()
 }

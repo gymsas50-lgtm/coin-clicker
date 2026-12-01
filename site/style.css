@@ -38,3 +38,6 @@
 #player-health{position:absolute;top:55px;left:20px;color:#f1b1b1;background:#292929e8;border:1px solid #ffffff30;border-radius:5px;padding:6px 10px;font:bold 12px Arial;font-variant-numeric:tabular-nums}.tester-health{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.tester-health button{flex:1}@media(max-width:600px){#player-health{left:12px;top:56px}}
 
 #tester-panel #tester-atomic{color:#bdff9c;border-color:#62954b;background:#2b3925;box-shadow:inset 0 0 12px #8aff1810}
+
+/* Player health follows the character as plain text, without a bar or panel. */
+#game-hud #player-health{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#f2f2f2;font:600 12px Arial;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #222,0 0 2px #222;white-space:nowrap;pointer-events:none}
