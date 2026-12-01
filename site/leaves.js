@@ -4,6 +4,10 @@ export function createLeafTexture(){
  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);ctx.fillStyle='rgba(133,147,121,.82)';ctx.fillRect(0,0,512,512)
  let seed=195723
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ // Sparse tiny openings only; dense backing hides the hollow crown interior.
+ ctx.save();ctx.globalCompositeOperation='destination-out'
+ for(let i=0;i<140;i++){ctx.beginPath();ctx.arc(random()*512,random()*512,2+random()*3,0,Math.PI*2);ctx.fill()}
+ ctx.restore()
  // Wrapped leaf shapes create a seamless tile, including edge-crossing veins.
  for(let i=0;i<1250;i++){
   const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=.88+random()*.12
