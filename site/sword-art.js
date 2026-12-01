@@ -1,5 +1,6 @@
-const tips={wood:48,stone:56,tin:43,iron:64}
+const tips={wood:48,stone:56,tin:43,iron:64,atomic:62}
 function details(kind){
+ if(kind==='atomic')return `<g stroke-linejoin="round"><path d="M9-4H49L62-1 53 4H9Z" fill="#68ff16" stroke="#1c6c0c" stroke-width="1.2"/><path d="M11-2H49L59-1 12 0Z" fill="#efffd2"/><path d="M12 1H51" stroke="#b3ff58"/><path d="m20-3 3 6m8-6 3 6m8-6 3 6" stroke="#25b809" stroke-width=".7"/><path d="M5-10 10-8 10 8 5 10 6 3 6-3Z" fill="#26352b" stroke="#6dff36"/><rect x="-9" y="-3" width="14" height="6" rx="1" fill="#15251a" stroke="#5deb23"/><path d="m-7-2 2 4m1-4 2 4m1-4 2 4m1-4 2 4" stroke="#79c64e" stroke-width=".8"/><path d="M-12-4H-9V4H-12Z" fill="#82ff2b"/><circle cx="8" cy="0" r="1.8" fill="#d6ff87"/></g>`
  const tip=tips[kind],metal=kind==='tin'||kind==='iron',stone=kind==='stone'
  const edge=metal?'#566775':stone?'#41494e':'#654125'
  const blade=metal?'#b7c5ce':stone?'#77828a':'#bb874b'
@@ -11,7 +12,7 @@ function details(kind){
  return `<g stroke-linejoin="round"><path d="M9-4H${tip-8}L${tip} 0 ${tip-8} 4H9Z" fill="${blade}" stroke="${edge}" stroke-width="1.2"/><path d="M10-3.2H${tip-8}L${tip-1} 0H10Z" fill="${light}"/><path d="M10 0H${tip-1}L${tip-8} 3.2H10Z" fill="${dark}"/>${grain}<path d="M10-3.6H${tip-8}L${tip-.7} 0" fill="none" stroke="${light}" stroke-width=".6"/><path d="M5-10 9-9 11-6 10-4V4l1 2-2 3-4 1 1-5V-5Z" fill="${guard}" stroke="${edge}" stroke-width="1"/><path d="M6-8 8-7V7L6 8" fill="none" stroke="${light}" stroke-width=".65"/><rect x="-8" y="-3" width="13" height="6" rx="1.3" fill="${metal?'#48525b':'#775133'}" stroke="#3e3027" stroke-width="1"/><path d="m-7-2 2 4m1-4 2 4m1-4 2 4m1-4 2 4" stroke="${metal?'#9ba4aa':'#c08f58'}" stroke-width=".8"/><path d="M-11-3-8-4-7-2V2l-1 2-3-1Z" fill="${guard}" stroke="${edge}" stroke-width="1"/><circle cx="7.5" cy="0" r="1.2" fill="${metal?'#cde3ec':stone?'#b8c2c6':'#f0c17b'}"/></g>`
 }
 export function swordSvg(kind){
- return `<svg class="weapon-art" viewBox="0 0 260 260" role="img" aria-label="${{wood:'Wooden',stone:'Stone',tin:'Tin',iron:'Iron'}[kind]} sword"><g transform="translate(85 182) rotate(-50) scale(2.35)">${details(kind)}</g></svg>`
+ return `<svg class="weapon-art" viewBox="0 0 260 260" role="img" aria-label="${{wood:'Wooden',stone:'Stone',tin:'Tin',iron:'Iron',atomic:'Atomic'}[kind]} sword"><g transform="translate(85 182) rotate(-50) scale(2.35)">${details(kind)}</g></svg>`
 }
 const cache=new Map()
 export function drawSword(ctx,kind){
@@ -19,6 +20,11 @@ export function drawSword(ctx,kind){
   const image=new Image();image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="336" height="112" viewBox="-16 -14 84 28">${details(kind)}</svg>`);cache.set(kind,image)
  }
  const image=cache.get(kind)
+ if(kind==='atomic'){
+  ctx.save();const glow=ctx.createRadialGradient(30,0,2,30,0,62);glow.addColorStop(0,'rgba(112,255,30,.24)');glow.addColorStop(1,'rgba(94,255,20,0)');ctx.fillStyle=glow;ctx.fillRect(-32,-62,124,124);ctx.restore()
+ }
+ ctx.save();if(kind==='atomic'){ctx.shadowColor='#80ff22';ctx.shadowBlur=14}
  if(image.complete&&image.naturalWidth)ctx.drawImage(image,-16,-14,84,28)
  else{ctx.fillStyle=kind==='wood'?'#bb874b':'#a8b3bc';ctx.fillRect(9,-3,tips[kind]-9,6)}
+ ctx.restore()
 }

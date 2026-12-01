@@ -68,7 +68,7 @@ document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},giveAtomic(){shop.giveAtomic();attack.active=false;attack.held=false},reset:resetArena,toggleHitboxes(){showHitboxes=!showHitboxes;return showHitboxes}})
 })
 function isPaused(){return death.remaining>0||!login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
@@ -141,7 +141,7 @@ function drawSlash(){
  if(!attack.active||attack.time<.09||attack.time>.33)return
  const end=Math.min(.21,attack.time),start=Math.max(.09,end-.095)
  const fade=Math.min(1,(.33-attack.time)/.12)
- const stone=shop.weapon!=='wood',color=stone?'200,207,215':'202,153,84'
+ const stone=shop.weapon!=='wood',color=shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
  function point(time,tip){
