@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js'
+import { createLeafTexture } from './leaves.js'
 export function treeLayout(cx,cz){
  let seed=(Math.imul(cx,73856093)^Math.imul(cz,19349663)^0x51ba94d7)>>>0
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -23,12 +24,13 @@ function barkTexture(){
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,3);texture.anisotropy=4;return texture
 }
 export function createTreeFactory(){
+ const leaves=createLeafTexture()
  const bark=barkTexture(),trunkGeometry=new THREE.CylinderGeometry(.65,1,1,12),crownGeometry=new THREE.IcosahedronGeometry(1,3)
  // Organic, gently irregular lobes; geometry is shared across all trees.
  const positions=crownGeometry.attributes.position
  for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),n=1+.075*Math.sin(x*9+y*5)*Math.sin(z*8-x*3);positions.setXYZ(i,x*n,y*n,z*n)}
  crownGeometry.computeVertexNormals()
- const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1})
+ const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:leaves.map,bumpMap:leaves.bump,bumpScale:.065,roughness:.92})
  const dummy=new THREE.Object3D(),color=new THREE.Color(),up=new THREE.Vector3(0,1,0),delta=new THREE.Vector3()
  return {create(cx,cz,groundHeight=0){
   const layout=treeLayout(cx,cz),group=new THREE.Group(),colliders=[]
@@ -47,11 +49,11 @@ export function createTreeFactory(){
     dummy.position.set(x,y,z);dummy.rotation.set(t.tint+j*.7,angle,t.tint*.3)
     const size=t.crown*(j===0?.85:.72)
     dummy.scale.set(size,size*(j===0?1.12:.92),size);dummy.updateMatrix();crowns.setMatrixAt(i*7+j,dummy.matrix)
-    crowns.setColorAt(i*7+j,color.setHSL(.26+t.tint*.035,.37,.205+(j%3)*.025+t.tint*.03))
+    crowns.setColorAt(i*7+j,color.setHSL(.26+t.tint*.035,.37,.28+(j%3)*.025+t.tint*.03))
    }
    colliders.push({minX:t.x-t.radius,maxX:t.x+t.radius,minY:groundHeight,maxY:groundHeight+t.height,minZ:t.z-t.radius,maxZ:t.z+t.radius})
   })
   group.updateMatrixWorld(true)
   return {group,colliders,meshes:[trunks,crowns]}
- },dispose(){bark.dispose();trunkGeometry.dispose();crownGeometry.dispose();trunkMaterial.dispose();crownMaterial.dispose()}}
+ },dispose(){leaves.dispose();bark.dispose();trunkGeometry.dispose();crownGeometry.dispose();trunkMaterial.dispose();crownMaterial.dispose()}}
 }
