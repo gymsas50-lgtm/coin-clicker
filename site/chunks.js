@@ -16,7 +16,7 @@ export function createChunks(scene,solids,obstacles){
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];bottom.push(a[0],.025,a[1],b[0],.025,b[1]);vertical.push(a[0],.025,a[1],a[0],120,a[1])}
  const borderGeo=new THREE.BufferGeometry();borderGeo.setAttribute('position',new THREE.Float32BufferAttribute(bottom,3))
  const verticalGeo=new THREE.BufferGeometry();verticalGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertical,3))
- const options={visibleOnly:true,borders:true,vertical:true},frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),bounds=new THREE.Box3()
+ const options={visibleOnly:true,borders:false,vertical:false},frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),bounds=new THREE.Box3()
  function remove(key,c){scene.remove(c.mesh,c.border,c.vertical,c.trees.group);for(const collider of c.trees.colliders)solids.splice(solids.indexOf(collider),1);for(const mesh of c.trees.meshes){obstacles.splice(obstacles.indexOf(mesh),1);mesh.dispose()}solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
  function update(x,z,camera,supportPosition={x,z}){
   const cx=Math.floor(x/16),cz=Math.floor(z/16),wanted=new Set()

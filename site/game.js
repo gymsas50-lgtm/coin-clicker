@@ -6,7 +6,7 @@ let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
 document.querySelector('#world').append(renderer.domElement)
-const scene=new THREE.Scene();const sky=createSky(scene)
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc4d6e4,65,190);const sky=createSky(scene)
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.06,10000);camera.rotation.order='YXZ'
 const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
