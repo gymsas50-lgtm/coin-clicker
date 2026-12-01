@@ -7,6 +7,9 @@ export function createPost(renderer){
  }
  const size=new THREE.Vector2();renderer.getDrawingBufferSize(size)
  const target=new THREE.WebGLRenderTarget(size.x,size.y,{type:renderer.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true})
+ // The default canvas antialiasing does not cover an off-screen render target.
+ // Request real multisample AA for the scene before post-processing.
+ target.samples=Math.min(4,renderer.capabilities.maxSamples||0)
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1)
  const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{image:{value:target.texture},pixel:{value:new THREE.Vector2(1/size.x,1/size.y)},enabled:{value:1},sunUV:{value:new THREE.Vector2(.5,.5)},sunOn:{value:0},aspect:{value:1}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
  varying vec2 vUv;uniform sampler2D image;uniform vec2 pixel;uniform float enabled;uniform vec2 sunUV;uniform float sunOn;uniform float aspect;

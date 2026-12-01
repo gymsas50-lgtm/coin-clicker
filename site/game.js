@@ -25,14 +25,14 @@ function setTimeOfDay(name){
 setTimeOfDay('day')
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
-let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0
+let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0,flyTargetYaw=0,flyTargetPitch=0
 const flyPosition=new THREE.Vector3()
 const cameraObstacles=[]
 const chunks=createChunks(scene,solids,cameraObstacles)
 chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
-const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
-function reset(){stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
+const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,targetYaw=0,targetPitch=0,lookSmoothing=35,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
+function reset(){stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;targetYaw=0;targetPitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 let canStep=false,stepBase=0,stepCameraOffset=0
 function moveAxis(axis,delta){
@@ -77,7 +77,7 @@ async function captureMouse(){
 renderer.domElement.onclick=captureMouse
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;mouseInput.reset();document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
 document.addEventListener('pointerlockerror',()=>{console.warn('Mouse capture failed. Click to retry.')})
-document.addEventListener('mousemove',e=>{if(!locked)return;const movement=mouseInput.read(e.movementX,e.movementY,e.timeStamp);if(!movement)return;if(freeCamera){flyYaw-=movement.x*.002;flyPitch=THREE.MathUtils.clamp(flyPitch-movement.y*.002,-1.5,1.5);return}yaw-=movement.x*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-movement.y*.002))})
+document.addEventListener('mousemove',e=>{if(!locked)return;const movement=mouseInput.read(e.movementX,e.movementY,e.timeStamp);if(!movement)return;if(freeCamera){flyTargetYaw-=movement.x*.002;flyTargetPitch=THREE.MathUtils.clamp(flyTargetPitch-movement.y*.002,-1.5,1.5);return}targetYaw-=movement.x*.002;targetPitch=Math.max(-1.5,Math.min(1.5,targetPitch-movement.y*.002))})
 addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'&&!freeCamera)reset();if(e.code==='KeyF'&&!e.repeat&&!freeCamera){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 // Head leads; torso follows using frame-rate-independent angular smoothing.
@@ -103,6 +103,9 @@ function frame(now){
  if(!document.hidden){fpsFrames++;if(now-fpsStart>=500){fpsDisplay.textContent=`FPS: ${Math.round(fpsFrames*1000/(now-fpsStart))}`;fpsFrames=0;fpsStart=now}}
 
  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now
+ const lookBlend=lookSmoothing===0?1:1-Math.exp(-dt*(1000/(8+lookSmoothing*.9)))
+ yaw+=(targetYaw-yaw)*lookBlend;pitch+=(targetPitch-pitch)*lookBlend
+ flyYaw+=(flyTargetYaw-flyYaw)*lookBlend;flyPitch+=(flyTargetPitch-flyPitch)*lookBlend
  if(locked){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
  stepCameraOffset*=Math.exp(-dt*16)
  if(freeCamera){camera.position.copy(flyPosition);camera.rotation.set(flyPitch,flyYaw,0)}
@@ -139,10 +142,14 @@ setInterval(()=>{document.querySelector('#chunk-count').textContent=`${chunks.vi
 
 document.querySelector('#free-camera').onchange=e=>{
  freeCamera=e.target.checked;keys.clear();accumulator=0
- if(freeCamera){flyPosition.copy(camera.position);const euler=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');flyYaw=euler.y;flyPitch=euler.x;player.vx=player.vz=0}
+ if(freeCamera){flyPosition.copy(camera.position);const euler=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');flyYaw=flyTargetYaw=euler.y;flyPitch=flyTargetPitch=euler.x;player.vx=player.vz=0}
 }
 document.querySelector('#return-player').onclick=()=>{freeCamera=false;document.querySelector('#free-camera').checked=false;keys.clear();accumulator=0}
 
 for(const button of document.querySelectorAll('[data-time]'))button.onclick=()=>setTimeOfDay(button.dataset.time)
 
 document.querySelector('#post-processing').onchange=e=>post.enabled=e.target.checked
+
+document.querySelector('#camera-smoothing').oninput=e=>{
+ lookSmoothing=Number(e.target.value);document.querySelector('#smoothing-value').textContent=lookSmoothing
+}

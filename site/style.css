@@ -7,3 +7,5 @@
 .time-buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px}.time-buttons button{padding:10px;border:1px solid #ffffff30;border-radius:7px;background:#314354;color:#e2edf6;cursor:pointer}.time-buttons button.active{background:#83d1dc;color:#132b32;border-color:#b3f5ff}.time-buttons button:focus-visible{outline:2px solid white;outline-offset:2px}
 
 #fps{position:fixed;top:16px;left:16px;z-index:10;padding:7px 10px;border-radius:6px;background:#101820b8;color:#b6f5c3;font:13px monospace;pointer-events:none;font-variant-numeric:tabular-nums}
+
+#camera-smoothing{width:100%;accent-color:#83d1dc;margin:2px 0 12px}
