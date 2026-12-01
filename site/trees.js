@@ -25,7 +25,7 @@ function barkTexture(){
 }
 export function createTreeFactory(){
  const leaves=createLeafTexture()
- const bark=barkTexture(),trunkGeometry=new THREE.CylinderGeometry(.65,1,1,12),crownGeometry=new THREE.IcosahedronGeometry(1,2)
+ const bark=barkTexture(),trunkGeometry=new THREE.CylinderGeometry(.65,1,1,12),crownGeometry=new THREE.IcosahedronGeometry(1,3)
  // Organic, gently irregular lobes; geometry is shared across all trees.
  const positions=crownGeometry.attributes.position
  for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),n=1+.075*Math.sin(x*9+y*5)*Math.sin(z*8-x*3);positions.setXYZ(i,x*n,y*n,z*n)}

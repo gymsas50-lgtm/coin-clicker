@@ -3,6 +3,7 @@ import { createAvatar } from './avatar.js'
 import { createChunks } from './chunks.js'
 import { createSky,TIME_PRESETS } from './sky.js'
 import { createPost } from './post.js'
+import { createMouseInput } from './mouse-input.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
@@ -64,10 +65,19 @@ function tick(dt){
  else if(crouched){height=1.8;if(!solids.some(overlap))crouched=false}
  height=crouched?1.2:1.8;eye+=( (crouched?1.04:1.62)-eye)*(1-Math.exp(-dt*16))
 let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));const len=Math.hypot(x,z)||1;x/=len;z/=len;const speed=crouched?1.8:(keys.has('ShiftLeft')||keys.has('ShiftRight')?7:4);const tx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*speed,tz=(-Math.sin(yaw)*x+Math.cos(yaw)*z)*speed;const blend=1-Math.exp(-(player.grounded?16:5)*dt);player.vx+=(tx-player.vx)*blend;player.vz+=(tz-player.vz)*blend;if(keys.has('Space')&&player.grounded){player.vy=7;player.grounded=false;keys.delete('Space')}canStep=player.grounded&&player.vy<=0;stepBase=player.y;player.vy-=20*dt;player.grounded=false;moveAxis('x',player.vx*dt);moveAxis('z',player.vz*dt);moveAxis('y',player.vy*dt);if(player.y < -15)reset()}
-renderer.domElement.onclick=async()=>{try{if(!renderer.domElement.requestPointerLock)throw Error('Pointer lock unsupported');await renderer.domElement.requestPointerLock()}catch{console.warn('Mouse capture was blocked. Click the game in a regular browser tab to retry.')}}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
+const mouseInput=createMouseInput()
+async function captureMouse(){
+ if(!renderer.domElement.requestPointerLock)return
+ try{await renderer.domElement.requestPointerLock({unadjustedMovement:true})}
+ catch(error){
+  if(error.name==='NotSupportedError'){try{await renderer.domElement.requestPointerLock()}catch{console.warn('Click the game to capture the mouse.')}}
+  else console.warn('Click the game to capture the mouse.',error.message)
+ }
+}
+renderer.domElement.onclick=captureMouse
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;mouseInput.reset();document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
 document.addEventListener('pointerlockerror',()=>{console.warn('Mouse capture failed. Click to retry.')})
-document.addEventListener('mousemove',e=>{if(!locked)return;if(freeCamera){flyYaw-=e.movementX*.002;flyPitch=THREE.MathUtils.clamp(flyPitch-e.movementY*.002,-1.5,1.5);return}yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
+document.addEventListener('mousemove',e=>{if(!locked)return;const movement=mouseInput.read(e.movementX,e.movementY,e.timeStamp);if(!movement)return;if(freeCamera){flyYaw-=movement.x*.002;flyPitch=THREE.MathUtils.clamp(flyPitch-movement.y*.002,-1.5,1.5);return}yaw-=movement.x*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-movement.y*.002))})
 addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'&&!freeCamera)reset();if(e.code==='KeyF'&&!e.repeat&&!freeCamera){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 // Head leads; torso follows using frame-rate-independent angular smoothing.
@@ -119,7 +129,7 @@ const tester=document.querySelector('#tester'),testerButton=document.querySelect
 function toggleTester(){
  tester.hidden=!tester.hidden
  if(!tester.hidden){if(document.pointerLockElement)document.exitPointerLock()}
- else renderer.domElement.requestPointerLock()?.catch?.(()=>{})
+ else captureMouse()
 }
 testerButton.onclick=toggleTester
 document.querySelector('#tester-close').onclick=toggleTester
