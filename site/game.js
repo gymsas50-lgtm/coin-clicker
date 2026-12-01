@@ -11,7 +11,8 @@ const snowAura=createSnowAura()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
 const npcs=[]
-let spawnTimer=0
+const randomSpawnDelay=()=>10+Math.random()*10
+let spawnTimer=randomSpawnDelay()
 function newNpc(){return {x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95}}
 const hitParticles=[],damageLabels=[],impactRings=[],corpses=[]
 const pointer={x:0,y:0,active:false}
@@ -23,7 +24,7 @@ const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if
 const xp=createXp(document.querySelector('#game-hud'))
 const health=document.createElement('div');health.id='player-health';document.querySelector('#game-hud').append(health)
 function refreshHealth(){health.textContent='♥ '+player.hp+'/'+player.maxHp;health.setAttribute('aria-label','Health '+player.hp+' of '+player.maxHp)}
-function resetArena(){player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=.8;keys.clear();attack.active=false;attack.held=false;refreshHealth()}
+function resetArena(){player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=randomSpawnDelay();keys.clear();attack.active=false;attack.held=false;refreshHealth()}
 function hurtPlayer(){if(player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)resetArena()}
 refreshHealth()
 document.querySelector('#game-hud').hidden=true
@@ -58,8 +59,7 @@ function resize(){
  const firstSpawn=!initialized
  if(firstSpawn){player.x=width/2;player.y=height/2;initialized=true}
  keepInside()
- if(firstSpawn)spawnNpc()
- else for(const npc of npcs){npc.x=Math.max(Math.min(35,width/2),Math.min(width-35,npc.x));npc.y=Math.max(Math.min(65,height/2),Math.min(height-35,npc.y))}
+ if(!firstSpawn)for(const npc of npcs){npc.x=Math.max(Math.min(35,width/2),Math.min(width-35,npc.x));npc.y=Math.max(Math.min(65,height/2),Math.min(height-35,npc.y))}
 }
 function keepInside(){
  player.x=Math.max(Math.min(player.radius,width/2),Math.min(width-player.radius,player.x))
@@ -202,7 +202,7 @@ function frame(now){
  if(!document.hidden&&!isPaused()&&attack.held&&!attack.active)startAttack()
  if(!document.hidden&&!isPaused()){
   player.invulnerable=Math.max(0,player.invulnerable-dt)
-  spawnTimer-=dt;if(spawnTimer<=0){spawnNpc();spawnTimer=1.2}
+  spawnTimer-=dt;if(spawnTimer<=0){spawnNpc();spawnTimer=randomSpawnDelay()}
   for(const npc of npcs)updateNpc(npc,dt)
   for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){const a=npcs[i],b=npcs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),gap=a.radius+b.radius;if(d<gap){const nx=d>.001?dx/d:1,ny=d>.001?dy/d:0,push=(gap-d)/2;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push}}
   for(const npc of npcs)updateCombat(npc,dt,previousAngle,dt*shop.attackRate)
