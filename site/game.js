@@ -9,8 +9,10 @@ import {createStoneFloor} from './stone-floor.js'
 const stoneFloor=createStoneFloor()
 const snowAura=createSnowAura()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
-const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
-const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95,respawnTimer:0}
+const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
+const npcs=[]
+let spawnTimer=0
+function newNpc(){return {x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95}}
 const hitParticles=[],damageLabels=[],impactRings=[],corpses=[]
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
@@ -19,16 +21,21 @@ const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
 let tester=null
 const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
 const xp=createXp(document.querySelector('#game-hud'))
+const health=document.createElement('div');health.id='player-health';document.querySelector('#game-hud').append(health)
+function refreshHealth(){health.textContent='♥ '+player.hp+'/'+player.maxHp;health.setAttribute('aria-label','Health '+player.hp+' of '+player.maxHp)}
+function resetArena(){player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=.8;keys.clear();attack.active=false;attack.held=false;refreshHealth()}
+function hurtPlayer(){if(player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)resetArena()}
+refreshHealth()
 document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>xp.add(amount))
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>xp.add(amount),{heal(){player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena})
 })
 function isPaused(){return !login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
 const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowflake',min:0,max:3})
-function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
+function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false;attack.targets=new Set()}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
  if(time<.09)return {rotation:-.8*smooth(time/.09),reach:-3*smooth(time/.09)}
@@ -52,7 +59,7 @@ function resize(){
  if(firstSpawn){player.x=width/2;player.y=height/2;initialized=true}
  keepInside()
  if(firstSpawn)spawnNpc()
- else{npc.x=Math.max(Math.min(35,width/2),Math.min(width-35,npc.x));npc.y=Math.max(Math.min(65,height/2),Math.min(height-35,npc.y))}
+ else for(const npc of npcs){npc.x=Math.max(Math.min(35,width/2),Math.min(width-35,npc.x));npc.y=Math.max(Math.min(65,height/2),Math.min(height-35,npc.y))}
 }
 function keepInside(){
  player.x=Math.max(Math.min(player.radius,width/2),Math.min(width-player.radius,player.x))
@@ -65,19 +72,20 @@ addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false}
 document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
 addEventListener('resize',resize)
 function spawnNpc(){
+ if(npcs.length>=5)return
+ const npc=newNpc()
  const left=Math.min(38,width/2),right=Math.max(left,width-38),top=Math.min(65,height/2),bottom=Math.max(top,height-38)
  const desiredDistance=Math.min(200,Math.hypot(width,height)*.35)
  let best=null,bestDistance=-1
  for(let i=0;i<50;i++){
   const x=left+Math.random()*(right-left),y=top+Math.random()*(bottom-top),distance=Math.hypot(x-player.x,y-player.y)
   if(distance>bestDistance){best={x,y};bestDistance=distance}
-  if(distance>=desiredDistance){best={x,y};break}
+  if(distance>=desiredDistance&&npcs.every(n=>Math.hypot(n.x-x,n.y-y)>n.radius*2+8)){best={x,y};break}
  }
  npc.x=best.x;npc.y=best.y;npc.hp=npc.maxHp;npc.displayHp=npc.maxHp;npc.trailHp=npc.maxHp
- npc.flash=0;npc.hitTime=0;npc.kickX=0;npc.kickY=0;npc.trailDelay=0;npc.respawnTimer=0
+ npc.flash=0;npc.hitTime=0;npc.kickX=0;npc.kickY=0;npc.trailDelay=0;npc.respawnTimer=0;npcs.push(npc)
 }
-function updateNpc(dt){
- if(npc.hp<=0){npc.respawnTimer=Math.max(0,npc.respawnTimer-dt);if(npc.respawnTimer<=0)spawnNpc();return}
+function updateNpc(npc,dt){
  const dx=player.x-npc.x,dy=player.y-npc.y,distance=Math.hypot(dx,dy),stop=player.radius+npc.radius+2
  if(distance>stop){const movement=Math.min(distance-stop,npc.speed*dt*(npc.hitTime>.1?.3:1));npc.x+=dx/distance*movement;npc.y+=dy/distance*movement}
  else if(distance<player.radius+npc.radius&&distance>.001){const push=player.radius+npc.radius-distance;npc.x-=dx/distance*push;npc.y-=dy/distance*push}
@@ -115,7 +123,7 @@ function drawSlash(){
  ctx.restore()
 }
 
-function emitHit(damage=1){
+function emitHit(npc,damage=1){
  let dx=npc.x-player.x,dy=npc.y-player.y,length=Math.hypot(dx,dy)||1;dx/=length;dy/=length
  npc.hitTime=.22;npc.kickX=dx*4;npc.kickY=dy*4;npc.trailDelay=.18
  const x=npc.x-dx*npc.radius*.7,y=npc.y-dy*npc.radius*.7
@@ -124,12 +132,14 @@ function emitHit(damage=1){
  impactRings.push({x,y,age:0,life:.22})
 }
 function updateHitEffects(dt){
+ for(const npc of npcs){
  npc.hitTime=Math.max(0,npc.hitTime-dt)
  npc.displayHp+=(npc.hp-npc.displayHp)*(1-Math.exp(-dt*22))
  if(Math.abs(npc.hp-npc.displayHp)<.001)npc.displayHp=npc.hp
  npc.trailDelay=Math.max(0,npc.trailDelay-dt)
  if(npc.trailDelay===0)npc.trailHp+=(npc.hp-npc.trailHp)*(1-Math.exp(-dt*8))
  if(Math.abs(npc.hp-npc.trailHp)<.001)npc.trailHp=npc.hp
+ }
  for(let i=hitParticles.length-1;i>=0;i--){const p=hitParticles[i];p.age+=dt;if(p.age>=p.life){hitParticles.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*5);p.vy*=Math.exp(-dt*5)}
  for(const list of [damageLabels,impactRings])for(let i=list.length-1;i>=0;i--){list[i].age+=dt;if(list[i].age>=list[i].life)list.splice(i,1)}
 }
@@ -138,7 +148,7 @@ function drawCorpses(){
  for(const corpse of corpses){ctx.beginPath();ctx.arc(corpse.x,corpse.y,corpse.radius,0,Math.PI*2);ctx.fill()}
  ctx.restore()
 }
-function drawNpc(){
+function drawNpc(npc){
  if(npc.hp<=0)return
  ctx.save()
  const hit=npc.hitTime/.22,shake=Math.sin(hit*Math.PI*5)*hit*1.8
@@ -163,9 +173,9 @@ function drawHitEffects(){
  ctx.restore()
 }
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
-function updateCombat(dt,previousAngle,attackDt=dt){
+function updateCombat(npc,dt,previousAngle,attackDt=dt){
  npc.flash=Math.max(0,npc.flash-dt)
- if(!attack.active||attack.hit||npc.hp<=0||attack.time<.09||attack.time-attackDt>.21)return
+ if(!attack.active||attack.targets?.has(npc)||npc.hp<=0||attack.time<.09||attack.time-attackDt>.21)return
  // Sweep the blade through the frame, including any player-controlled turn.
  const from=Math.max(.09,attack.time-attackDt),to=Math.min(.21,attack.time),angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
  for(let i=0;i<=12;i++){
@@ -173,7 +183,7 @@ function updateCombat(dt,previousAngle,attackDt=dt){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+shop.bladeTip)-s*13,by=player.y+s*(base+shop.bladeTip)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){xp.add(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){xp.add(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
@@ -190,14 +200,22 @@ function frame(now){
  }
  if(!isPaused()&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&!isPaused()&&attack.held&&!attack.active)startAttack()
- if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player);snowAura.update(dt)}
+ if(!document.hidden&&!isPaused()){
+  player.invulnerable=Math.max(0,player.invulnerable-dt)
+  spawnTimer-=dt;if(spawnTimer<=0){spawnNpc();spawnTimer=1.2}
+  for(const npc of npcs)updateNpc(npc,dt)
+  for(let i=0;i<npcs.length;i++)for(let j=i+1;j<npcs.length;j++){const a=npcs[i],b=npcs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),gap=a.radius+b.radius;if(d<gap){const nx=d>.001?dx/d:1,ny=d>.001?dy/d:0,push=(gap-d)/2;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push}}
+  for(const npc of npcs)updateCombat(npc,dt,previousAngle,dt*shop.attackRate)
+  for(let i=npcs.length-1;i>=0;i--)if(npcs[i].hp<=0)npcs.splice(i,1)
+  if(npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<=n.radius+player.radius+3))hurtPlayer()
+  updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player);snowAura.update(dt)}
  drawFloor()
  drawCorpses()
  coinDrops.draw(ctx)
  snowflakeDrops.draw(ctx)
- drawNpc()
+ for(const npc of npcs)drawNpc(npc)
  drawSlash()
- ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
+ ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=player.invulnerable>0&&Math.floor(player.invulnerable*12)%2?'#a96b6b':'#252525';ctx.fill()
  drawWoodenSword()
  drawHitEffects()
 }

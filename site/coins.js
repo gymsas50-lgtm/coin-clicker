@@ -1,6 +1,6 @@
 export function createCoins(onCollect,{kind='coin',min=2,max=3}={}){
  const coins=[]
- return {drop(x,y){
+ return {clear(){coins.length=0},drop(x,y){
   const count=min+Math.floor(Math.random()*(max-min+1))
   for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=65+Math.random()*65;coins.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,z:5,vz:95+Math.random()*45,age:0,phase:Math.random()*6})}
  },update(dt,player){
