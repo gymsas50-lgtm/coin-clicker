@@ -1,12 +1,12 @@
 import * as THREE from './vendor/three.module.js'
 export function createLeafTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512)
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);ctx.fillStyle='rgba(133,147,121,.82)';ctx.fillRect(0,0,512,512)
  let seed=195723
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  // Wrapped leaf shapes create a seamless tile, including edge-crossing veins.
- for(let i=0;i<780;i++){
-  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=.55+random()*.45
+ for(let i=0;i<1250;i++){
+  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=.88+random()*.12
   for(const ox of [-512,0,512])for(const oy of [-512,0,512]){
    if(x+ox<-20||x+ox>532||y+oy<-20||y+oy>532)continue
    ctx.save();ctx.globalAlpha=opacity;ctx.translate(x+ox,y+oy);ctx.rotate(angle)
