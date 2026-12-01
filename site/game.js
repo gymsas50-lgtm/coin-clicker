@@ -3,7 +3,8 @@ const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
-const attack={active:false,time:0,duration:.38,angle:0}
+const attack={active:false,time:0,duration:.38,angle:0,held:false}
+function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
  if(time<.09)return {rotation:-.8*smooth(time/.09),reach:-3*smooth(time/.09)}
@@ -11,11 +12,13 @@ function swordPose(time){
  const t=smooth((time-.21)/.17);return {rotation:1.4*(1-t),reach:5*(1-t)}
 }
 canvas.addEventListener('pointerdown',event=>{
- if(event.button!==0||attack.active||document.hidden)return
+ if(event.button!==0||document.hidden)return
  event.preventDefault();pointer.x=event.clientX;pointer.y=event.clientY;pointer.active=true
  if(Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
- attack.active=true;attack.time=0;attack.angle=player.angle
+ attack.held=true;if(!attack.active)startAttack()
 })
+addEventListener('pointerup',event=>{if(event.button===0)attack.held=false})
+addEventListener('pointercancel',()=>{attack.held=false})
 let width=0,height=0,last=performance.now(),initialized=false
 function resize(){
  width=innerWidth;height=innerHeight
@@ -31,8 +34,8 @@ function keepInside(){
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'])
 addEventListener('keydown',event=>{if(movementKeys.has(event.code)){event.preventDefault();keys.add(event.code)}})
 addEventListener('keyup',event=>keys.delete(event.code))
-addEventListener('blur',()=>{keys.clear();attack.active=false})
-document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;last=performance.now()})
+addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false})
+document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
 addEventListener('resize',resize)
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
@@ -72,6 +75,7 @@ function frame(now){
   if(length){if(!pointer.active)player.angle=Math.atan2(y,x);player.x+=x/length*player.speed*dt;player.y+=y/length*player.speed*dt;keepInside()}
  }
  if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
+ if(!document.hidden&&attack.held&&!attack.active)startAttack()
  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height)
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
