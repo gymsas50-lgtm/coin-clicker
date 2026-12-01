@@ -1,9 +1,11 @@
+import {createSnowAura} from './snow-aura.js'
 import {createLogin} from './login.js'
 import {createTester} from './tester.js'
 import {createShop} from './shop.js'
 import {createCoins} from './coins.js'
 import {createStoneFloor} from './stone-floor.js'
 const stoneFloor=createStoneFloor()
+const snowAura=createSnowAura()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
 const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95,respawnTimer:0}
@@ -194,12 +196,13 @@ function frame(now){
  }
  if(!isPaused()&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&!isPaused()&&attack.held&&!attack.active)startAttack()
- if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player)}
+ if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player);snowAura.update(dt)}
  drawFloor()
  drawCorpses()
  coinDrops.draw(ctx)
  snowflakeDrops.draw(ctx)
  drawNpc()
+ if(shop.snowAura)snowAura.draw(ctx,player)
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
  drawWoodenSword()
