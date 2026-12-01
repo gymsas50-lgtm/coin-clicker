@@ -61,15 +61,45 @@ for(const z of [1.77,3.23])box(9.77,0,z,.20,2.57,.11,0x858585,false)
 box(9.77,2.49,2.5,.20,.10,1.57,0x858585,false)
 box(9.69,1.12,2.98,.11,.055,.24,0xaaaaaa,false)
 box(9.63,.01,2.5,.6,.045,1.65,0x737373,false)
+// Walk-in guard booth beside the road, in front of the service building.
+box(7.4,0,-4.5,4.2,.10,5.2,0x777777)
+// Windowed front and rear walls; openings are real geometry, not textures.
+for(const z of [-7,-2]){
+ box(7.4,.1,z,4.1,.95,.14,0x747474)
+ box(7.4,2.18,z,4.1,.62,.14,0x747474)
+ for(const x of [5.4,7.4,9.4])box(x,1.05,z,.10,1.13,.14,0x929292)
+ box(7.4,1.02,z,4.25,.07,.28,0x909090)
+}
+box(9.4,.1,-4.5,.14,2.7,5,0x6c6c6c)
+// Road-facing wall with an open doorway, no invisible collision across the entrance.
+box(5.4,.1,-5.85,.14,2.7,2.3,0x747474)
+box(5.4,.1,-2.65,.14,2.7,1.3,0x747474)
+box(5.4,2.3,-4,.14,.5,1.4,0x747474)
+box(7.4,2.8,-4.5,4.55,.18,5.55,0x858585)
+// A bench facing the road and a small counter facing the gate.
+box(8.2,.40,-4,.95,.12,1.65,0x545454)
+box(8.68,.52,-4,.10,.66,1.65,0x5d5d5d)
+for(const z of [-4.65,-3.35])box(8.2,.1,z,.65,.30,.10,0x444444)
+box(7.55,.1,-6.45,2,.78,.58,0x5b5b5b)
+const boothLight=new THREE.PointLight(0xffffff,5,5,2);boothLight.position.set(7.3,2.55,-4.5);scene.add(boothLight)
+const seatPoint=new THREE.Vector3(8.15,.14,-4)
+let seated=false
+function toggleSeat(){
+ if(seated){seated=false;Object.assign(player,{x:6.2,y:.1,z:-4,vx:0,vy:0,vz:0,grounded:false});crouched=false;keys.clear();return}
+ if(Math.hypot(player.x-seatPoint.x,player.z-seatPoint.z)>1.9 || Math.abs(player.y-seatPoint.y)>1)return
+ seated=true;Object.assign(player,{x:seatPoint.x,y:seatPoint.y,z:seatPoint.z,vx:0,vy:0,vz:0,grounded:true});yaw=Math.PI/2;bodyYaw=yaw;pitch=0;keys.clear()
+}
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false
 const cameraObstacles=scene.children.filter(o=>o.isMesh && o!==localAvatar.group)
 const cameraRay=new THREE.Raycaster()
 const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
-function reset(){Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
+function reset(){seated=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 function moveAxis(axis,delta){player[axis]+=delta;for(const b of solids){if(!overlap(b))continue;if(axis==='x'){player.x=delta>0?b.minX-radius:b.maxX+radius;player.vx=0}if(axis==='z'){player.z=delta>0?b.minZ-radius:b.maxZ+radius;player.vz=0}if(axis==='y'){if(delta<0){player.y=b.maxY;player.grounded=true}else player.y=b.minY-height;player.vy=0}}}
 function tick(dt){
+ if(seated){eye+=(1.04-eye)*(1-Math.exp(-dt*16));player.vx=player.vy=player.vz=0;player.grounded=true;return}
+
  const wantsCrouch=keys.has('KeyC')
  if(wantsCrouch)crouched=true
  else if(crouched){height=1.8;if(!solids.some(overlap))crouched=false}
@@ -78,8 +108,8 @@ let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'
 renderer.domElement.onclick=async()=>{try{if(!renderer.domElement.requestPointerLock)throw Error('Pointer lock unsupported');await renderer.domElement.requestPointerLock()}catch{console.warn('Mouse capture was blocked. Click the game in a regular browser tab to retry.')}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
 document.addEventListener('pointerlockerror',()=>{console.warn('Mouse capture failed. Click to retry.')})
-document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
-addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
+document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;if(seated)yaw=Math.PI/2+THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw-Math.PI/2),Math.cos(yaw-Math.PI/2)),-1.3,1.3);pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
+addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyE'&&!e.repeat)toggleSeat();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 // Head leads; torso follows using frame-rate-independent angular smoothing.
 const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
@@ -90,10 +120,10 @@ function followBody(current,target,dt,speed){
  if(Math.abs(remaining)>limit)next=target-Math.sign(remaining)*limit
  return next
 }
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz));localAvatar.group.rotation.y=bodyYaw
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}camera.position.set(player.x,player.y+eye,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);bodyYaw=seated?Math.PI/2:followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz));localAvatar.group.rotation.y=bodyYaw
 localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw)
 localAvatar.head.rotation.x=pitch
-localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
+localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched||seated)
 if(thirdPerson){
  const origin=new THREE.Vector3(player.x,player.y+1.35,player.z)
  const offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
