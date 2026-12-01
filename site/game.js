@@ -93,8 +93,8 @@ function drawNpc(){
  ctx.beginPath();ctx.arc(0,0,npc.radius,0,Math.PI*2);ctx.fillStyle=npc.flash>0?'#f5d8be':'#a9544c';ctx.fill();ctx.restore();ctx.restore()
  // Health stays anchored and legible while the body reacts to the hit.
  const barWidth=64,left=npc.x-barWidth/2,top=npc.y-npc.radius-16
- ctx.save();ctx.fillStyle='#eaecea';ctx.beginPath();ctx.roundRect(left,top,barWidth,7,3.5);ctx.fill()
- ctx.save();ctx.beginPath();ctx.roundRect(left,top,barWidth,7,3.5);ctx.clip()
+ ctx.save();ctx.fillStyle='#eaecea';ctx.beginPath();ctx.rect(left,top,barWidth,7);ctx.fill()
+ ctx.save();ctx.beginPath();ctx.rect(left,top,barWidth,7);ctx.clip()
  ctx.fillStyle='#e9b467';ctx.fillRect(left,top,barWidth*npc.trailHp/npc.maxHp,7)
  ctx.fillStyle=npc.hp<=1?'#c86559':npc.hp<=2?'#bd9b52':'#69a36d';ctx.fillRect(left,top,barWidth*npc.displayHp/npc.maxHp,7)
  for(let i=1;i<npc.maxHp;i++){ctx.fillStyle='rgba(255,255,255,.48)';ctx.fillRect(left+barWidth*i/npc.maxHp-.5,top,1,7)}
