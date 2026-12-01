@@ -85,11 +85,11 @@ function updateNpc(dt){
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
- const stone=shop.weapon==='stone',tip=shop.bladeTip
+ const tin=shop.weapon==='tin',stone=shop.weapon==='stone'||tin,tip=shop.bladeTip
  ctx.lineJoin='round';ctx.lineWidth=1.5;ctx.strokeStyle=stone?'#50585f':'#654222'
  // Carved wooden blade with a broad bevel and a rounded point.
- ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(tip-8,-4);ctx.lineTo(tip,0);ctx.lineTo(tip-8,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle=stone?'#858d95':'#c39459';ctx.fill();ctx.stroke()
- ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(tip-9,-3);ctx.lineTo(tip-2,0);ctx.lineTo(10,0);ctx.closePath();ctx.fillStyle=stone?'#b9c0c6':'#dfb47b';ctx.fill()
+ ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(tip-8,-4);ctx.lineTo(tip,0);ctx.lineTo(tip-8,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle=tin?'#a5b1b8':stone?'#858d95':'#c39459';ctx.fill();ctx.stroke()
+ ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(tip-9,-3);ctx.lineTo(tip-2,0);ctx.lineTo(10,0);ctx.closePath();ctx.fillStyle=tin?'#e1e7eb':stone?'#b9c0c6':'#dfb47b';ctx.fill()
  ctx.strokeStyle=stone?'#626b74':'#ae7c43';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(15,1.8);ctx.lineTo(37,1.4);ctx.moveTo(21,-1.7);ctx.lineTo(35,-1.4);ctx.stroke()
  ctx.fillStyle='#886033';ctx.strokeStyle='#5f4023';ctx.lineWidth=1.5
  ctx.beginPath();ctx.roundRect(5,-10,5,20,2);ctx.fill();ctx.stroke()
@@ -105,7 +105,7 @@ function drawSlash(){
  if(!attack.active||attack.time<.09||attack.time>.33)return
  const end=Math.min(.21,attack.time),start=Math.max(.09,end-.095)
  const fade=Math.min(1,(.33-attack.time)/.12)
- const stone=shop.weapon==='stone',color=stone?'200,207,215':'202,153,84'
+ const stone=shop.weapon!=='wood',color=stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
  function point(time,tip){
