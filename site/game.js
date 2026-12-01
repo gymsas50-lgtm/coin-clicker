@@ -146,6 +146,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
+ hotbar.setInteractive(!freeCamera)
  batteryPickups.update(dt,player,freeCamera,camera)
  hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson,localAvatar.flashlightGrip)
  sky.update(dt,camera,post.active);post.render(scene,camera,lightDirection,timePreset!=='night')
@@ -184,3 +185,8 @@ document.querySelector('#time-speed').oninput=e=>{timeSpeed=Number(e.target.valu
 document.addEventListener('focusin',e=>{if(e.target.closest('input,select,textarea,button,[contenteditable=true]'))keys.clear()})
 
 setupSeedControls()
+
+addEventListener('keydown',e=>{
+ if(e.code!=='KeyQ'||e.repeat||freeCamera||document.hidden||e.target.closest('input,select,textarea,button,[contenteditable=true]'))return
+ e.preventDefault();hotbar.dropSelected(used=>batteryPickups.drop(player,yaw,used))
+})

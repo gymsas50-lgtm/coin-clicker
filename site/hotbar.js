@@ -11,19 +11,33 @@ export function createHotbar(scene,renderer){
  addEventListener('pagehide',saveBattery)
  const inventoryKey='battery-inventory:'+seedText
  const inventory=Array(7).fill(null)
- try{const saved=JSON.parse(localStorage.getItem(inventoryKey)||'[]');for(let i=1;i<7;i++)if(saved[i]==='battery')inventory[i]='battery'}catch{}
+ try{const saved=JSON.parse(localStorage.getItem(inventoryKey)||'[]');for(let i=1;i<7;i++)if(['battery','battery-empty'].includes(saved[i]))inventory[i]=saved[i]}catch{}
  const batteryIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="9" width="16" height="33" rx="4" fill="#aaa" stroke="#eee"/><path d="M21 5h6v4h-6z" fill="#ddd"/><path d="M17 17h14v18H17z" fill="#eee"/><path d="M25 19l-6 9h5l-2 6 7-10h-5z" fill="#222"/></svg>'
  const slots=[]
  for(let i=0;i<7;i++){
   const button=document.createElement('button');button.type='button';button.className='slot';button.setAttribute('aria-label',i===0?'Flashlight, fixed slot':'Empty slot '+(i+1));button.title=i===0?'Flashlight · Cannot be dropped':'Empty'
   button.innerHTML=`<span class="slot-key">${i+1}</span>${i===0?icon+'<span class="slot-lock">◆</span>':''}`
-  if(inventory[i]==='battery'){button.insertAdjacentHTML('beforeend',batteryIcon);button.setAttribute('aria-label','Battery, slot '+(i+1));button.title='Battery'}
+  if(inventory[i]){button.insertAdjacentHTML('beforeend',batteryIcon);button.classList.toggle('empty-battery',inventory[i]==='battery-empty');button.setAttribute('aria-label',(inventory[i]==='battery-empty'?'Empty battery':'Battery')+', slot '+(i+1));button.title=inventory[i]==='battery-empty'?'Empty battery':'Battery'}
   button.onclick=()=>{select(i);button.blur()};button.draggable=false;bar.append(button);slots.push(button)
  }
  const batteryUI=document.createElement('div');batteryUI.id='flashlight-battery';batteryUI.setAttribute('role','meter');batteryUI.setAttribute('aria-label','Flashlight battery');batteryUI.setAttribute('aria-valuemin','0');batteryUI.setAttribute('aria-valuemax','100');batteryUI.innerHTML='<span class="battery-shell"><span class="battery-fill"></span></span><span class="battery-percent"></span>'
  bar.append(batteryUI)
  const batteryFill=batteryUI.querySelector('.battery-fill'),batteryText=batteryUI.querySelector('.battery-percent')
  document.body.append(bar)
+ const itemHint=document.createElement('div');itemHint.id='item-hint';bar.append(itemHint)
+ function saveInventory(){try{localStorage.setItem(inventoryKey,JSON.stringify(inventory))}catch{}}
+ function refreshSlot(index){
+  slots[index].innerHTML=`<span class="slot-key">${index+1}</span>`+(inventory[index]?batteryIcon:'')
+  const empty=inventory[index]==='battery-empty';slots[index].classList.toggle('empty-battery',empty)
+  slots[index].title=inventory[index]?(empty?'Empty battery':'Battery'):'Empty'
+  slots[index].setAttribute('aria-label',slots[index].title+', slot '+(index+1))
+ }
+ function useSelected(){
+  if(!interactive||inventory[selected]!=='battery'||battery>=100)return false
+  battery=Math.min(100,battery+15);inventory[selected]='battery-empty';lastPercent=-1
+  refreshSlot(selected);saveInventory();saveBattery();return true
+ }
+ renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===renderer.domElement)useSelected()})
  function select(slot){selected=slot;slots.forEach((b,i)=>{b.classList.toggle('selected',i===selected);b.setAttribute('aria-pressed',String(i===selected))})}
  select(0)
  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,[contenteditable=true]'))return;if(/^[1-7]$/.test(e.key)){e.preventDefault();select(Number(e.key)-1)}})
@@ -53,15 +67,21 @@ export function createHotbar(scene,renderer){
  const viewer=new THREE.Vector3()
  let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
- let initialized=false,wasHeld=false,drawProgress=0
+ let initialized=false,wasHeld=false,drawProgress=0,interactive=true
  const drawOffset=new THREE.Vector3(),tilt=new THREE.Quaternion()
- return {get hasSpace(){return inventory.slice(1).includes(null)},addBattery(){
+ return {setInteractive(value){interactive=value},useSelected,dropSelected(place){
+  const item=inventory[selected];if(!item||selected===0)return false
+  if(!place(item==='battery-empty'))return false
+  inventory[selected]=null;refreshSlot(selected);saveInventory();return true
+ },get hasSpace(){return inventory.slice(1).includes(null)},addBattery(used=false){
   const index=inventory.findIndex((item,i)=>i>0&&item===null);if(index<0)return false
-  inventory[index]='battery';slots[index].insertAdjacentHTML('beforeend',batteryIcon);slots[index].setAttribute('aria-label','Battery, slot '+(index+1));slots[index].title='Battery'
+  inventory[index]=used?'battery-empty':'battery';refreshSlot(index)
   try{localStorage.setItem(inventoryKey,JSON.stringify(inventory))}catch{}
   return true
  },update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
-  const batteryHeld=inventory[selected]==='battery'
+  const batteryHeld=['battery','battery-empty'].includes(inventory[selected]),usedBattery=inventory[selected]==='battery-empty'
+  itemHint.textContent=batteryHeld?(usedBattery?'Empty battery · Q to drop':'LMB · Recharge +15%   /   Q · Drop'):''
+  batteryBand.visible=!usedBattery
   const held=selected===0
   drawProgress=THREE.MathUtils.clamp(drawProgress+(held?1:-1)*Math.max(0,dt)/(held?.38:.28),0,1)
   const drawAmount=drawProgress*drawProgress*(3-2*drawProgress),lowered=1-drawAmount
@@ -106,5 +126,5 @@ export function createHotbar(scene,renderer){
   const haloSize=.12+alignment*Math.min(2.6,.30+distance*.11)
   glow.scale.setScalar(haloSize)
   lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?4:0
- },get selected(){return selected},get drawAmount(){return inventory[selected]==='battery'?1:drawProgress*drawProgress*(3-2*drawProgress)}}
+ },get selected(){return selected},get drawAmount(){return inventory[selected]?1:drawProgress*drawProgress*(3-2*drawProgress)}}
 }

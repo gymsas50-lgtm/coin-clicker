@@ -15,6 +15,9 @@ export function batteryLayout(cx,cz){
 }
 export function createBatteryPickups(scene,hotbar,obstacles=[]){
  const items=new Map(),collected=new Set(),storageKey='collected-batteries:'+seedText
+ const dropped=new Map(),dropKey='dropped-batteries:'+seedText
+ try{const saved=JSON.parse(localStorage.getItem(dropKey)||'[]');for(const item of saved)if(typeof item.key==='string'&&[item.x,item.y,item.z].every(Number.isFinite))dropped.set(item.key,item)}catch{}
+ const saveDropped=()=>{try{localStorage.setItem(dropKey,JSON.stringify([...dropped.values()]))}catch{}}
  try{for(const key of JSON.parse(localStorage.getItem(storageKey)||'[]'))collected.add(key)}catch{}
  const geometry=new THREE.CylinderGeometry(.085,.085,.29,20),capGeo=new THREE.CylinderGeometry(.038,.038,.025,16),bandGeo=new THREE.CylinderGeometry(.086,.086,.07,20)
  const body=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.65,roughness:.35}),dark=new THREE.MeshStandardMaterial({color:0x202326,roughness:.5}),cap=new THREE.MeshStandardMaterial({color:0xe4e6e3,metalness:.7,roughness:.3}),mark=new THREE.MeshBasicMaterial({color:0xe8eee6})
@@ -28,27 +31,39 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
  const ray=new THREE.Raycaster(),center=new THREE.Vector2()
  const plusGeo=new THREE.BoxGeometry(.045,.01,.003),crossGeo=new THREE.BoxGeometry(.01,.045,.003)
  const prompt=document.createElement('div');prompt.id='pickup-prompt';prompt.hidden=true;document.body.append(prompt)
+
+ function spawnItem(p,key,used=false){const x=Math.floor(p.x/16),z=Math.floor(p.z/16)
+    const group=new THREE.Group(),mesh=new THREE.Mesh(geometry,body),band=new THREE.Mesh(bandGeo,dark),tip=new THREE.Mesh(capGeo,cap)
+    band.position.y=.105;tip.position.y=.157;group.add(mesh,band,tip)
+    const plus=new THREE.Mesh(plusGeo,mark);plus.position.set(0,.025,.086);const cross=new THREE.Mesh(crossGeo,mark);cross.position.copy(plus.position);group.add(plus,cross)
+    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=-.005;stripe.visible=!used;group.add(stripe)
+    const outline=new THREE.Group();outline.visible=false
+    for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
+    group.add(outline)
+    const halo=new THREE.Mesh(haloGeo,haloMaterial);halo.rotation.x=-Math.PI/2;halo.position.y=-.23;halo.visible=!used;group.add(halo)
+    group.position.set(p.x,p.y+.24,p.z);scene.add(group);items.set(key,{key,cx:x,cz:z,group,mesh,outline,baseY:p.y+.24,used})
+ }
  let nearest=null,elapsed=0,lastChunk=''
- addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||!nearest||e.target.closest('input,select,textarea,button,[contenteditable=true]'))return;e.preventDefault();if(!hotbar.addBattery())return;collected.add(nearest.key);scene.remove(nearest.group);items.delete(nearest.key);nearest=null;prompt.hidden=true;try{localStorage.setItem(storageKey,JSON.stringify([...collected]))}catch{}})
- return {update(dt,player,freeCamera,camera){
+ addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||!nearest||e.target.closest('input,select,textarea,button,[contenteditable=true]'))return;e.preventDefault();if(!hotbar.addBattery(nearest.used))return;if(dropped.has(nearest.key)){dropped.delete(nearest.key);saveDropped()}else collected.add(nearest.key);scene.remove(nearest.group);items.delete(nearest.key);nearest=null;prompt.hidden=true;try{localStorage.setItem(storageKey,JSON.stringify([...collected]))}catch{}})
+ return {drop(player,yaw,used=false){
+  let x=player.x-Math.sin(yaw)*1.1,z=player.z-Math.cos(yaw)*1.1
+  if(isEmptyChunk(Math.floor(x/16),Math.floor(z/16))){x=player.x;z=player.z}
+  if(isEmptyChunk(Math.floor(x/16),Math.floor(z/16)))return false
+  const key='drop:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2)
+  const record={key,x,z,y:chunkHeight(Math.floor(x/16),Math.floor(z/16)),used}
+  dropped.set(key,record);spawnItem(record,key,used);saveDropped();return true
+ },update(dt,player,freeCamera,camera){
   elapsed+=dt
   const cx=Math.floor(player.x/16),cz=Math.floor(player.z/16),signature=cx+','+cz
   if(signature!==lastChunk){lastChunk=signature
    for(const [key,item] of items)if(Math.abs(item.cx-cx)>7||Math.abs(item.cz-cz)>7){scene.remove(item.group);items.delete(key)}
    for(let z=cz-7;z<=cz+7;z++)for(let x=cx-7;x<=cx+7;x++){
     const key=x+','+z;if(items.has(key)||collected.has(key))continue;const p=batteryLayout(x,z);if(!p)continue
-    const group=new THREE.Group(),mesh=new THREE.Mesh(geometry,body),band=new THREE.Mesh(bandGeo,dark),tip=new THREE.Mesh(capGeo,cap)
-    band.position.y=.105;tip.position.y=.157;group.add(mesh,band,tip)
-    const plus=new THREE.Mesh(plusGeo,mark);plus.position.set(0,.025,.086);const cross=new THREE.Mesh(crossGeo,mark);cross.position.copy(plus.position);group.add(plus,cross)
-    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=-.005;group.add(stripe)
-    const outline=new THREE.Group();outline.visible=false
-    for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
-    group.add(outline)
-    const halo=new THREE.Mesh(haloGeo,haloMaterial);halo.rotation.x=-Math.PI/2;halo.position.y=-.23;group.add(halo)
-    group.position.set(p.x,p.y+.24,p.z);scene.add(group);items.set(key,{key,cx:x,cz:z,group,mesh,outline,baseY:p.y+.24})
+    spawnItem(p,key)
    }
   }
-  const closeItems=[...items.values()].map(item=>({item,d:Math.hypot(player.x-item.group.position.x,player.z-item.group.position.z)})).filter(entry=>entry.d<12).sort((a,b)=>a.d-b.d)
+  for(const record of dropped.values())if(!items.has(record.key)&&Math.abs(Math.floor(record.x/16)-cx)<=7&&Math.abs(Math.floor(record.z/16)-cz)<=7)spawnItem(record,record.key,record.used)
+  const closeItems=[...items.values()].map(item=>({item,d:Math.hypot(player.x-item.group.position.x,player.z-item.group.position.z)})).filter(entry=>!entry.item.used&&entry.d<12).sort((a,b)=>a.d-b.d)
   nearbyLights.forEach((light,i)=>{const entry=closeItems[i];light.intensity=entry?.32:0;if(entry)light.position.copy(entry.item.group.position)})
   nearest=null
   const candidates=[]
@@ -67,6 +82,6 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
     if(!blocked){nearest=candidates.find(item=>item.mesh===hit.object);nearest.outline.visible=true}
    }
   }
-  prompt.hidden=!nearest;prompt.textContent=hotbar.hasSpace?'E · Pick up battery':'Inventory full'
+  prompt.hidden=!nearest;prompt.textContent=hotbar.hasSpace?(nearest?.used?'E · Pick up empty battery':'E · Pick up battery'):'Inventory full'
  }}
 }

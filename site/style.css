@@ -25,3 +25,5 @@
 #seed-controls{border-top:1px solid #ffffff25;margin-top:16px;padding-top:6px}#world-seed{width:100%;padding:9px;background:#111820;border:1px solid #ffffff40;border-radius:5px;color:#fff;font:12px monospace}.seed-buttons{display:flex;gap:8px;margin-top:8px}.seed-buttons button{flex:1;padding:8px;border:1px solid #ffffff40;border-radius:5px;background:#344552;color:#fff;cursor:pointer}
 
 #pickup-prompt{position:fixed;top:calc(50% + 34px);left:50%;transform:translateX(-50%);padding:8px 12px;background:#111b;color:#eee;border:1px solid #ffffff30;border-radius:5px;font:13px Arial;pointer-events:none}#pickup-prompt[hidden]{display:none}
+
+#item-hint{position:absolute;bottom:calc(100% + 36px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#ddd;font:11px Arial;text-shadow:0 1px 4px #000;pointer-events:none}.slot.empty-battery svg{opacity:.45}.slot.empty-battery:after{content:'EMPTY';position:absolute;bottom:3px;left:0;width:100%;text-align:center;color:#aaa;font:7px monospace;letter-spacing:.8px}
