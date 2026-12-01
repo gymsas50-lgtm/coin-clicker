@@ -37,7 +37,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const arm=new THREE.Group();arm.position.set(side*.83,3.19,0);rig.add(arm);part(new THREE.CapsuleGeometry(.16,1.08,8,20),arm,0,-.54,0);arms.push(arm)
   const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);const legMesh=part(legGeometry(),leg,0,-1.015,0);legMesh.userData.rest=Float32Array.from(legMesh.geometry.attributes.position.array);legMeshes.push(legMesh);legs.push(leg)
  }
- let phase=0,airBlend=0,gaitBlend=0,crouchBlend=0
+ let phase=0,airBlend=0,gaitBlend=0,crouchBlend=0,lastLegShape=-1
  return {group,head,get phase(){return phase},update(dt,speed,airborne,syncedPhase,crouching=false){
   const smooth=1-Math.exp(-Math.max(0,dt)*14)
   crouchBlend+=((crouching?1:0)-crouchBlend)*smooth
@@ -50,6 +50,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
    const side=i===0?-1:1
    arms[i].position.set(side*(.83+.035*c),3.19-drop,hipZ-.15*c)
    legs[i].position.set(side*.275,1.96-drop,hipZ)
+   if(Math.abs(c-lastLegShape)>.0001){
    // Two equal-length segments solved from hip to a planted ankle.
    // Deform one continuous leg surface, so no extra joint lumps are added.
    const dy=1.75-drop,dz=-hipZ,d=Math.hypot(dy,dz),half=.875
@@ -72,7 +73,9 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
     pos.setXYZ(j,x,cy+z*tz/length+1.015,cz-z*ty/length)
    }
    pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()
+   }
   }
+  if(Math.abs(c-lastLegShape)>.0001)lastLegShape=c
   airBlend+=((airborne?1:0)-airBlend)*smooth
   gaitBlend+=(Math.min(1,Math.max(0,speed)/3)-gaitBlend)*smooth
   phase=Number.isFinite(syncedPhase)?syncedPhase:phase+dt*Math.max(3,speed*2.1)

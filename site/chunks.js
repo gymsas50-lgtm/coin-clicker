@@ -18,9 +18,13 @@ export function createChunks(scene,solids,obstacles){
  const verticalGeo=new THREE.BufferGeometry();verticalGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertical,3))
  const options={borders:false,vertical:false}
  function remove(key,c){scene.remove(c.mesh,c.border,c.vertical,c.trees.group);for(const collider of c.trees.colliders)solids.splice(solids.indexOf(collider),1);for(const mesh of c.trees.meshes){obstacles.splice(obstacles.indexOf(mesh),1);mesh.dispose()}solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
+ let previousSignature=''
  function update(x,z,camera,supportPosition={x,z}){
   const cx=Math.floor(x/16),cz=Math.floor(z/16),wanted=new Set()
   const supportX=Math.floor(supportPosition.x/16),supportZ=Math.floor(supportPosition.z/16)
+  const signature=`${cx},${cz},${supportX},${supportZ},${options.borders},${options.vertical}`
+  if(signature===previousSignature)return
+  previousSignature=signature
   const candidates=new Set()
   for(let dz=-CHUNK_RADIUS;dz<=CHUNK_RADIUS;dz++)for(let dx=-CHUNK_RADIUS;dx<=CHUNK_RADIUS;dx++)candidates.add(`${cx+dx},${cz+dz}`)
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)candidates.add(`${supportX+dx},${supportZ+dz}`)
@@ -45,5 +49,5 @@ export function createChunks(scene,solids,obstacles){
   }
   for(const [key,c]of chunks)if(!wanted.has(key))remove(key,c)
  }
- return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();soil.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose();trees.dispose()}}
+ return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();soil.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose();trees.dispose();previousSignature=''}}
 }

@@ -111,7 +111,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
- sky.update(dt,camera,post.active);post.render(scene,camera)
+ sky.update(dt,camera,post.active);post.render(scene,camera,lightDirection,timePreset!=='night')
 }
 reset();requestAnimationFrame(frame)
 
