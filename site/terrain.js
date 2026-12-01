@@ -12,5 +12,5 @@ export function isEmptyChunk(x,z){
  h=Math.imul(h^(h>>>16),0x7feb352d)
  h=Math.imul(h^(h>>>15),0x846ca68b)
  h=(h^(h>>>16))>>>0
- return h/4294967296<.01
+ return h/4294967296<.001
 }
