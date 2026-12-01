@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js'
 import {createAvatar} from './avatar.js'
 import {chunkHeight,isEmptyChunk} from './terrain.js'
-export const APPARITION_INTERVAL=5,APPARITION_CHANCE=.25,APPARITION_DISTANCE=48
+export const APPARITION_INTERVAL=5,APPARITION_CHANCE=.25,APPARITION_DISTANCE=80
 // Select a peripheral angle using the horizontal field of view (including aspect ratio).
 export function apparitionSideOffset(camera,random=Math.random){
  const halfFov=Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))/camera.zoom*camera.aspect)
@@ -45,7 +45,7 @@ export function createApparition(scene,solids,obstacles){
   for(let attempt=0;attempt<40;attempt++){
    const angle=heading+apparitionSideOffset(camera)
    const x=player.x+Math.sin(angle)*APPARITION_DISTANCE,z=player.z+Math.cos(angle)*APPARITION_DISTANCE,cx=Math.floor(x/16),cz=Math.floor(z/16)
-   if(Math.max(Math.abs(cx-pcx),Math.abs(cz-pcz))>3||isEmptyChunk(cx,cz))continue
+   if(Math.max(Math.abs(cx-pcx),Math.abs(cz-pcz))>5||isEmptyChunk(cx,cz))continue
    const y=chunkHeight(cx,cz)
    if(!inView(x,y,z))continue
    if(solids.some(b=>x+.5>b.minX&&x-.5<b.maxX&&z+.5>b.minZ&&z-.5<b.maxZ&&y+1.85>b.minY&&y+.02<b.maxY))continue
