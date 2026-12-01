@@ -1,6 +1,7 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
-const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0}
+const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0}
+const hitParticles=[],damageLabels=[],impactRings=[]
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
@@ -66,13 +67,46 @@ function drawSlash(){
  }
  ctx.restore()
 }
+function emitHit(){
+ let dx=npc.x-player.x,dy=npc.y-player.y,length=Math.hypot(dx,dy)||1;dx/=length;dy/=length
+ npc.hitTime=.22;npc.kickX=dx*4;npc.kickY=dy*4;npc.trailDelay=.18
+ const x=npc.x-dx*npc.radius*.7,y=npc.y-dy*npc.radius*.7
+ for(let i=0;i<13;i++){const angle=Math.atan2(-dy,-dx)+(Math.random()-.5)*2.9,speed=45+Math.random()*100;hitParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:.2+Math.random()*.2,size:1.2+Math.random()*2.2})}
+ damageLabels.push({x:npc.x+(Math.random()-.5)*14,y:npc.y-npc.radius-24,age:0,life:.65})
+ impactRings.push({x,y,age:0,life:.22})
+}
+function updateHitEffects(dt){
+ npc.hitTime=Math.max(0,npc.hitTime-dt)
+ npc.displayHp+=(npc.hp-npc.displayHp)*(1-Math.exp(-dt*22))
+ if(Math.abs(npc.hp-npc.displayHp)<.001)npc.displayHp=npc.hp
+ npc.trailDelay=Math.max(0,npc.trailDelay-dt)
+ if(npc.trailDelay===0)npc.trailHp+=(npc.hp-npc.trailHp)*(1-Math.exp(-dt*8))
+ if(Math.abs(npc.hp-npc.trailHp)<.001)npc.trailHp=npc.hp
+ for(let i=hitParticles.length-1;i>=0;i--){const p=hitParticles[i];p.age+=dt;if(p.age>=p.life){hitParticles.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*5);p.vy*=Math.exp(-dt*5)}
+ for(const list of [damageLabels,impactRings])for(let i=list.length-1;i>=0;i--){list[i].age+=dt;if(list[i].age>=list[i].life)list.splice(i,1)}
+}
 function drawNpc(){
- ctx.save();ctx.globalAlpha=npc.hp>0?1:.3
- ctx.beginPath();ctx.arc(npc.x,npc.y,npc.radius,0,Math.PI*2);ctx.fillStyle=npc.flash>0?'#e7a49b':'#a9544c';ctx.fill()
- const barWidth=58,left=npc.x-barWidth/2,top=npc.y-npc.radius-15
- ctx.fillStyle='#e9e9e9';ctx.beginPath();ctx.roundRect(left,top,barWidth,6,3);ctx.fill()
- if(npc.hp>0){ctx.fillStyle='#69a36d';ctx.beginPath();ctx.roundRect(left,top,barWidth*npc.hp/npc.maxHp,6,3);ctx.fill()}
- ctx.fillStyle='#555';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText(npc.hp+'/'+npc.maxHp,npc.x,top-5);ctx.restore()
+ ctx.save()
+ const hit=npc.hitTime/.22,shake=Math.sin(hit*Math.PI*5)*hit*1.8
+ ctx.translate(npc.x+npc.kickX*hit+shake,npc.y+npc.kickY*hit)
+ ctx.save();ctx.scale(1+.10*hit,1-.08*hit);ctx.globalAlpha=npc.hp>0?1:.3
+ ctx.beginPath();ctx.arc(0,0,npc.radius,0,Math.PI*2);ctx.fillStyle=npc.flash>0?'#f5d8be':'#a9544c';ctx.fill();ctx.restore();ctx.restore()
+ // Health stays anchored and legible while the body reacts to the hit.
+ const barWidth=64,left=npc.x-barWidth/2,top=npc.y-npc.radius-16
+ ctx.save();ctx.fillStyle='#eaecea';ctx.beginPath();ctx.roundRect(left,top,barWidth,7,3.5);ctx.fill()
+ ctx.save();ctx.beginPath();ctx.roundRect(left,top,barWidth,7,3.5);ctx.clip()
+ ctx.fillStyle='#e9b467';ctx.fillRect(left,top,barWidth*npc.trailHp/npc.maxHp,7)
+ ctx.fillStyle=npc.hp<=1?'#c86559':npc.hp<=2?'#bd9b52':'#69a36d';ctx.fillRect(left,top,barWidth*npc.displayHp/npc.maxHp,7)
+ for(let i=1;i<npc.maxHp;i++){ctx.fillStyle='rgba(255,255,255,.48)';ctx.fillRect(left+barWidth*i/npc.maxHp-.5,top,1,7)}
+ ctx.restore();ctx.fillStyle='#555';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText(npc.hp+'/'+npc.maxHp,npc.x,top-6);ctx.restore()
+}
+function drawHitEffects(){
+ ctx.save()
+ for(const ring of impactRings){const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.65;ctx.strokeStyle='#c59756';ctx.lineWidth=2*(1-t)+.5;ctx.beginPath();ctx.arc(ring.x,ring.y,4+t*19,0,Math.PI*2);ctx.stroke()}
+ for(const p of hitParticles){const t=p.age/p.life;ctx.globalAlpha=1-t;ctx.fillStyle=t<.3?'#eac78c':'#b7884e';ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1-t*.6),0,Math.PI*2);ctx.fill()}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 16px Arial'
+ for(const label of damageLabels){const t=label.age/label.life;ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.fillStyle='#a9453f';ctx.fillText('−1',label.x,label.y-27*(1-(1-t)**2))}
+ ctx.restore()
 }
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function updateCombat(dt,previousAngle){
@@ -85,7 +119,7 @@ function updateCombat(dt,previousAngle){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.14;attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();attack.hit=true;break}
  }
 }
 function frame(now){
@@ -101,11 +135,12 @@ function frame(now){
  }
  if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&attack.held&&!attack.active)startAttack()
- if(!document.hidden)updateCombat(dt,previousAngle)
+ if(!document.hidden){updateCombat(dt,previousAngle);updateHitEffects(dt)}
  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height)
  drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
  drawWoodenSword()
+ drawHitEffects()
 }
 resize();requestAnimationFrame(frame)
