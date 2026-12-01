@@ -2,13 +2,14 @@ import * as THREE from './vendor/three.module.js'
 import { createGrassTexture } from './grass.js'
 import { createTreeFactory } from './trees.js'
 import { chunkHeight } from './terrain.js'
+import { createGroundEdgeMaterial } from './ground-edge.js'
 export const CHUNK_SIZE=16,CHUNK_RADIUS=7
 export function createChunks(scene,solids,obstacles){
  const trees=createTreeFactory()
  const chunks=new Map(),geometry=new THREE.BoxGeometry(16,1,16)
  const grass=createGrassTexture()
  const material=new THREE.MeshStandardMaterial({color:0xffffff,map:grass,roughness:1})
- const soil=new THREE.MeshStandardMaterial({color:0x65533d,roughness:1})
+ const soil=createGroundEdgeMaterial()
  const groundMaterials=[soil,soil,material,soil,soil,soil]
  const borderMaterial=new THREE.LineBasicMaterial({color:0x42e9ff,toneMapped:false})
  const corners=[[0,0],[16,0],[16,16],[0,16]],bottom=[],vertical=[]

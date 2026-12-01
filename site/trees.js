@@ -11,7 +11,7 @@ export function treeLayout(cx,cz){
    if(trees.every(t=>Math.hypot(x-t.x,z-t.z)>3.2))break
   }
   const scale=.60+random()*1.10
-  trees.push({x,z,scale,height:(3+random()*.8)*scale,radius:(.20+random()*.07)*scale,crown:(1.3+random()*.25)*scale,tint:random()})
+  trees.push({x,z,scale,height:(3+random()*.8)*scale,radius:(.20+random()*.07)*scale*1.6,crown:(1.3+random()*.25)*scale,tint:random()})
  }
  return trees
 }
