@@ -97,15 +97,28 @@ function drawWoodenSword(){
  ctx.restore()
 }
 function drawSlash(){
- if(!attack.active||attack.time<.09||attack.time>.27)return
- const t=Math.min(1,(attack.time-.09)/.12),end=player.angle-.8+2.2*(1-(1-t)**3)
- ctx.save();ctx.translate(player.x,player.y);ctx.lineCap='round'
- for(let i=0;i<3;i++){
-  ctx.beginPath();ctx.arc(0,0,52+i*3,end-.5-Math.min(1,t)*.45,end-.03)
-  ctx.strokeStyle=`rgba(181,132,66,${(.18-i*.04)*Math.min(1,(.27-attack.time)/.06)})`;ctx.lineWidth=5-i;ctx.stroke()
+ if(!attack.active||attack.time<.09||attack.time>.29)return
+ const end=Math.min(.21,attack.time),start=Math.max(.09,end-.065)
+ const fade=Math.min(1,(.29-attack.time)/.08)
+ const stone=shop.weapon==='stone',color=stone?'170,178,187':'181,132,66'
+ // Sweep the complete blade segment, from the guard to the actual weapon tip.
+ // Both ends follow the same pose and lateral offset as the rendered sword.
+ function point(time,tip){
+  const pose=swordPose(time),angle=player.angle+pose.rotation
+  const x=12+pose.reach+(tip?shop.bladeTip:9)
+  return {x:Math.cos(angle)*x-Math.sin(angle)*13,y:Math.sin(angle)*x+Math.cos(angle)*13}
+ }
+ ctx.save();ctx.translate(player.x,player.y)
+ const steps=24
+ for(let i=0;i<steps;i++){
+  const t0=start+(end-start)*i/steps,t1=start+(end-start)*(i+1)/steps
+  const a=point(t0,false),b=point(t0,true),c=point(t1,true),d=point(t1,false)
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath()
+  ctx.fillStyle=`rgba(${color},${(.025+.2*(i+1)/steps)*fade})`;ctx.fill()
  }
  ctx.restore()
 }
+
 function emitHit(damage=1){
  let dx=npc.x-player.x,dy=npc.y-player.y,length=Math.hypot(dx,dy)||1;dx/=length;dy/=length
  npc.hitTime=.22;npc.kickX=dx*4;npc.kickY=dy*4;npc.trailDelay=.18
