@@ -10,7 +10,7 @@ export function createStoneFloor(){
    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
    const x=col*tile,y=row*tile,shade=174+Math.floor(random()*24)
    ctx.save();ctx.translate(x,y)
-   const corners=[[2+random()*2,2+random()*2],[61-random()*2,2+random()*2],[61-random()*2,61-random()*2],[2+random()*2,61-random()*2]]
+   const corners=[[.55+random()*.3,.55+random()*.3],[63.45-random()*.3,.55+random()*.3],[63.45-random()*.3,63.45-random()*.3],[.55+random()*.3,63.45-random()*.3]]
    ctx.beginPath();corners.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath()
    ctx.fillStyle=`rgb(${shade},${shade+2},${shade-2})`;ctx.fill();ctx.clip()
    const wash=ctx.createLinearGradient(0,0,64,64);wash.addColorStop(0,'rgba(255,255,240,.12)');wash.addColorStop(.5,'rgba(105,110,100,.02)');wash.addColorStop(1,'rgba(50,57,50,.13)');ctx.fillStyle=wash;ctx.fillRect(0,0,64,64)
