@@ -81,10 +81,10 @@ async function captureMouse(){
  }
 }
 renderer.domElement.onclick=captureMouse
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;mouseInput.reset();document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;mouseInput.reset();document.body.classList.toggle('playing',locked);accumulator=0})
 document.addEventListener('pointerlockerror',()=>{console.warn('Mouse capture failed. Click to retry.')})
 document.addEventListener('mousemove',e=>{if(!locked)return;const movement=mouseInput.read(e.movementX,e.movementY,e.timeStamp);if(!movement)return;if(freeCamera){flyTargetYaw-=movement.x*.002;flyTargetPitch=THREE.MathUtils.clamp(flyTargetPitch-movement.y*.002,-1.5,1.5);return}targetYaw-=movement.x*.002;targetPitch=Math.max(-1.5,Math.min(1.5,targetPitch-movement.y*.002))})
-addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'&&!freeCamera)reset();if(e.code==='KeyF'&&!e.repeat&&!freeCamera){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button,[contenteditable=true]'))return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'&&!freeCamera)reset();if(e.code==='KeyF'&&!e.repeat&&!freeCamera){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 // Head leads; torso follows using frame-rate-independent angular smoothing.
 const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
@@ -114,7 +114,7 @@ function frame(now){
  const lookBlend=lookSmoothing===0?1:1-Math.exp(-dt*(1000/(8+lookSmoothing*.9)))
  yaw+=(targetYaw-yaw)*lookBlend;pitch+=(targetPitch-pitch)*lookBlend
  flyYaw+=(flyTargetYaw-flyYaw)*lookBlend;flyPitch+=(flyTargetPitch-flyPitch)*lookBlend
- if(locked){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
+ if(!document.hidden){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
  stepCameraOffset*=Math.exp(-dt*16)
  if(freeCamera){camera.position.copy(flyPosition);camera.rotation.set(flyPitch,flyYaw,0)}
  else{camera.position.set(player.x,player.y+eye+stepCameraOffset,player.z);camera.rotation.set(pitch,yaw,0)}
@@ -122,7 +122,7 @@ function frame(now){
  if(!freeCamera)bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz))
  localAvatar.group.rotation.y=bodyYaw;localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw);localAvatar.head.rotation.x=pitch
  localAvatar.head.visible=freeCamera||thirdPerson
- localAvatar.update(dt,locked&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
+ localAvatar.update(dt,!document.hidden&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
  if(thirdPerson&&!freeCamera){
   const origin=new THREE.Vector3(player.x,player.y+1.35,player.z),offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
   cameraRay.set(origin,offset.clone().normalize());cameraRay.far=offset.length()
@@ -164,3 +164,5 @@ document.querySelector('#camera-smoothing').oninput=e=>{
 
 document.querySelector('#auto-time').onchange=e=>autoTime=e.target.checked
 document.querySelector('#time-speed').oninput=e=>{timeSpeed=Number(e.target.value);document.querySelector('#time-speed-value').textContent=`${timeSpeed}×`}
+
+document.addEventListener('focusin',e=>{if(e.target.closest('input,select,textarea,button,[contenteditable=true]'))keys.clear()})
