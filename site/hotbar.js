@@ -1,4 +1,4 @@
-import {createBatteryNeonMaterial} from './battery-neon.js'
+import {createBatteryModelFactory} from './battery-model.js'
 import {seedText} from './world-seed.js'
 import * as THREE from './vendor/three.module.js'
 export const flashlightEnabled=(slot,phase)=>slot===0&&(phase==='morning'||phase==='night')
@@ -61,9 +61,8 @@ export function createHotbar(scene,renderer){
  glowContext.fillStyle=gradient;glowContext.fillRect(0,0,128,128)
  const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0xfff4df,transparent:true,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,toneMapped:false,opacity:0}));scene.add(glow)
- const heldBattery=new THREE.Group(),batteryBodyMat=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.6,roughness:.35}),batteryNeonMat=createBatteryNeonMaterial(),batteryCapMat=new THREE.MeshStandardMaterial({color:0xdddddd,metalness:.7,roughness:.3})
- const batteryBody=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.13,24),batteryBodyMat),batteryBand=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.075,32),batteryNeonMat),batteryTip=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.012,16),batteryCapMat)
- batteryBand.position.y=-.002;batteryTip.position.y=.069;heldBattery.add(batteryBody,batteryBand,batteryTip);heldBattery.visible=false;scene.add(heldBattery)
+ const batteryModels=createBatteryModelFactory(),heldBatteryModel=batteryModels.create(),heldBattery=heldBatteryModel.group
+ heldBattery.scale.setScalar(.45);heldBattery.visible=false;scene.add(heldBattery)
  const viewer=new THREE.Vector3()
  let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
@@ -81,7 +80,7 @@ export function createHotbar(scene,renderer){
  },update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
   const batteryHeld=['battery','battery-empty'].includes(inventory[selected]),usedBattery=inventory[selected]==='battery-empty'
   itemHint.textContent=batteryHeld?(usedBattery?'Empty battery · Q to drop':'LMB · Recharge +15%   /   Q · Drop'):''
-  batteryBand.visible=!usedBattery
+  heldBatteryModel.setUsed(usedBattery)
   const held=selected===0
   drawProgress=THREE.MathUtils.clamp(drawProgress+(held?1:-1)*Math.max(0,dt)/(held?.38:.28),0,1)
   const drawAmount=drawProgress*drawProgress*(3-2*drawProgress),lowered=1-drawAmount

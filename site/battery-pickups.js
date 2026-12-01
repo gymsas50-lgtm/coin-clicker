@@ -1,4 +1,4 @@
-import {createBatteryNeonMaterial} from './battery-neon.js'
+import {createBatteryModelFactory} from './battery-model.js'
 import * as THREE from './vendor/three.module.js'
 import {WORLD_SEED,seedText} from './world-seed.js'
 import {chunkHeight,isEmptyChunk} from './terrain.js'
@@ -19,9 +19,7 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
  try{const saved=JSON.parse(localStorage.getItem(dropKey)||'[]');for(const item of saved)if(typeof item.key==='string'&&[item.x,item.y,item.z].every(Number.isFinite))dropped.set(item.key,item)}catch{}
  const saveDropped=()=>{try{localStorage.setItem(dropKey,JSON.stringify([...dropped.values()]))}catch{}}
  try{for(const key of JSON.parse(localStorage.getItem(storageKey)||'[]'))collected.add(key)}catch{}
- const geometry=new THREE.CylinderGeometry(.085,.085,.29,20),capGeo=new THREE.CylinderGeometry(.038,.038,.025,16),bandGeo=new THREE.CylinderGeometry(.086,.086,.07,20)
- const body=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.65,roughness:.35}),dark=new THREE.MeshStandardMaterial({color:0x202326,roughness:.5}),cap=new THREE.MeshStandardMaterial({color:0xe4e6e3,metalness:.7,roughness:.3}),mark=new THREE.MeshBasicMaterial({color:0xe8eee6})
- const neon=createBatteryNeonMaterial(),neonGeo=new THREE.CylinderGeometry(.087,.087,.15,32)
+ const batteryModels=createBatteryModelFactory()
  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x9effe6,side:THREE.BackSide,toneMapped:false})
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64
  const ctx=haloCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32)
@@ -29,14 +27,10 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
  const haloMaterial=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(haloCanvas),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),haloGeo=new THREE.PlaneGeometry(1.3,1.3)
  const nearbyLights=Array.from({length:2},()=>{const light=new THREE.PointLight(0x67ffd1,0,2.2,2);scene.add(light);return light})
  const ray=new THREE.Raycaster(),center=new THREE.Vector2()
- const plusGeo=new THREE.BoxGeometry(.045,.01,.003),crossGeo=new THREE.BoxGeometry(.01,.045,.003)
  const prompt=document.createElement('div');prompt.id='pickup-prompt';prompt.hidden=true;document.body.append(prompt)
 
  function spawnItem(p,key,used=false){const x=Math.floor(p.x/16),z=Math.floor(p.z/16)
-    const group=new THREE.Group(),mesh=new THREE.Mesh(geometry,body),band=new THREE.Mesh(bandGeo,dark),tip=new THREE.Mesh(capGeo,cap)
-    band.position.y=.105;tip.position.y=.157;group.add(mesh,band,tip)
-    const plus=new THREE.Mesh(plusGeo,mark);plus.position.set(0,.025,.086);const cross=new THREE.Mesh(crossGeo,mark);cross.position.copy(plus.position);group.add(plus,cross)
-    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=-.005;stripe.visible=!used;group.add(stripe)
+    const {group,mesh,tip}=batteryModels.create(used)
     const outline=new THREE.Group();outline.visible=false
     for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
     group.add(outline)
