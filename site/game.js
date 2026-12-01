@@ -222,6 +222,7 @@ function drawHitboxes(){
   const active=attack.active&&attack.time>=.09&&attack.time<=.21
   ctx.strokeStyle=active?'#fff19b':'#87d6ff';ctx.fillStyle=active?'#fff19b30':'#87d6ff18'
   ctx.beginPath();ctx.roundRect(base+9-4,9,weaponReach()-9+8,8,4);ctx.fill();ctx.stroke()
+  if(shop.weapon==='atomic'){ctx.beginPath();ctx.roundRect(base+34,-9,30,44,4);ctx.fill();ctx.stroke()}
  }
  ctx.restore()
 }
@@ -236,7 +237,9 @@ function updateCombat(npc,dt,previousAngle,attackDt=dt){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+weaponReach())-s*13,by=player.y+s*(base+weaponReach())+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){const coinBonus=xp.level-1;gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y,coinBonus);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
+  const headX=player.x+c*(base+49)-s*13,headY=player.y+s*(base+49)+c*13
+  const hammerHit=shop.weapon==='atomic'&&segmentDistance(npc.x,npc.y,headX+s*17,headY-c*17,headX-s*17,headY+c*17)<=npc.radius+15
+  if(hammerHit||segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){const coinBonus=xp.level-1;gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y,coinBonus);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
