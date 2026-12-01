@@ -5,9 +5,11 @@ export function createXp(hud){
  hud.append(root)
  const track=root.querySelector('#xp-track'),fill=root.querySelector('#xp-fill'),text=root.querySelector('#xp-text')
  function refresh(){
-  const target=total<10?10:30+Math.floor((total-10)/20)*20
-  const start=target===10?0:target===30?10:target-20
-  const level=total<10?1:2+Math.floor((total-10)/20)
+  // Cumulative thresholds: 10, 20, 35, 55, 80, 110, ...
+  const threshold=n=>n===0?0:5+2.5*n*(n+1)
+  let low=1,high=Math.max(1,Math.ceil(Math.sqrt(total/2.5))+1)
+  while(low<high){const mid=Math.floor((low+high)/2);if(threshold(mid)<=total)low=mid+1;else high=mid}
+  const level=low,target=threshold(level),start=threshold(level-1)
   const badge=root.querySelector('#xp-level');badge.textContent=String(level);badge.setAttribute('aria-label','Level '+level)
   text.textContent=total+'/'+target
   fill.style.width=((total-start)/(target-start)*100)+'%'
