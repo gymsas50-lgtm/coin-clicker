@@ -3,7 +3,7 @@ export const flashlightEnabled=(slot,phase)=>slot===0&&(phase==='morning'||phase
 export function createHotbar(scene,renderer){
  const bar=document.createElement('nav');bar.id='hotbar';bar.setAttribute('aria-label','Quick slots')
  const icon=`<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><path d="M18 19h12v21H18z" fill="#737f87" stroke="#d3dce1" stroke-width="1.5"/><path d="M14 10h20l-4 10H18z" fill="#aebbc5"/><ellipse cx="24" cy="10" rx="10" ry="4" fill="#e2edf3"/><ellipse cx="24" cy="10" rx="7" ry="2.4" fill="#a5c8db"/><path d="M21 24h6v5h-6z" fill="#28343d"/></g></svg>`
- let selected=0,battery=100,saveTimer=0,lastPercent=-1
+ let selected=0,battery=100,batteryUseSeconds=0,saveTimer=0,lastPercent=-1
  try{const saved=localStorage.getItem('flashlight-battery');if(saved!==null&&Number.isFinite(Number(saved)))battery=Math.max(0,Math.min(100,Number(saved)))}catch{}
  const saveBattery=()=>{try{localStorage.setItem('flashlight-battery',String(battery))}catch{}}
  addEventListener('pagehide',saveBattery)
@@ -46,7 +46,10 @@ export function createHotbar(scene,renderer){
  let initialized=false,wasHeld=false
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
   const held=selected===0,wantsLight=flashlightEnabled(selected,phase)
-  if(wantsLight&&!document.hidden)battery=Math.max(0,battery-Math.max(0,Math.min(dt,.1))*100/1200)
+  if(wantsLight&&battery>0&&!document.hidden){
+   batteryUseSeconds+=Math.max(0,Math.min(dt,.1))
+   if(batteryUseSeconds>=5){const spent=Math.floor(batteryUseSeconds/5);batteryUseSeconds-=spent*5;battery=Math.max(0,battery-spent);saveBattery()}
+  }
   const lit=wantsLight&&battery>0,percent=battery>0?Math.ceil(battery):0
   if(percent!==lastPercent){lastPercent=percent;batteryFill.style.width=battery+'%';batteryText.textContent=percent+'%';batteryUI.setAttribute('aria-valuenow',String(percent));batteryUI.title=percent?'Flashlight battery':'Battery empty'}
   saveTimer+=dt;if(saveTimer>=5){saveTimer=0;saveBattery()}
