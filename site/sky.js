@@ -9,7 +9,7 @@ export function createSky(scene){
  const sunDirection=new THREE.Vector3(-18,35,12).normalize()
  const material=new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,
-  uniforms:{uTime:{value:0},uSun:{value:sunDirection},uTop:{value:new THREE.Color()},uHorizon:{value:new THREE.Color()},uCloudDark:{value:new THREE.Color()},uCloudLight:{value:new THREE.Color()},uOrb:{value:new THREE.Color()},uNight:{value:0},uFog:{value:scene.fog.color.clone()}},
+  uniforms:{uTime:{value:0},uSun:{value:sunDirection},uTop:{value:new THREE.Color()},uHorizon:{value:new THREE.Color()},uCloudDark:{value:new THREE.Color()},uCloudLight:{value:new THREE.Color()},uOrb:{value:new THREE.Color()},uNight:{value:0},uFog:{value:scene.fog.color.clone().convertLinearToSRGB()}},
   vertexShader:`varying vec3 vDirection;
   void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
   fragmentShader:`precision highp float;
@@ -38,7 +38,7 @@ export function createSky(scene){
    #include <colorspace_fragment>
    // Match the scene fog after output conversion, like Three's fog_fragment.
    // The horizon and everything below it are opaque fog, never bright sky.
-   float horizonFog=1.0-smoothstep(.02,.24,d.y);
+   float horizonFog=1.0-smoothstep(.20,.55,d.y);
    gl_FragColor.rgb=mix(gl_FragColor.rgb,uFog,horizonFog);
   }`
  })
@@ -46,7 +46,7 @@ export function createSky(scene){
  function setTime(name){
   const p=TIME_PRESETS[name]||TIME_PRESETS.day
   for(const [uniform,key] of [['uTop','top'],['uHorizon','horizon'],['uCloudDark','cloudDark'],['uCloudLight','cloudLight'],['uOrb','orb']])material.uniforms[uniform].value.setHex(p[key])
-  material.uniforms.uFog.value.setHex(p.fog);sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
+  material.uniforms.uFog.value.setHex(p.fog).convertLinearToSRGB();sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
  }
  setTime('day')
  return {setTime,update(dt,camera){material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
