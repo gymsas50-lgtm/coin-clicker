@@ -49,5 +49,5 @@ export function createSky(scene){
   material.uniforms.uFog.value.setHex(p.fog).convertLinearToSRGB();sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
  }
  setTime('day')
- return {setTime,update(dt,camera){material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
+ return {setTime,update(dt,camera,linearOutput=false){material.uniforms.uFog.value.copy(scene.fog.color);if(!linearOutput)material.uniforms.uFog.value.convertLinearToSRGB();material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
 }

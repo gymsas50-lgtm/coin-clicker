@@ -16,11 +16,10 @@ export function createChunks(scene,solids,obstacles){
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];bottom.push(a[0],.025,a[1],b[0],.025,b[1]);vertical.push(a[0],.025,a[1],a[0],120,a[1])}
  const borderGeo=new THREE.BufferGeometry();borderGeo.setAttribute('position',new THREE.Float32BufferAttribute(bottom,3))
  const verticalGeo=new THREE.BufferGeometry();verticalGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertical,3))
- const options={visibleOnly:true,borders:false,vertical:false},frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),bounds=new THREE.Box3()
+ const options={borders:false,vertical:false}
  function remove(key,c){scene.remove(c.mesh,c.border,c.vertical,c.trees.group);for(const collider of c.trees.colliders)solids.splice(solids.indexOf(collider),1);for(const mesh of c.trees.meshes){obstacles.splice(obstacles.indexOf(mesh),1);mesh.dispose()}solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
  function update(x,z,camera,supportPosition={x,z}){
   const cx=Math.floor(x/16),cz=Math.floor(z/16),wanted=new Set()
-  if(camera){camera.updateMatrixWorld();matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix)}
   const supportX=Math.floor(supportPosition.x/16),supportZ=Math.floor(supportPosition.z/16)
   const candidates=new Set()
   for(let dz=-CHUNK_RADIUS;dz<=CHUNK_RADIUS;dz++)for(let dx=-CHUNK_RADIUS;dx<=CHUNK_RADIUS;dx++)candidates.add(`${cx+dx},${cz+dz}`)
@@ -28,8 +27,7 @@ export function createChunks(scene,solids,obstacles){
   for(const key of candidates){
    const [ix,iz]=key.split(',').map(Number)
    const height=chunkHeight(ix,iz)
-   bounds.min.set(ix*16-4,-4,iz*16-4);bounds.max.set((ix+1)*16+4,height+16,(iz+1)*16+4)
-   const visible=!options.visibleOnly||!camera||frustum.intersectsBox(bounds)
+   const visible=true
    // Invisible support only around the feet, independent of camera direction.
    const support=Math.abs(ix-supportX)<=1&&Math.abs(iz-supportZ)<=1
    if(!visible&&!support)continue

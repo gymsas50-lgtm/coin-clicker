@@ -2,10 +2,12 @@ import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
 import { createChunks } from './chunks.js'
 import { createSky,TIME_PRESETS } from './sky.js'
+import { createPost } from './post.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
 document.querySelector('#world').append(renderer.domElement)
+const post=createPost(renderer)
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc4d6e4,28,85);const sky=createSky(scene)
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.06,10000);camera.rotation.order='YXZ'
 const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
@@ -104,7 +106,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
- sky.update(dt,camera);renderer.render(scene,camera)
+ sky.update(dt,camera,true);post.render(scene,camera)
 }
 reset();requestAnimationFrame(frame)
 
@@ -127,3 +129,5 @@ document.querySelector('#free-camera').onchange=e=>{
 document.querySelector('#return-player').onclick=()=>{freeCamera=false;document.querySelector('#free-camera').checked=false;keys.clear();accumulator=0}
 
 for(const button of document.querySelectorAll('[data-time]'))button.onclick=()=>setTimeOfDay(button.dataset.time)
+
+document.querySelector('#post-processing').onchange=e=>post.enabled=e.target.checked
