@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js'
 import { createGrassTexture } from './grass.js'
 import { createTreeFactory } from './trees.js'
-import { chunkHeight } from './terrain.js'
+import { chunkHeight,isEmptyChunk } from './terrain.js'
 import { createGroundEdgeMaterial } from './ground-edge.js'
 import {createBushFactory} from './bushes.js'
 import {createRockFactory} from './rocks.js'
@@ -32,6 +32,7 @@ export function createChunks(scene,solids,obstacles){
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)candidates.add(`${supportX+dx},${supportZ+dz}`)
   for(const key of candidates){
    const [ix,iz]=key.split(',').map(Number)
+   if(isEmptyChunk(ix,iz))continue
    const height=chunkHeight(ix,iz)
    const visible=true
    // Invisible support only around the feet, independent of camera direction.
