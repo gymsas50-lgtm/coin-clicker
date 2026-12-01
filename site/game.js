@@ -1,3 +1,4 @@
+import {setupSeedControls} from './world-seed.js'
 import {isEmptyChunk} from './terrain.js'
 import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
@@ -178,3 +179,5 @@ document.querySelector('#auto-time').onchange=e=>autoTime=e.target.checked
 document.querySelector('#time-speed').oninput=e=>{timeSpeed=Number(e.target.value);document.querySelector('#time-speed-value').textContent=`${timeSpeed}×`}
 
 document.addEventListener('focusin',e=>{if(e.target.closest('input,select,textarea,button,[contenteditable=true]'))keys.clear()})
+
+setupSeedControls()
