@@ -30,13 +30,15 @@ export function createTreeFactory(){
  const positions=crownGeometry.attributes.position
  for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),n=1+.075*Math.sin(x*9+y*5)*Math.sin(z*8-x*3);positions.setXYZ(i,x*n,y*n,z*n)}
  crownGeometry.computeVertexNormals()
- const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:leaves.map,bumpMap:leaves.bump,bumpScale:.065,roughness:.92})
+ const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:leaves.map,bumpMap:leaves.bump,bumpScale:.045,roughness:.92,alphaTest:.25,alphaHash:true,side:THREE.DoubleSide})
+ const leafDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves.map,alphaTest:.4,side:THREE.DoubleSide})
  const dummy=new THREE.Object3D(),color=new THREE.Color(),up=new THREE.Vector3(0,1,0),delta=new THREE.Vector3()
  return {create(cx,cz,groundHeight=0){
   const layout=treeLayout(cx,cz),group=new THREE.Group(),colliders=[]
   group.position.y=groundHeight
   const trunks=new THREE.InstancedMesh(trunkGeometry,trunkMaterial,layout.length*7)
   const crowns=new THREE.InstancedMesh(crownGeometry,crownMaterial,layout.length*7)
+  crowns.customDepthMaterial=leafDepth
   for(const m of [trunks,crowns]){m.castShadow=true;m.receiveShadow=true;group.add(m)}
   function branch(index,a,b,r){delta.subVectors(b,a);dummy.position.copy(a).add(b).multiplyScalar(.5);dummy.quaternion.setFromUnitVectors(up,delta.clone().normalize());dummy.scale.set(r,delta.length(),r);dummy.updateMatrix();trunks.setMatrixAt(index,dummy.matrix);trunks.setColorAt(index,color.setHSL(.085,.12,.67))}
   layout.forEach((t,i)=>{
@@ -55,5 +57,5 @@ export function createTreeFactory(){
   })
   group.updateMatrixWorld(true)
   return {group,colliders,meshes:[trunks,crowns]}
- },dispose(){leaves.dispose();bark.dispose();trunkGeometry.dispose();crownGeometry.dispose();trunkMaterial.dispose();crownMaterial.dispose()}}
+ },dispose(){leafDepth.dispose();leaves.dispose();bark.dispose();trunkGeometry.dispose();crownGeometry.dispose();trunkMaterial.dispose();crownMaterial.dispose()}}
 }
