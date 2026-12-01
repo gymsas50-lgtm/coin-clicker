@@ -39,7 +39,7 @@ const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.v
 let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0,flyTargetYaw=0,flyTargetPitch=0
 const flyPosition=new THREE.Vector3()
 const cameraObstacles=[]
-const batteryPickups=createBatteryPickups(scene,hotbar,cameraObstacles)
+const batteryPickups=createBatteryPickups(scene,hotbar,cameraObstacles,solids)
 const chunks=createChunks(scene,solids,cameraObstacles)
 chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
@@ -188,5 +188,5 @@ setupSeedControls()
 
 addEventListener('keydown',e=>{
  if(e.code!=='KeyQ'||e.repeat||freeCamera||document.hidden||e.target.closest('input,select,textarea,button,[contenteditable=true]'))return
- e.preventDefault();hotbar.dropSelected(used=>batteryPickups.drop(player,yaw,used))
+ e.preventDefault();hotbar.dropSelected(used=>batteryPickups.drop(player,yaw,used,pitch,eye))
 })
