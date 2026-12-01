@@ -1,35 +1,49 @@
 import * as THREE from './vendor/three.module.js'
+export const TIME_PRESETS={
+ morning:{top:0x6287c5,horizon:0xf0cfaa,cloudDark:0x8494aa,cloudLight:0xffe2bf,orb:0xffd5a0,light:0xffddb3,intensity:1.45,ambient:.95,fog:0xbfb2a5,direction:[-1,.24,.35]},
+ day:{top:0x4d8bcb,horizon:0xd2e7f8,cloudDark:0xb1c0d2,cloudLight:0xfffdf6,orb:0xfff4d8,light:0xffffff,intensity:1.8,ambient:2,fog:0xc4d6e4,direction:[-18,35,12]},
+ evening:{top:0x585476,horizon:0xe59b75,cloudDark:0x70657d,cloudLight:0xe8b19b,orb:0xffa65b,light:0xffbb83,intensity:1.15,ambient:.65,fog:0xa18b92,direction:[1,.16,-.25]},
+ night:{top:0x080f22,horizon:0x26344a,cloudDark:0x192237,cloudLight:0x3e4c65,orb:0xc1d8ff,light:0xaac6ee,intensity:.26,ambient:.22,fog:0x182333,direction:[.4,.65,-.6]}
+}
 export function createSky(scene){
  const sunDirection=new THREE.Vector3(-18,35,12).normalize()
  const material=new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,
-  uniforms:{uTime:{value:0},uSun:{value:sunDirection}},
+  uniforms:{uTime:{value:0},uSun:{value:sunDirection},uTop:{value:new THREE.Color()},uHorizon:{value:new THREE.Color()},uCloudDark:{value:new THREE.Color()},uCloudLight:{value:new THREE.Color()},uOrb:{value:new THREE.Color()},uNight:{value:0}},
   vertexShader:`varying vec3 vDirection;
   void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
   fragmentShader:`precision highp float;
-  varying vec3 vDirection;uniform float uTime;uniform vec3 uSun;
+  varying vec3 vDirection;uniform float uTime;uniform vec3 uSun;uniform vec3 uTop,uHorizon,uCloudDark,uCloudLight,uOrb;uniform float uNight;
   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float n=0.0,a=.5;for(int i=0;i<5;i++){n+=noise(p)*a;p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return n;}
   void main(){
    vec3 d=normalize(vDirection);float h=max(d.y,0.0);
-   vec3 color=mix(vec3(.70,.83,.94),vec3(.075,.28,.60),pow(h,.48));
+   vec3 color=mix(uHorizon,uTop,pow(h,.48));
    float sun=max(dot(d,uSun),0.0);
-   color+=vec3(1.0,.81,.52)*pow(sun,30.0)*.24;
-   color+=vec3(3.0,2.65,2.0)*smoothstep(.99972,.99986,sun);
+   color+=uOrb*pow(sun,30.0)*.24;
+   color+=uOrb*(3.0-uNight*1.8)*smoothstep(.99972,.99986,sun);
    if(d.y>.025){
     vec2 p=d.xz/(d.y+.16)*2.0+vec2(uTime*.006,uTime*.002);
     float cloud=smoothstep(.48,.74,fbm(p));
     cloud*=smoothstep(.025,.20,d.y)*(1.0-smoothstep(.8,1.0,d.y)*.35);
     float detail=fbm(p+vec2(.9,1.3));
-    vec3 lit=mix(vec3(.58,.67,.79),vec3(1.0,.98,.94),smoothstep(.30,.7,detail));
+    vec3 lit=mix(uCloudDark,uCloudLight,smoothstep(.30,.7,detail));
     color=mix(color,lit,cloud*.88);
    }
+   float star=step(.9987,hash(floor(d.xz/(abs(d.y)+.15)*500.0)))*smoothstep(.10,.45,d.y);
+   color+=vec3(star*uNight*.55);
    gl_FragColor=vec4(color,1.0);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`
  })
  const dome=new THREE.Mesh(new THREE.SphereGeometry(4500,40,24),material);dome.frustumCulled=false;dome.renderOrder=-2;scene.add(dome)
- return {update(dt,camera){material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
+ function setTime(name){
+  const p=TIME_PRESETS[name]||TIME_PRESETS.day
+  for(const [uniform,key] of [['uTop','top'],['uHorizon','horizon'],['uCloudDark','cloudDark'],['uCloudLight','cloudLight'],['uOrb','orb']])material.uniforms[uniform].value.setHex(p[key])
+  sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
+ }
+ setTime('day')
+ return {setTime,update(dt,camera){material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
 }

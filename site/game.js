@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
 import { createChunks } from './chunks.js'
-import { createSky } from './sky.js'
+import { createSky,TIME_PRESETS } from './sky.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
@@ -10,6 +10,16 @@ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc4d6e4,28,85);const sky=
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.06,10000);camera.rotation.order='YXZ'
 const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
+let timePreset='day'
+const lightDirection=new THREE.Vector3()
+function setTimeOfDay(name){
+ const preset=TIME_PRESETS[name];if(!preset)return
+ timePreset=name;sky.setTime(name);sun.color.setHex(preset.light);sun.intensity=preset.intensity
+ ambient.color.setHex(name==='night'?0x8ca7ce:0xd3deeb);ambient.intensity=preset.ambient
+ scene.fog.color.setHex(preset.fog);lightDirection.fromArray(preset.direction).normalize().multiplyScalar(55)
+ document.querySelectorAll('[data-time]').forEach(b=>{b.classList.toggle('active',b.dataset.time===name);b.setAttribute('aria-pressed',String(b.dataset.time===name))})
+}
+setTimeOfDay('day')
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0
@@ -93,7 +103,7 @@ function frame(now){
   camera.position.copy(origin).add(offset);camera.lookAt(origin)
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
- sun.position.set(player.x-18,35,player.z+12);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
+ sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
  sky.update(dt,camera);renderer.render(scene,camera)
 }
 reset();requestAnimationFrame(frame)
@@ -115,3 +125,5 @@ document.querySelector('#free-camera').onchange=e=>{
  if(freeCamera){flyPosition.copy(camera.position);const euler=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');flyYaw=euler.y;flyPitch=euler.x;player.vx=player.vz=0}
 }
 document.querySelector('#return-player').onclick=()=>{freeCamera=false;document.querySelector('#free-camera').checked=false;keys.clear();accumulator=0}
+
+for(const button of document.querySelectorAll('[data-time]'))button.onclick=()=>setTimeOfDay(button.dataset.time)
