@@ -2,17 +2,17 @@ import * as THREE from './vendor/three.module.js'
 export function createLeafTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512
  const ctx=canvas.getContext('2d'),base=ctx.createImageData(512,512)
- // Continuous dense alpha everywhere: translucent patches, never cut-out holes.
+ // Fully opaque base: no transparent patches or cutouts.
  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-  const i=(y*512+x)*4,patch=.5+.5*Math.sin(x/512*Math.PI*6)*Math.cos(y/512*Math.PI*4)
-  base.data[i]=133;base.data[i+1]=147;base.data[i+2]=121;base.data[i+3]=Math.round(205+33*patch)
+  const i=(y*512+x)*4
+  base.data[i]=133;base.data[i+1]=147;base.data[i+2]=121;base.data[i+3]=255
  }
  ctx.putImageData(base,0,0)
  let seed=195723
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  // Wrapped leaf shapes create a seamless tile, including edge-crossing veins.
  for(let i=0;i<1250;i++){
-  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=random()<.55?1:.65+random()*.2
+  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=1
   for(const ox of [-512,0,512])for(const oy of [-512,0,512]){
    if(x+ox<-20||x+ox>532||y+oy<-20||y+oy>532)continue
    ctx.save();ctx.globalAlpha=opacity;ctx.translate(x+ox,y+oy);ctx.rotate(angle)

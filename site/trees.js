@@ -30,7 +30,7 @@ export function createTreeFactory(){
  const positions=crownGeometry.attributes.position
  for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i),n=1+.075*Math.sin(x*9+y*5)*Math.sin(z*8-x*3);positions.setXYZ(i,x*n,y*n,z*n)}
  crownGeometry.computeVertexNormals()
- const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:leaves.map,bumpMap:leaves.bump,bumpScale:.045,roughness:.92,alphaTest:0,alphaHash:false,transparent:true,depthWrite:false,side:THREE.FrontSide})
+ const trunkMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:bark,roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:leaves.map,bumpMap:leaves.bump,bumpScale:.045,roughness:.92,alphaTest:0,alphaHash:false,transparent:false,opacity:1,depthWrite:true,side:THREE.FrontSide})
  const leafDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves.map,alphaTest:0,side:THREE.FrontSide})
  const dummy=new THREE.Object3D(),color=new THREE.Color(),up=new THREE.Vector3(0,1,0),delta=new THREE.Vector3()
  return {create(cx,cz,groundHeight=0){
