@@ -143,6 +143,18 @@ function updateCombat(dt,previousAngle){
   if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();if(npc.hp===0)npc.respawnTimer=1.2;attack.hit=true;break}
  }
 }
+function drawFloor(){
+ const tile=64
+ ctx.fillStyle='#d5d5d1';ctx.fillRect(0,0,width,height)
+ for(let row=0;row<Math.ceil(height/tile);row++)for(let column=0;column<Math.ceil(width/tile);column++){
+  const x=column*tile,y=row*tile
+  const variation=(Math.imul(column+1,73856093)^Math.imul(row+1,19349663))>>>0
+  const shade=239+variation%7
+  ctx.fillStyle=`rgb(${shade},${shade},${shade-2})`;ctx.fillRect(x+1,y+1,tile-2,tile-2)
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x+1,y+1,tile-2,1);ctx.fillRect(x+1,y+1,1,tile-2)
+  ctx.fillStyle='rgba(85,85,75,.07)';ctx.fillRect(x+2,y+tile-2,tile-3,1);ctx.fillRect(x+tile-2,y+2,1,tile-3)
+ }
+}
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now
@@ -157,7 +169,7 @@ function frame(now){
  if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&attack.held&&!attack.active)startAttack()
  if(!document.hidden){updateNpc(dt);updateCombat(dt,previousAngle);updateHitEffects(dt)}
- ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height)
+ drawFloor()
  drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
