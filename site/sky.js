@@ -21,8 +21,11 @@ export function createSky(scene){
    vec3 d=normalize(vDirection);float h=max(d.y,0.0);
    vec3 color=mix(uHorizon,uTop,pow(h,.48));
    float sun=max(dot(d,uSun),0.0);
-   color+=uOrb*pow(sun,30.0)*.08;
-   color+=uOrb*(1.65-uNight*.65)*smoothstep(.99960,.99990,sun);
+   float angular2=2.0*(1.0-sun);
+   float corona=exp(-angular2/.0025)*.32+exp(-angular2/.022)*.075;
+   color+=uOrb*corona*(1.0-uNight*.7);
+   float disk=smoothstep(mix(.99990,.99960,uNight),mix(.99998,.99990,uNight),sun);
+   color+=uOrb*(2.4-uNight*1.4)*disk;
    if(d.y>.025){
     vec2 p=d.xz/(d.y+.16)*2.0+vec2(uTime*.006,uTime*.002);
     float cloud=smoothstep(.48,.74,fbm(p));
@@ -31,8 +34,7 @@ export function createSky(scene){
     vec3 lit=mix(uCloudDark,uCloudLight,smoothstep(.30,.7,detail));
     color=mix(color,lit,cloud*.88);
    }
-   float star=step(.9987,hash(floor(d.xz/(abs(d.y)+.15)*500.0)))*smoothstep(.10,.45,d.y);
-   color+=vec3(star*uNight*.55);
+
    gl_FragColor=vec4(color,1.0);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -43,11 +45,37 @@ export function createSky(scene){
   }`
  })
  const dome=new THREE.Mesh(new THREE.SphereGeometry(4500,40,24),material);dome.frustumCulled=false;dome.renderOrder=-2;scene.add(dome)
+ // True randomized spherical star positions, not thresholded cells on a grid.
+ let seed=712931
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const starPositions=[],starSizes=[],starTints=[]
+ for(let i=0;i<2600;i++){
+  const y=.02+random()*.98,angle=random()*Math.PI*2,r=Math.sqrt(1-y*y)
+  starPositions.push(Math.cos(angle)*r*4200,y*4200,Math.sin(angle)*r*4200)
+  const bright=Math.pow(random(),3);starSizes.push(.9+bright*2.0)
+  const tint=random();starTints.push(.78+tint*.22,.84+tint*.12,1.0-tint*.15)
+ }
+ const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeometry.setAttribute('starSize',new THREE.Float32BufferAttribute(starSizes,1));starGeometry.setAttribute('starTint',new THREE.Float32BufferAttribute(starTints,3))
+ const noiseFunctions=material.fragmentShader.slice(material.fragmentShader.indexOf('  float hash'),material.fragmentShader.indexOf('  void main'))
+ const starMaterial=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uTime:material.uniforms.uTime,uPixelRatio:{value:Math.min(globalThis.devicePixelRatio||1,2)}},vertexShader:`
+ attribute float starSize;attribute vec3 starTint;varying vec3 vTint;varying float vFade;uniform float uTime,uPixelRatio;
+ ${noiseFunctions}
+ void main(){vec3 d=normalize(position);vec2 p=d.xz/(d.y+.16)*2.0+vec2(uTime*.006,uTime*.002);
+ float cloud=smoothstep(.48,.74,fbm(p));
+ vFade=smoothstep(.20,.55,d.y)*(1.0-cloud*.97);vTint=starTint;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_PointSize=starSize*uPixelRatio;
+ }`,fragmentShader:`varying vec3 vTint;varying float vFade;
+ void main(){float r=length(gl_PointCoord-.5)*2.0;float alpha=(1.0-smoothstep(.05,1.0,r))*vFade*.78;if(alpha<.005)discard;gl_FragColor=vec4(vTint,alpha);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`})
+ const stars=new THREE.Points(starGeometry,starMaterial);stars.frustumCulled=false;stars.renderOrder=-1;scene.add(stars)
  function setTime(name){
+  stars.visible=name==='night'
   const p=TIME_PRESETS[name]||TIME_PRESETS.day
   for(const [uniform,key] of [['uTop','top'],['uHorizon','horizon'],['uCloudDark','cloudDark'],['uCloudLight','cloudLight'],['uOrb','orb']])material.uniforms[uniform].value.setHex(p[key])
   material.uniforms.uFog.value.setHex(p.fog).convertLinearToSRGB();sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
  }
  setTime('day')
- return {setTime,update(dt,camera,linearOutput=false){material.uniforms.uFog.value.copy(scene.fog.color);if(!linearOutput)material.uniforms.uFog.value.convertLinearToSRGB();material.uniforms.uTime.value+=dt;dome.position.copy(camera.position)}}
+ return {setTime,update(dt,camera,linearOutput=false){material.uniforms.uFog.value.copy(scene.fog.color);if(!linearOutput)material.uniforms.uFog.value.convertLinearToSRGB();material.uniforms.uTime.value+=dt;dome.position.copy(camera.position);stars.position.copy(camera.position)}}
 }

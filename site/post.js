@@ -41,7 +41,7 @@ export function createPost(renderer){
    blur.uniforms.source.value=source;blur.uniforms.stepUV.value.set(radius/bright.width,0);pass(blur,ping)
    blur.uniforms.source.value=ping.texture;blur.uniforms.stepUV.value.set(0,radius/bright.height);pass(blur,blurred);source=blurred.texture
   }
-  strength+=(.055-strength)*(1-Math.exp(-dt*7));composite.uniforms.strength.value=strength
+  strength+=(.12-strength)*(1-Math.exp(-dt*7));composite.uniforms.strength.value=strength
   pass(composite,null)
  },dispose(){for(const t of [target,bright,ping,blurred])t.dispose();quad.geometry.dispose();extract.dispose();blur.dispose();composite.dispose()}}
 }
