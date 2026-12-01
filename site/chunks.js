@@ -1,12 +1,15 @@
 import * as THREE from './vendor/three.module.js'
 import { createGrassTexture } from './grass.js'
 import { createTreeFactory } from './trees.js'
+import { chunkHeight } from './terrain.js'
 export const CHUNK_SIZE=16,CHUNK_RADIUS=7
 export function createChunks(scene,solids,obstacles){
  const trees=createTreeFactory()
  const chunks=new Map(),geometry=new THREE.BoxGeometry(16,1,16)
  const grass=createGrassTexture()
  const material=new THREE.MeshStandardMaterial({color:0xffffff,map:grass,roughness:1})
+ const soil=new THREE.MeshStandardMaterial({color:0x65533d,roughness:1})
+ const groundMaterials=[soil,soil,material,soil,soil,soil]
  const borderMaterial=new THREE.LineBasicMaterial({color:0x42e9ff,toneMapped:false})
  const corners=[[0,0],[16,0],[16,16],[0,16]],bottom=[],vertical=[]
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];bottom.push(a[0],.025,a[1],b[0],.025,b[1]);vertical.push(a[0],.025,a[1],a[0],120,a[1])}
@@ -23,8 +26,8 @@ export function createChunks(scene,solids,obstacles){
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)candidates.add(`${supportX+dx},${supportZ+dz}`)
   for(const key of candidates){
    const [ix,iz]=key.split(',').map(Number)
-   const dx=ix-cx,dz=iz-cz
-   bounds.min.set(ix*16-2,-1,iz*16-2);bounds.max.set((ix+1)*16+2,13,(iz+1)*16+2)
+   const height=chunkHeight(ix,iz)
+   bounds.min.set(ix*16-2,-4,iz*16-2);bounds.max.set((ix+1)*16+2,height+16,(iz+1)*16+2)
    const visible=!options.visibleOnly||!camera||frustum.intersectsBox(bounds)
    // Invisible support only around the feet, independent of camera direction.
    const support=Math.abs(ix-supportX)<=1&&Math.abs(iz-supportZ)<=1
@@ -32,16 +35,16 @@ export function createChunks(scene,solids,obstacles){
    wanted.add(key)
    let c=chunks.get(key)
    if(!c){
-    const mesh=new THREE.Mesh(geometry,material);mesh.position.set((ix+.5)*16,-.5,(iz+.5)*16);mesh.receiveShadow=true
-    const collider={minX:ix*16,maxX:(ix+1)*16,minY:-1,maxY:0,minZ:iz*16,maxZ:(iz+1)*16};mesh.userData.collider=collider
+    const mesh=new THREE.Mesh(geometry,groundMaterials);mesh.scale.y=height+4;mesh.position.set((ix+.5)*16,(height-4)/2,(iz+.5)*16);mesh.receiveShadow=true
+    const collider={minX:ix*16,maxX:(ix+1)*16,minY:-4,maxY:height,minZ:iz*16,maxZ:(iz+1)*16};mesh.userData.collider=collider
     const border=new THREE.LineSegments(borderGeo,borderMaterial),vertical=new THREE.LineSegments(verticalGeo,borderMaterial)
-    border.position.set(ix*16,0,iz*16);vertical.position.copy(border.position)
-    const vegetation=trees.create(ix,iz)
+    border.position.set(ix*16,height,iz*16);vertical.position.copy(border.position)
+    const vegetation=trees.create(ix,iz,height)
     scene.add(mesh,border,vertical,vegetation.group);solids.push(collider,...vegetation.colliders);obstacles.push(mesh,...vegetation.meshes);c={mesh,collider,border,vertical,trees:vegetation};chunks.set(key,c)
    }
    c.mesh.visible=visible;c.trees.group.visible=visible;c.border.visible=visible&&options.borders;c.vertical.visible=visible&&options.borders&&options.vertical
   }
   for(const [key,c]of chunks)if(!wanted.has(key))remove(key,c)
  }
- return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose();trees.dispose()}}
+ return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();soil.dispose();grass.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose();trees.dispose()}}
 }
