@@ -24,15 +24,15 @@ export function createApparition(scene,solids,obstacles){
  const avatar=createAvatar();avatar.group.visible=false;scene.add(avatar.group);avatar.update(0,0,false)
  avatar.group.traverse(object=>{if(object.isMesh){object.material.color.setHex(0x000000);object.material.roughness=1;object.material.metalness=0}})
  const frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),forward=new THREE.Vector3(),sphere=new THREE.Sphere(new THREE.Vector3(),.95)
- let timer=0,active=false
- function clear(){active=false;avatar.group.visible=false}
+ let timer=0,active=false,visibleTime=0
+ function clear(){active=false;visibleTime=0;avatar.group.visible=false}
  function refreshFrustum(camera){camera.updateMatrixWorld();matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix)}
  function inView(x,y,z){sphere.center.set(x,y+.95,z);return frustum.intersectsSphere(sphere)}
 
  return {reset(){timer=0;clear()},get active(){return active},update(dt,camera,player,freeCamera){
   if(document.hidden||freeCamera)return
   refreshFrustum(camera)
-  if(active&&!inView(avatar.group.position.x,avatar.group.position.y,avatar.group.position.z))clear()
+  if(active){visibleTime+=Math.max(0,dt);if(visibleTime>=1||!inView(avatar.group.position.x,avatar.group.position.y,avatar.group.position.z))clear()}
   timer+=Math.max(0,dt)
   if(timer<APPARITION_INTERVAL)return
   timer%=APPARITION_INTERVAL
@@ -51,7 +51,7 @@ export function createApparition(scene,solids,obstacles){
    if(solids.some(b=>x+.5>b.minX&&x-.5<b.maxX&&z+.5>b.minZ&&z-.5<b.maxZ&&y+1.85>b.minY&&y+.02<b.maxY))continue
    if(!hasClearAvatarView(camera,x,y,z,blockers))continue
    avatar.group.position.set(x,y,z);avatar.group.rotation.y=Math.atan2(x-player.x,z-player.z)
-   active=true;avatar.group.visible=true;break
+   visibleTime=0;active=true;avatar.group.visible=true;break
   }
  },dispose(){clear();scene.remove(avatar.group);avatar.dispose()}}
 }
