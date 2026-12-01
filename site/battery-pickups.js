@@ -56,8 +56,8 @@ export function createBatteryPickups(scene,hotbar,obstacles=[],solids=[]){
   if(document.hidden)return
   elapsed+=dt;saveClock+=dt
   for(const [key,record] of dropped){
-   const motion=record.motion;if(!motion||motion.sleeping||!items.has(key))continue
-   const wasSleeping=motion.sleeping;stepThrownItem(motion,dt,solids)
+   const motion=record.motion;if(!motion||!items.has(key))continue
+   const wasSleeping=motion.sleeping;stepThrownItem(motion,dt,solids,(x,z)=>{const cx=Math.floor(x/16),cz=Math.floor(z/16);return isEmptyChunk(cx,cz)?null:chunkHeight(cx,cz)})
    record.x=motion.x;record.y=motion.y;record.z=motion.z
    const item=items.get(key)
    if(item){item.group.position.set(motion.x,motion.y,motion.z);item.visual.rotation.set(motion.rx,motion.ry,motion.rz);item.baseY=motion.y;item.cx=Math.floor(motion.x/16);item.cz=Math.floor(motion.z/16)}
