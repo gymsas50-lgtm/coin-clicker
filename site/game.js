@@ -1,3 +1,4 @@
+import {drawSword} from './sword-art.js'
 import {createXp} from './xp.js'
 import {createSnowAura} from './snow-aura.js'
 import {createLogin} from './login.js'
@@ -85,17 +86,7 @@ function updateNpc(dt){
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
- const tin=shop.weapon==='tin',stone=shop.weapon==='stone'||tin,tip=shop.bladeTip
- ctx.lineJoin='round';ctx.lineWidth=1.5;ctx.strokeStyle=stone?'#50585f':'#654222'
- // Carved wooden blade with a broad bevel and a rounded point.
- ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(tip-8,-4);ctx.lineTo(tip,0);ctx.lineTo(tip-8,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle=tin?'#a5b1b8':stone?'#858d95':'#c39459';ctx.fill();ctx.stroke()
- ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(tip-9,-3);ctx.lineTo(tip-2,0);ctx.lineTo(10,0);ctx.closePath();ctx.fillStyle=tin?'#e1e7eb':stone?'#b9c0c6':'#dfb47b';ctx.fill()
- ctx.strokeStyle=stone?'#626b74':'#ae7c43';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(15,1.8);ctx.lineTo(37,1.4);ctx.moveTo(21,-1.7);ctx.lineTo(35,-1.4);ctx.stroke()
- ctx.fillStyle='#886033';ctx.strokeStyle='#5f4023';ctx.lineWidth=1.5
- ctx.beginPath();ctx.roundRect(5,-10,5,20,2);ctx.fill();ctx.stroke()
- ctx.beginPath();ctx.roundRect(-8,-3,13,6,1.5);ctx.fillStyle='#9b6b37';ctx.fill();ctx.stroke()
- ctx.strokeStyle='#694725';ctx.lineWidth=1;for(let x=-5;x<4;x+=3){ctx.beginPath();ctx.moveTo(x,-2);ctx.lineTo(x+1,2);ctx.stroke()}
- ctx.beginPath();ctx.arc(-9,0,3.5,0,Math.PI*2);ctx.fillStyle='#80562d';ctx.fill();ctx.stroke()
+ drawSword(ctx,shop.weapon)
  // Small matching hand grips the hilt.
  ctx.beginPath();ctx.arc(-1,0,4.5,0,Math.PI*2);ctx.fillStyle='#383838';ctx.fill()
  if(shop.snowAura)snowAura.draw(ctx,shop.bladeTip)
