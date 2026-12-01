@@ -1,6 +1,6 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
-const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0}
+const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95,respawnTimer:0}
 const hitParticles=[],damageLabels=[],impactRings=[]
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
@@ -26,9 +26,11 @@ function resize(){
  width=innerWidth;height=innerHeight
  const dpr=Math.min(devicePixelRatio||1,2)
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)
- npc.x=width/2;npc.y=height/2
- if(!initialized){player.x=width/2-125;player.y=height/2;initialized=true}
+ const firstSpawn=!initialized
+ if(firstSpawn){player.x=width/2;player.y=height/2;initialized=true}
  keepInside()
+ if(firstSpawn)spawnNpc()
+ else{npc.x=Math.max(Math.min(35,width/2),Math.min(width-35,npc.x));npc.y=Math.max(Math.min(65,height/2),Math.min(height-35,npc.y))}
 }
 function keepInside(){
  player.x=Math.max(Math.min(player.radius,width/2),Math.min(width-player.radius,player.x))
@@ -40,6 +42,25 @@ addEventListener('keyup',event=>keys.delete(event.code))
 addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false})
 document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
 addEventListener('resize',resize)
+function spawnNpc(){
+ const left=Math.min(38,width/2),right=Math.max(left,width-38),top=Math.min(65,height/2),bottom=Math.max(top,height-38)
+ const desiredDistance=Math.min(200,Math.hypot(width,height)*.35)
+ let best=null,bestDistance=-1
+ for(let i=0;i<50;i++){
+  const x=left+Math.random()*(right-left),y=top+Math.random()*(bottom-top),distance=Math.hypot(x-player.x,y-player.y)
+  if(distance>bestDistance){best={x,y};bestDistance=distance}
+  if(distance>=desiredDistance){best={x,y};break}
+ }
+ npc.x=best.x;npc.y=best.y;npc.hp=npc.maxHp;npc.displayHp=npc.maxHp;npc.trailHp=npc.maxHp
+ npc.flash=0;npc.hitTime=0;npc.kickX=0;npc.kickY=0;npc.trailDelay=0;npc.respawnTimer=0
+}
+function updateNpc(dt){
+ if(npc.hp<=0){npc.respawnTimer=Math.max(0,npc.respawnTimer-dt);if(npc.respawnTimer<=0)spawnNpc();return}
+ const dx=player.x-npc.x,dy=player.y-npc.y,distance=Math.hypot(dx,dy),stop=player.radius+npc.radius+2
+ if(distance>stop){const movement=Math.min(distance-stop,npc.speed*dt*(npc.hitTime>.1?.3:1));npc.x+=dx/distance*movement;npc.y+=dy/distance*movement}
+ else if(distance<player.radius+npc.radius&&distance>.001){const push=player.radius+npc.radius-distance;npc.x-=dx/distance*push;npc.y-=dy/distance*push}
+ npc.x=Math.max(Math.min(npc.radius,width/2),Math.min(width-npc.radius,npc.x));npc.y=Math.max(Math.min(npc.radius,height/2),Math.min(height-npc.radius,npc.y))
+}
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
@@ -119,7 +140,7 @@ function updateCombat(dt,previousAngle){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();if(npc.hp===0)npc.respawnTimer=1.2;attack.hit=true;break}
  }
 }
 function frame(now){
@@ -135,7 +156,7 @@ function frame(now){
  }
  if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&attack.held&&!attack.active)startAttack()
- if(!document.hidden){updateCombat(dt,previousAngle);updateHitEffects(dt)}
+ if(!document.hidden){updateNpc(dt);updateCombat(dt,previousAngle);updateHitEffects(dt)}
  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height)
  drawNpc()
  drawSlash()
