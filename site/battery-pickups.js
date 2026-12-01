@@ -12,16 +12,19 @@ export function batteryLayout(cx,cz){
  for(let i=0;i<60;i++){const x=cx*16+1+random()*14,z=cz*16+1+random()*14;if(blockers.every(p=>Math.hypot(x-p.x,z-p.z)>1.3))return {x,z,y:chunkHeight(cx,cz)}}
  return null
 }
-export function createBatteryPickups(scene,hotbar){
+export function createBatteryPickups(scene,hotbar,obstacles=[]){
  const items=new Map(),collected=new Set(),storageKey='collected-batteries:'+seedText
  try{for(const key of JSON.parse(localStorage.getItem(storageKey)||'[]'))collected.add(key)}catch{}
  const geometry=new THREE.CylinderGeometry(.085,.085,.29,20),capGeo=new THREE.CylinderGeometry(.038,.038,.025,16),bandGeo=new THREE.CylinderGeometry(.086,.086,.07,20)
  const body=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.65,roughness:.35}),dark=new THREE.MeshStandardMaterial({color:0x202326,roughness:.5}),cap=new THREE.MeshStandardMaterial({color:0xe4e6e3,metalness:.7,roughness:.3}),mark=new THREE.MeshBasicMaterial({color:0xe8eee6})
+ const neon=new THREE.MeshStandardMaterial({color:0x7cffe3,emissive:0x36ffd0,emissiveIntensity:2.5,roughness:.3}),neonGeo=new THREE.CylinderGeometry(.087,.087,.018,24)
+ const outlineMaterial=new THREE.MeshBasicMaterial({color:0x9effe6,side:THREE.BackSide,toneMapped:false})
+ const ray=new THREE.Raycaster(),center=new THREE.Vector2()
  const plusGeo=new THREE.BoxGeometry(.045,.01,.003),crossGeo=new THREE.BoxGeometry(.01,.045,.003)
  const prompt=document.createElement('div');prompt.id='pickup-prompt';prompt.hidden=true;document.body.append(prompt)
  let nearest=null,elapsed=0,lastChunk=''
  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||!nearest||e.target.closest('input,select,textarea,button,[contenteditable=true]'))return;e.preventDefault();if(!hotbar.addBattery())return;collected.add(nearest.key);scene.remove(nearest.group);items.delete(nearest.key);nearest=null;prompt.hidden=true;try{localStorage.setItem(storageKey,JSON.stringify([...collected]))}catch{}})
- return {update(dt,player,freeCamera){
+ return {update(dt,player,freeCamera,camera){
   elapsed+=dt
   const cx=Math.floor(player.x/16),cz=Math.floor(player.z/16),signature=cx+','+cz
   if(signature!==lastChunk){lastChunk=signature
@@ -31,11 +34,30 @@ export function createBatteryPickups(scene,hotbar){
     const group=new THREE.Group(),mesh=new THREE.Mesh(geometry,body),band=new THREE.Mesh(bandGeo,dark),tip=new THREE.Mesh(capGeo,cap)
     band.position.y=.105;tip.position.y=.157;group.add(mesh,band,tip)
     const plus=new THREE.Mesh(plusGeo,mark);plus.position.set(0,.025,.086);const cross=new THREE.Mesh(crossGeo,mark);cross.position.copy(plus.position);group.add(plus,cross)
-    group.position.set(p.x,p.y+.24,p.z);scene.add(group);items.set(key,{key,cx:x,cz:z,group,baseY:p.y+.24})
+    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=.064;group.add(stripe)
+    const outline=new THREE.Group();outline.visible=false
+    for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
+    group.add(outline)
+    group.position.set(p.x,p.y+.24,p.z);scene.add(group);items.set(key,{key,cx:x,cz:z,group,mesh,outline,baseY:p.y+.24})
    }
   }
-  nearest=null;let closest=2
-  for(const item of items.values()){item.group.rotation.y+=dt*.45;const d=Math.hypot(player.x-item.group.position.x,player.z-item.group.position.z,player.y+.3-item.baseY);if(!freeCamera&&!document.hidden&&d<closest){closest=d;nearest=item}}
+  nearest=null
+  const candidates=[]
+  for(const item of items.values()){
+   item.group.rotation.y+=dt*.45;item.outline.visible=false
+   const distance=Math.hypot(player.x-item.group.position.x,player.z-item.group.position.z,player.y+.3-item.baseY)
+   if(distance<2.4)candidates.push(item)
+  }
+  if(!freeCamera&&!document.hidden&&camera&&candidates.length){
+   camera.updateMatrixWorld();ray.setFromCamera(center,camera);ray.far=5
+   for(const item of candidates)item.group.updateMatrixWorld(true)
+   const hits=ray.intersectObjects(candidates.map(item=>item.mesh),false)
+   if(hits.length){
+    const hit=hits[0];ray.far=hit.distance
+    const blocked=ray.intersectObjects(obstacles,false).some(block=>block.distance<hit.distance-.015)
+    if(!blocked){nearest=candidates.find(item=>item.mesh===hit.object);nearest.outline.visible=true}
+   }
+  }
   prompt.hidden=!nearest;prompt.textContent=hotbar.hasSpace?'E · Pick up battery':'Inventory full'
  }}
 }

@@ -34,12 +34,12 @@ function applyWorldTime(){
 function setTimeOfDay(name){if(!(name in PHASE_HOURS))return;worldHour=PHASE_HOURS[name];applyWorldTime()}
 applyWorldTime()
 const hotbar=createHotbar(scene,renderer)
-const batteryPickups=createBatteryPickups(scene,hotbar)
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0,flyTargetYaw=0,flyTargetPitch=0
 const flyPosition=new THREE.Vector3()
 const cameraObstacles=[]
+const batteryPickups=createBatteryPickups(scene,hotbar,cameraObstacles)
 const chunks=createChunks(scene,solids,cameraObstacles)
 chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
@@ -146,7 +146,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
- batteryPickups.update(dt,player,freeCamera)
+ batteryPickups.update(dt,player,freeCamera,camera)
  hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson,localAvatar.flashlightGrip)
  sky.update(dt,camera,post.active);post.render(scene,camera,lightDirection,timePreset!=='night')
 }
