@@ -21,3 +21,5 @@
 .aura-preview{position:relative;overflow:hidden}.aura-preview-player{position:absolute;width:42px;height:42px;border-radius:50%;background:#252525;box-shadow:0 0 28px #acdfff15}.aura-preview-flake{position:absolute;color:#c9efff;font-size:18px;text-shadow:0 0 9px #b0e6ff;transform:rotate(var(--angle)) translateX(62px) rotate(calc(-1 * var(--angle)));animation:aura-preview-glow 3s ease-in-out infinite alternate}@keyframes aura-preview-glow{from{opacity:.45}to{opacity:1}}@media(prefers-reduced-motion:reduce){.aura-preview-flake{animation:none}}
 
 .aura-preview-blade{position:absolute;width:110px;height:13px;background:linear-gradient(#c0c5ca 48%,#7e878f 49%);clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);transform:rotate(-38deg);filter:drop-shadow(0 0 6px #c9f0ff66)}.aura-preview .aura-preview-flake{font-size:12px;transform:rotate(-38deg) translateX(calc(cos(var(--angle)) * 47px)) translateY(calc(sin(var(--angle)) * 17px)) rotate(38deg)}
+
+#event-complete,#skins-empty{grid-column:1/-1}#event-complete[hidden],#skins-empty[hidden]{display:none}
