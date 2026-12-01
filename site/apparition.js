@@ -2,6 +2,11 @@ import * as THREE from './vendor/three.module.js'
 import {createAvatar} from './avatar.js'
 import {chunkHeight,isEmptyChunk} from './terrain.js'
 export const APPARITION_INTERVAL=5,APPARITION_CHANCE=.25,APPARITION_DISTANCE=48
+// Select a peripheral angle using the horizontal field of view (including aspect ratio).
+export function apparitionSideOffset(camera,random=Math.random){
+ const halfFov=Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))/camera.zoom*camera.aspect)
+ return (random()<.5?-1:1)*halfFov*(.55+random()*.28)
+}
 // Require clear sight to the entire silhouette, not just its centre.
 export function hasClearAvatarView(camera,x,y,z,obstacles){
  const ray=new THREE.Raycaster(),target=new THREE.Vector3(),direction=new THREE.Vector3(),side=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0)
@@ -38,7 +43,7 @@ export function createApparition(scene,solids,obstacles){
   const blockers=[...new Set([...obstacles,...scene.children.filter(object=>object.userData.blocksSight)])]
   for(const object of blockers)object.updateWorldMatrix(true,false)
   for(let attempt=0;attempt<40;attempt++){
-   const angle=heading+(Math.random()-.5)*THREE.MathUtils.degToRad(Math.min(camera.fov*.65,48))
+   const angle=heading+apparitionSideOffset(camera)
    const x=player.x+Math.sin(angle)*APPARITION_DISTANCE,z=player.z+Math.cos(angle)*APPARITION_DISTANCE,cx=Math.floor(x/16),cz=Math.floor(z/16)
    if(Math.max(Math.abs(cx-pcx),Math.abs(cz-pcz))>3||isEmptyChunk(cx,cz))continue
    const y=chunkHeight(cx,cz)
