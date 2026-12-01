@@ -39,7 +39,7 @@ function resetArena(){death.remaining=0;death.sword=null;player.hp=player.maxHp;
 function die(){
  if(death.remaining>0)return
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation
- death.remaining=3;death.sword={x:player.x+Math.cos(angle)*(12+pose.reach)-Math.sin(angle)*13,y:player.y+Math.sin(angle)*(12+pose.reach)+Math.cos(angle)*13,angle,vx:Math.cos(angle)*155,vy:Math.sin(angle)*155-110,spin:5,weapon:shop.weapon}
+ death.remaining=3;death.sword={x:player.x+Math.cos(angle)*(12+pose.reach)-Math.sin(angle)*13,y:player.y+Math.sin(angle)*(12+pose.reach)+Math.cos(angle)*13,angle,vx:Math.cos(angle)*95,vy:Math.sin(angle)*95,z:13,vz:65,bounces:0,landed:false,spin:5,weapon:shop.weapon}
  npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();keys.clear();attack.active=false;attack.held=false
 }
 function hurtPlayer(){if(death.remaining>0||player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)die()}
@@ -47,13 +47,20 @@ function updateDeath(dt){
  if(death.remaining<=0)return
  death.remaining=Math.max(0,death.remaining-dt)
  const sword=death.sword
- if(sword){sword.x+=sword.vx*dt;sword.y+=sword.vy*dt;sword.vy+=90*dt;sword.vx*=Math.exp(-dt*.8);sword.angle+=sword.spin*dt}
+ if(sword&&!sword.landed){
+  sword.x+=sword.vx*dt;sword.y+=sword.vy*dt;sword.angle+=sword.spin*dt
+  sword.x=Math.max(22,Math.min(Math.max(22,width-55),sword.x));sword.y=Math.max(22,Math.min(Math.max(22,height-22),sword.y))
+  sword.vz-=460*dt;sword.z+=sword.vz*dt
+  const friction=Math.exp(-dt*2);sword.vx*=friction;sword.vy*=friction
+  if(sword.z<=0){sword.z=0;if(sword.bounces===0){sword.bounces++;sword.vz=Math.abs(sword.vz)*.22;sword.vx*=.45;sword.vy*=.45;sword.spin*=.3}else{sword.landed=true;sword.vz=0;sword.vx=0;sword.vy=0;sword.spin=0}}
+ }
  if(death.remaining===0)resetArena()
 }
 function drawDeathSword(){
  if(!death.sword)return
  const sword=death.sword
- ctx.save();ctx.globalAlpha=Math.min(1,death.remaining);ctx.translate(sword.x,sword.y);ctx.rotate(sword.angle);drawSword(ctx,sword.weapon);ctx.restore()
+ ctx.save();ctx.translate(sword.x,sword.y+3);ctx.rotate(sword.angle);ctx.globalAlpha=.19/(1+sword.z*.035);ctx.fillStyle='#171717';ctx.beginPath();ctx.ellipse(17,0,28,4,0,0,Math.PI*2);ctx.fill();ctx.restore()
+ ctx.save();ctx.translate(sword.x,sword.y-sword.z);ctx.rotate(sword.angle);drawSword(ctx,sword.weapon);ctx.restore()
 }
 
 refreshHealth()
