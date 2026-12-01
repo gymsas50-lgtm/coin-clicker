@@ -46,6 +46,9 @@ export function createHotbar(scene,renderer){
  glowContext.fillStyle=gradient;glowContext.fillRect(0,0,128,128)
  const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0xfff4df,transparent:true,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,toneMapped:false,opacity:0}));scene.add(glow)
+ const heldBattery=new THREE.Group(),batteryBodyMat=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.6,roughness:.35}),batteryNeonMat=new THREE.MeshStandardMaterial({color:0x83ffe0,emissive:0x36ffd0,emissiveIntensity:2.5}),batteryCapMat=new THREE.MeshStandardMaterial({color:0xdddddd,metalness:.7,roughness:.3})
+ const batteryBody=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.13,24),batteryBodyMat),batteryBand=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.012,24),batteryNeonMat),batteryTip=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.012,16),batteryCapMat)
+ batteryBand.position.y=.035;batteryTip.position.y=.069;heldBattery.add(batteryBody,batteryBand,batteryTip);heldBattery.visible=false;scene.add(heldBattery)
  const viewer=new THREE.Vector3()
  let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
@@ -57,6 +60,7 @@ export function createHotbar(scene,renderer){
   try{localStorage.setItem(inventoryKey,JSON.stringify(inventory))}catch{}
   return true
  },update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
+  const batteryHeld=inventory[selected]==='battery'
   const held=selected===0
   drawProgress=THREE.MathUtils.clamp(drawProgress+(held?1:-1)*Math.max(0,dt)/(held?.38:.28),0,1)
   const drawAmount=drawProgress*drawProgress*(3-2*drawProgress),lowered=1-drawAmount
@@ -82,6 +86,12 @@ export function createHotbar(scene,renderer){
   if(showModel){model.position.copy(drawOffset.copy(offset).add(new THREE.Vector3(.035*lowered,-.48*lowered,.13*lowered))).applyQuaternion(lag).add(camera.position)}
   else if(grip){grip.updateWorldMatrix(true,false);model.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
   else{model.position.set(player.x,player.y+eye-.25,player.z)}
+  heldBattery.visible=batteryHeld
+  if(batteryHeld){
+   heldBattery.quaternion.copy(lag)
+   if(showModel){heldBattery.position.set(.26,-.20,-.40).applyQuaternion(lag).add(camera.position)}
+   else if(grip){grip.updateWorldMatrix(true,false);heldBattery.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
+  }
   direction.set(0,0,-1).applyQuaternion(model.quaternion)
   position.set(0,0,-.129).applyQuaternion(model.quaternion).add(model.position)
   light.position.copy(position);light.target.position.copy(position).addScaledVector(direction,20)
@@ -95,5 +105,5 @@ export function createHotbar(scene,renderer){
   const haloSize=.12+alignment*Math.min(2.6,.30+distance*.11)
   glow.scale.setScalar(haloSize)
   lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?4:0
- },get selected(){return selected},get drawAmount(){return drawProgress*drawProgress*(3-2*drawProgress)}}
+ },get selected(){return selected},get drawAmount(){return inventory[selected]==='battery'?1:drawProgress*drawProgress*(3-2*drawProgress)}}
 }

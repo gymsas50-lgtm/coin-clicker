@@ -19,6 +19,11 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
  const body=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.65,roughness:.35}),dark=new THREE.MeshStandardMaterial({color:0x202326,roughness:.5}),cap=new THREE.MeshStandardMaterial({color:0xe4e6e3,metalness:.7,roughness:.3}),mark=new THREE.MeshBasicMaterial({color:0xe8eee6})
  const neon=new THREE.MeshStandardMaterial({color:0x7cffe3,emissive:0x36ffd0,emissiveIntensity:2.5,roughness:.3}),neonGeo=new THREE.CylinderGeometry(.087,.087,.018,24)
  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x9effe6,side:THREE.BackSide,toneMapped:false})
+ const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64
+ const ctx=haloCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32)
+ gradient.addColorStop(0,'rgba(100,255,208,.35)');gradient.addColorStop(.3,'rgba(65,255,195,.16)');gradient.addColorStop(1,'rgba(65,255,195,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)
+ const haloMaterial=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(haloCanvas),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),haloGeo=new THREE.PlaneGeometry(1.3,1.3)
+ const nearbyLights=Array.from({length:2},()=>{const light=new THREE.PointLight(0x67ffd1,0,2.2,2);scene.add(light);return light})
  const ray=new THREE.Raycaster(),center=new THREE.Vector2()
  const plusGeo=new THREE.BoxGeometry(.045,.01,.003),crossGeo=new THREE.BoxGeometry(.01,.045,.003)
  const prompt=document.createElement('div');prompt.id='pickup-prompt';prompt.hidden=true;document.body.append(prompt)
@@ -38,9 +43,12 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
     const outline=new THREE.Group();outline.visible=false
     for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
     group.add(outline)
+    const halo=new THREE.Mesh(haloGeo,haloMaterial);halo.rotation.x=-Math.PI/2;halo.position.y=-.23;group.add(halo)
     group.position.set(p.x,p.y+.24,p.z);scene.add(group);items.set(key,{key,cx:x,cz:z,group,mesh,outline,baseY:p.y+.24})
    }
   }
+  const closeItems=[...items.values()].map(item=>({item,d:Math.hypot(player.x-item.group.position.x,player.z-item.group.position.z)})).filter(entry=>entry.d<12).sort((a,b)=>a.d-b.d)
+  nearbyLights.forEach((light,i)=>{const entry=closeItems[i];light.intensity=entry?.32:0;if(entry)light.position.copy(entry.item.group.position)})
   nearest=null
   const candidates=[]
   for(const item of items.values()){
