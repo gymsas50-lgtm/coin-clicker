@@ -1,7 +1,7 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2},keys=new Set()
-const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95,respawnTimer:0,walkPhase:0,facing:0}
-const hitParticles=[],damageLabels=[],impactRings=[]
+const npc={x:0,y:0,radius:19,hp:5,maxHp:5,flash:0,displayHp:5,trailHp:5,trailDelay:0,hitTime:0,kickX:0,kickY:0,speed:95,respawnTimer:0}
+const hitParticles=[],damageLabels=[],impactRings=[],corpses=[]
 const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
@@ -52,17 +52,14 @@ function spawnNpc(){
   if(distance>=desiredDistance){best={x,y};break}
  }
  npc.x=best.x;npc.y=best.y;npc.hp=npc.maxHp;npc.displayHp=npc.maxHp;npc.trailHp=npc.maxHp
- npc.flash=0;npc.hitTime=0;npc.kickX=0;npc.kickY=0;npc.trailDelay=0;npc.respawnTimer=0;npc.walkPhase=0;npc.facing=Math.atan2(player.y-npc.y,player.x-npc.x)
+ npc.flash=0;npc.hitTime=0;npc.kickX=0;npc.kickY=0;npc.trailDelay=0;npc.respawnTimer=0
 }
 function updateNpc(dt){
  if(npc.hp<=0){npc.respawnTimer=Math.max(0,npc.respawnTimer-dt);if(npc.respawnTimer<=0)spawnNpc();return}
- const oldX=npc.x,oldY=npc.y
  const dx=player.x-npc.x,dy=player.y-npc.y,distance=Math.hypot(dx,dy),stop=player.radius+npc.radius+2
- if(distance>.01)npc.facing=Math.atan2(dy,dx)
  if(distance>stop){const movement=Math.min(distance-stop,npc.speed*dt*(npc.hitTime>.1?.3:1));npc.x+=dx/distance*movement;npc.y+=dy/distance*movement}
  else if(distance<player.radius+npc.radius&&distance>.001){const push=player.radius+npc.radius-distance;npc.x-=dx/distance*push;npc.y-=dy/distance*push}
  npc.x=Math.max(Math.min(npc.radius,width/2),Math.min(width-npc.radius,npc.x));npc.y=Math.max(Math.min(npc.radius,height/2),Math.min(height-npc.radius,npc.y))
- npc.walkPhase+=Math.hypot(npc.x-oldX,npc.y-oldY)*.22
 }
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
@@ -109,32 +106,18 @@ function updateHitEffects(dt){
  for(let i=hitParticles.length-1;i>=0;i--){const p=hitParticles[i];p.age+=dt;if(p.age>=p.life){hitParticles.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*5);p.vy*=Math.exp(-dt*5)}
  for(const list of [damageLabels,impactRings])for(let i=list.length-1;i>=0;i--){list[i].age+=dt;if(list[i].age>=list[i].life)list.splice(i,1)}
 }
+function drawCorpses(){
+ ctx.save();ctx.fillStyle='#b98783'
+ for(const corpse of corpses){ctx.beginPath();ctx.arc(corpse.x,corpse.y,corpse.radius,0,Math.PI*2);ctx.fill()}
+ ctx.restore()
+}
 function drawNpc(){
+ if(npc.hp<=0)return
  ctx.save()
  const hit=npc.hitTime/.22,shake=Math.sin(hit*Math.PI*5)*hit*1.8
  ctx.translate(npc.x+npc.kickX*hit+shake,npc.y+npc.kickY*hit)
- ctx.save();ctx.scale(1+.10*hit,1-.08*hit);ctx.globalAlpha=npc.hp>0?1:.3
- ctx.rotate(npc.facing)
- ctx.fillStyle='rgba(0,0,0,.10)';ctx.beginPath();ctx.ellipse(-2,3,24,17,0,0,Math.PI*2);ctx.fill()
- const lit=npc.flash>0,dead=npc.hp<=0
- ctx.lineCap='round';ctx.lineJoin='round'
- for(const side of [-1,1])for(let i=0;i<4;i++){
-  const stride=dead?0:Math.sin(npc.walkPhase+i*Math.PI*.85+(side>0?Math.PI:0))*3
-  const hipX=8-i*5,kneeX=hipX+(1.5-i)*5+stride,footX=hipX+(1.5-i)*9+stride
-  const kneeY=side*(dead?12:17),footY=side*(dead?8:25+Math.cos(npc.walkPhase+i)*1.5)
-  ctx.beginPath();ctx.moveTo(hipX,side*5);ctx.lineTo(kneeX,kneeY);ctx.lineTo(footX,footY)
-  ctx.strokeStyle=lit?'#e0d6c6':'#45484c';ctx.lineWidth=3.6;ctx.stroke()
-  ctx.beginPath();ctx.moveTo(hipX,side*5);ctx.lineTo(kneeX,kneeY);ctx.strokeStyle=lit?'#f4e8d1':'#777b80';ctx.lineWidth=1.5;ctx.stroke()
- }
- ctx.beginPath();ctx.ellipse(-8,0,13,11,0,0,Math.PI*2);ctx.fillStyle=lit?'#e9dfcb':'#74787d';ctx.fill()
- ctx.beginPath();ctx.ellipse(-10,-3,7,5,-.2,0,Math.PI*2);ctx.fillStyle=lit?'#f3ead7':'#898e93';ctx.fill()
- ctx.beginPath();ctx.ellipse(7,0,9,8,0,0,Math.PI*2);ctx.fillStyle=lit?'#e3d8c7':'#5d6268';ctx.fill()
- for(const side of [-1,1]){
-  ctx.beginPath();ctx.arc(12,side*3.5,2,0,Math.PI*2);ctx.fillStyle='#1f252a';ctx.fill()
-  ctx.beginPath();ctx.arc(12.5,side*3.5-.5,.6,0,Math.PI*2);ctx.fillStyle='#cbd1d3';ctx.fill()
-  ctx.beginPath();ctx.moveTo(13,side*3);ctx.lineTo(18,side*4);ctx.lineTo(17,side*1);ctx.strokeStyle=lit?'#e3d8c7':'#484d52';ctx.lineWidth=2;ctx.stroke()
- }
- ctx.restore();ctx.restore()
+ ctx.scale(1+.10*hit,1-.08*hit)
+ ctx.beginPath();ctx.arc(0,0,npc.radius,0,Math.PI*2);ctx.fillStyle=npc.flash>0?'#f5d8be':'#bd4b47';ctx.fill();ctx.restore()
  // Health stays anchored and legible while the body reacts to the hit.
  const barWidth=64,left=npc.x-barWidth/2,top=npc.y-npc.radius-16
  ctx.save();ctx.fillStyle='#eaecea';ctx.beginPath();ctx.rect(left,top,barWidth,7);ctx.fill()
@@ -163,7 +146,7 @@ function updateCombat(dt,previousAngle){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();if(npc.hp===0)npc.respawnTimer=1.2;attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius})};attack.hit=true;break}
  }
 }
 function drawFloor(){
@@ -193,6 +176,7 @@ function frame(now){
  if(!document.hidden&&attack.held&&!attack.active)startAttack()
  if(!document.hidden){updateNpc(dt);updateCombat(dt,previousAngle);updateHitEffects(dt)}
  drawFloor()
+ drawCorpses()
  drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
