@@ -1,3 +1,4 @@
+import {createTester} from './tester.js'
 import {createShop} from './shop.js'
 import {createCoins} from './coins.js'
 import {createStoneFloor} from './stone-floor.js'
@@ -10,7 +11,10 @@ const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
 const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
-const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false})
+let tester=null
+const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
+tester=createTester(amount=>shop.addCoins(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()})
+function isPaused(){return shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
@@ -20,7 +24,7 @@ function swordPose(time){
  const t=smooth((time-.21)/.17);return {rotation:1.4*(1-t),reach:5*(1-t)}
 }
 canvas.addEventListener('pointerdown',event=>{
- if(event.button!==0||document.hidden||shop.opened)return
+ if(event.button!==0||document.hidden||isPaused())return
  event.preventDefault();pointer.x=event.clientX;pointer.y=event.clientY;pointer.active=true
  if(Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  attack.held=true;if(!attack.active)startAttack()
@@ -43,7 +47,7 @@ function keepInside(){
  player.y=Math.max(Math.min(player.radius,height/2),Math.min(height-player.radius,player.y))
 }
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'])
-addEventListener('keydown',event=>{if(shop.opened)return;if(movementKeys.has(event.code)){event.preventDefault();keys.add(event.code)}})
+addEventListener('keydown',event=>{if(isPaused())return;if(movementKeys.has(event.code)){event.preventDefault();keys.add(event.code)}})
 addEventListener('keyup',event=>keys.delete(event.code))
 addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false})
 document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
@@ -160,16 +164,16 @@ function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now
  const previousAngle=player.angle
- if(!document.hidden&&!shop.opened){
+ if(!document.hidden&&!isPaused()){
   if(attack.active){attack.time+=dt*shop.attackRate;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
   let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
   let y=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))
   const length=Math.hypot(x,y)
   if(length){if(!pointer.active)player.angle=Math.atan2(y,x);player.x+=x/length*player.speed*dt;player.y+=y/length*player.speed*dt;keepInside()}
  }
- if(!shop.opened&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
- if(!document.hidden&&!shop.opened&&attack.held&&!attack.active)startAttack()
- if(!document.hidden&&!shop.opened){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player)}
+ if(!isPaused()&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
+ if(!document.hidden&&!isPaused()&&attack.held&&!attack.active)startAttack()
+ if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player)}
  drawFloor()
  drawCorpses()
  coinDrops.draw(ctx)

@@ -14,5 +14,5 @@ export function createShop(onOpen){
  overlay.addEventListener('click',e=>{if(e.target===overlay)setOpen(false)})
  addEventListener('keydown',e=>{if(!opened)return;if(e.code==='Escape'){e.preventDefault();setOpen(false)}if(e.code==='Tab'){const buttons=[...overlay.querySelectorAll('button:not(:disabled)')];const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}})
  refresh()
- return {get opened(){return opened},get damage(){return 1+damageLevel},get attackRate(){return 1+speedLevel*.15},addCoins(amount){if(!Number.isSafeInteger(amount)||amount<=0)return;coins=Math.min(Number.MAX_SAFE_INTEGER,coins+amount);refresh()}}
+ return {close(){if(opened)setOpen(false)},get opened(){return opened},get damage(){return 1+damageLevel},get attackRate(){return 1+speedLevel*.15},addCoins(amount){if(!Number.isSafeInteger(amount)||amount<=0)return;coins=Math.min(Number.MAX_SAFE_INTEGER,coins+amount);refresh()}}
 }
