@@ -38,7 +38,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
   const leg=new THREE.Group();leg.position.set(side*.275,1.96,0);rig.add(leg);const legMesh=part(legGeometry(),leg,0,-1.015,0);legMesh.userData.rest=Float32Array.from(legMesh.geometry.attributes.position.array);legMeshes.push(legMesh);legs.push(leg)
  }
  let phase=0,airBlend=0,gaitBlend=0,crouchBlend=0,lastLegShape=-1
- return {group,head,get phase(){return phase},update(dt,speed,airborne,syncedPhase,crouching=false){
+ return {group,head,flashlightGrip:arms[1],get phase(){return phase},update(dt,speed,airborne,syncedPhase,crouching=false,holdingFlashlight=false){
   const smooth=1-Math.exp(-Math.max(0,dt)*14)
   crouchBlend+=((crouching?1:0)-crouchBlend)*smooth
   // Preserve body volume: crouch by bending limbs, never squashing the model.
@@ -92,6 +92,7 @@ torsoGeo.scale(1,1,.66);torsoGeo.computeVertexNormals();
    // Camera forward is -Z. A positive X rotation swings a hanging arm forward.
    arms[i].rotation.x=-swing*.48*gait+.70*airBlend+.42*c
    arms[i].rotation.z=side*(.025+airBlend*.18)
+   if(i===1&&holdingFlashlight){arms[i].rotation.x=1.46;arms[i].rotation.z=-.08}
   }
  },dispose(){group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});material.dispose();eye.material.dispose()}}
 }

@@ -125,7 +125,7 @@ function frame(now){
  localAvatar.group.rotation.y=bodyYaw;localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw);localAvatar.head.rotation.x=pitch
  localAvatar.group.visible=freeCamera||thirdPerson
  localAvatar.head.visible=freeCamera||thirdPerson
- localAvatar.update(dt,!document.hidden&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
+ localAvatar.update(dt,!document.hidden&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched,hotbar.selected===0)
  if(thirdPerson&&!freeCamera){
   const origin=new THREE.Vector3(player.x,player.y+1.35,player.z),offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
   cameraRay.set(origin,offset.clone().normalize());cameraRay.far=offset.length()
@@ -135,7 +135,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
- hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson)
+ hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson,localAvatar.flashlightGrip)
  sky.update(dt,camera,post.active);post.render(scene,camera,lightDirection,timePreset!=='night')
 }
 reset();requestAnimationFrame(frame)

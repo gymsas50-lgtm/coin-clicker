@@ -15,18 +15,36 @@ export function createHotbar(scene,renderer){
  select(0)
  addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,[contenteditable=true]'))return;if(/^[1-7]$/.test(e.key)){e.preventDefault();select(Number(e.key)-1)}})
  const light=new THREE.SpotLight(0xfff1d8,0,30,.43,.60,1.6);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.025;scene.add(light,light.target)
- const model=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:0x394248,roughness:.38,metalness:.55}),rim=new THREE.MeshStandardMaterial({color:0x87959e,metalness:.7,roughness:.25}),lens=new THREE.MeshStandardMaterial({color:0xb6d2df,roughness:.15})
- const part=(radius,length,z,material)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,24),material);m.rotation.x=Math.PI/2;m.position.z=z;model.add(m)}
- part(.022,.15,0,metal);part(.036,.055,-.095,rim);part(.029,.004,-.125,lens);scene.add(model)
- const orientation=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.23,-.23,-.44)
- return {update(dt,phase,camera,player,eye,yaw,pitch,showModel){
+ const model=new THREE.Group()
+ const metal=new THREE.MeshStandardMaterial({color:0x252e35,roughness:.32,metalness:.72}),rim=new THREE.MeshStandardMaterial({color:0x8998a3,roughness:.23,metalness:.85}),rubber=new THREE.MeshStandardMaterial({color:0x111820,roughness:.82}),lens=new THREE.MeshStandardMaterial({color:0xa9cbdc,roughness:.12,metalness:.35})
+ // A single revolved closed shell, widening continuously into the reflector head.
+ const profile=[[-.15,0],[-.15,.021],[-.145,.025],[-.12,.026],[.035,.026],[.05,.029],[.075,.043],[.10,.047],[.12,.047],[.125,.043],[.125,0]]
+ const shell=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([z,r])=>new THREE.Vector2(r,z)),64),metal);shell.rotation.x=-Math.PI/2;model.add(shell)
+ function ring(radius,tube,z,material){const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,64),material);m.position.z=z;model.add(m)}
+ for(let i=0;i<9;i++)ring(.0265,.0015,.105-i*.013,rubber)
+ ring(.044,.0035,-.119,rim);ring(.025,.002,.14,rim)
+ const glass=new THREE.Mesh(new THREE.CircleGeometry(.041,64),lens);glass.position.z=-.126;glass.rotation.y=Math.PI;model.add(glass)
+ const reflector=new THREE.Mesh(new THREE.ConeGeometry(.036,.025,48,1,true),rim);reflector.rotation.x=-Math.PI/2;reflector.position.z=-.108;model.add(reflector)
+ const button=new THREE.Mesh(new THREE.SphereGeometry(.009,16,10),rubber);button.scale.set(1,.4,1.5);button.position.set(0,.027,-.012);model.add(button)
+ model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});scene.add(model)
+ const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.23,-.23,-.44),gripPoint=new THREE.Vector3(0,-1.02,0)
+ let initialized=false,wasHeld=false
+ return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
   const held=selected===0,lit=flashlightEnabled(selected,phase)
   slots[0].classList.toggle('lit',lit)
   light.intensity=lit?48:0
-  orientation.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));direction.set(0,0,-1).applyQuaternion(orientation)
-  position.set(player.x,player.y+eye,player.z);light.position.copy(position);light.target.position.copy(position).addScaledVector(direction,20)
-  model.visible=held&&showModel
-  if(model.visible){model.position.copy(offset).applyQuaternion(camera.quaternion).add(camera.position);model.quaternion.copy(camera.quaternion)}
+  orientation.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'))
+  if(!initialized||held&&!wasHeld){lag.copy(orientation);initialized=true}
+  // Only angular camera motion is delayed. Position never follows velocity or gait.
+  lag.slerp(orientation,1-Math.exp(-Math.min(dt,.05)*13));wasHeld=held
+  model.visible=held
+  model.quaternion.copy(lag)
+  if(showModel){model.position.copy(offset).applyQuaternion(orientation).add(camera.position)}
+  else if(grip){grip.updateWorldMatrix(true,false);model.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
+  else{model.position.set(player.x,player.y+eye-.25,player.z)}
+  direction.set(0,0,-1).applyQuaternion(lag)
+  position.set(0,0,-.14).applyQuaternion(lag).add(model.position)
+  light.position.copy(position);light.target.position.copy(position).addScaledVector(direction,20)
   lens.emissive.setHex(lit?0xddefff:0x000000);lens.emissiveIntensity=lit?.7:0
  },get selected(){return selected}}
 }
