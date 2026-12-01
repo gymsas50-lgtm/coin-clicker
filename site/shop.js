@@ -1,4 +1,6 @@
+import {resetGameSavesIfNeeded} from './save-reset.js'
 export function createShop(onOpen){
+ resetGameSavesIfNeeded()
  let coins=0,damageLevel=0,speedLevel=0,opened=false
  try{const s=JSON.parse(localStorage.getItem('circle-upgrades')||'{}');coins=Number.isSafeInteger(s.coins)?Math.max(0,s.coins):0;damageLevel=Number.isSafeInteger(s.damageLevel)?Math.max(0,Math.min(4,s.damageLevel)):0;speedLevel=Number.isSafeInteger(s.speedLevel)?Math.max(0,Math.min(5,s.speedLevel)):0}catch{}
  const hud=document.createElement('div');hud.id='game-hud';hud.innerHTML='<button id="shop-toggle" type="button">Shop</button><div id="coin-counter" aria-label="Coins"><span class="coin-icon"></span><span id="coin-count">0</span></div>';document.body.append(hud)
