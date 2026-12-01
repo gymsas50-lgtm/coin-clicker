@@ -1,3 +1,4 @@
+import {createBatteryNeonMaterial} from './battery-neon.js'
 import * as THREE from './vendor/three.module.js'
 import {WORLD_SEED,seedText} from './world-seed.js'
 import {chunkHeight,isEmptyChunk} from './terrain.js'
@@ -17,7 +18,7 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
  try{for(const key of JSON.parse(localStorage.getItem(storageKey)||'[]'))collected.add(key)}catch{}
  const geometry=new THREE.CylinderGeometry(.085,.085,.29,20),capGeo=new THREE.CylinderGeometry(.038,.038,.025,16),bandGeo=new THREE.CylinderGeometry(.086,.086,.07,20)
  const body=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.65,roughness:.35}),dark=new THREE.MeshStandardMaterial({color:0x202326,roughness:.5}),cap=new THREE.MeshStandardMaterial({color:0xe4e6e3,metalness:.7,roughness:.3}),mark=new THREE.MeshBasicMaterial({color:0xe8eee6})
- const neon=new THREE.MeshStandardMaterial({color:0x7cffe3,emissive:0x36ffd0,emissiveIntensity:2.5,roughness:.3}),neonGeo=new THREE.CylinderGeometry(.087,.087,.018,24)
+ const neon=createBatteryNeonMaterial(),neonGeo=new THREE.CylinderGeometry(.087,.087,.15,32)
  const outlineMaterial=new THREE.MeshBasicMaterial({color:0x9effe6,side:THREE.BackSide,toneMapped:false})
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=64
  const ctx=haloCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32)
@@ -39,7 +40,7 @@ export function createBatteryPickups(scene,hotbar,obstacles=[]){
     const group=new THREE.Group(),mesh=new THREE.Mesh(geometry,body),band=new THREE.Mesh(bandGeo,dark),tip=new THREE.Mesh(capGeo,cap)
     band.position.y=.105;tip.position.y=.157;group.add(mesh,band,tip)
     const plus=new THREE.Mesh(plusGeo,mark);plus.position.set(0,.025,.086);const cross=new THREE.Mesh(crossGeo,mark);cross.position.copy(plus.position);group.add(plus,cross)
-    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=.064;group.add(stripe)
+    const stripe=new THREE.Mesh(neonGeo,neon);stripe.position.y=-.005;group.add(stripe)
     const outline=new THREE.Group();outline.visible=false
     for(const original of [mesh,tip]){const edge=new THREE.Mesh(original.geometry,outlineMaterial);edge.position.copy(original.position);edge.scale.set(1.14,1.08,1.14);outline.add(edge)}
     group.add(outline)

@@ -1,3 +1,4 @@
+import {createBatteryNeonMaterial} from './battery-neon.js'
 import {seedText} from './world-seed.js'
 import * as THREE from './vendor/three.module.js'
 export const flashlightEnabled=(slot,phase)=>slot===0&&(phase==='morning'||phase==='night')
@@ -11,7 +12,7 @@ export function createHotbar(scene,renderer){
  const inventoryKey='battery-inventory:'+seedText
  const inventory=Array(7).fill(null)
  try{const saved=JSON.parse(localStorage.getItem(inventoryKey)||'[]');for(let i=1;i<7;i++)if(saved[i]==='battery')inventory[i]='battery'}catch{}
- const batteryIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="9" width="16" height="33" rx="4" fill="#aaa" stroke="#eee"/><path d="M21 5h6v4h-6z" fill="#ddd"/><path d="M17 13h14v8H17z" fill="#333"/><path d="M21 29h6m-3-3v6" stroke="#222" stroke-width="2"/></svg>'
+ const batteryIcon='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="9" width="16" height="33" rx="4" fill="#aaa" stroke="#eee"/><path d="M21 5h6v4h-6z" fill="#ddd"/><path d="M17 17h14v18H17z" fill="#eee"/><path d="M25 19l-6 9h5l-2 6 7-10h-5z" fill="#222"/></svg>'
  const slots=[]
  for(let i=0;i<7;i++){
   const button=document.createElement('button');button.type='button';button.className='slot';button.setAttribute('aria-label',i===0?'Flashlight, fixed slot':'Empty slot '+(i+1));button.title=i===0?'Flashlight · Cannot be dropped':'Empty'
@@ -46,9 +47,9 @@ export function createHotbar(scene,renderer){
  glowContext.fillStyle=gradient;glowContext.fillRect(0,0,128,128)
  const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0xfff4df,transparent:true,blending:THREE.AdditiveBlending,depthTest:true,depthWrite:false,toneMapped:false,opacity:0}));scene.add(glow)
- const heldBattery=new THREE.Group(),batteryBodyMat=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.6,roughness:.35}),batteryNeonMat=new THREE.MeshStandardMaterial({color:0x83ffe0,emissive:0x36ffd0,emissiveIntensity:2.5}),batteryCapMat=new THREE.MeshStandardMaterial({color:0xdddddd,metalness:.7,roughness:.3})
- const batteryBody=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.13,24),batteryBodyMat),batteryBand=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.012,24),batteryNeonMat),batteryTip=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.012,16),batteryCapMat)
- batteryBand.position.y=.035;batteryTip.position.y=.069;heldBattery.add(batteryBody,batteryBand,batteryTip);heldBattery.visible=false;scene.add(heldBattery)
+ const heldBattery=new THREE.Group(),batteryBodyMat=new THREE.MeshStandardMaterial({color:0xb4b8b9,metalness:.6,roughness:.35}),batteryNeonMat=createBatteryNeonMaterial(),batteryCapMat=new THREE.MeshStandardMaterial({color:0xdddddd,metalness:.7,roughness:.3})
+ const batteryBody=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.13,24),batteryBodyMat),batteryBand=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.075,32),batteryNeonMat),batteryTip=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.012,16),batteryCapMat)
+ batteryBand.position.y=-.002;batteryTip.position.y=.069;heldBattery.add(batteryBody,batteryBand,batteryTip);heldBattery.visible=false;scene.add(heldBattery)
  const viewer=new THREE.Vector3()
  let glare=0
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
