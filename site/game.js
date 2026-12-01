@@ -1,3 +1,4 @@
+import {createLogin} from './login.js'
 import {createTester} from './tester.js'
 import {createShop} from './shop.js'
 import {createCoins} from './coins.js'
@@ -13,8 +14,13 @@ canvas.addEventListener('pointerleave',()=>{pointer.active=false})
 const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
 let tester=null
 const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if(shop.opened)tester?.close()})
-tester=createTester(amount=>shop.addCoins(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()})
-function isPaused(){return shop.opened||Boolean(tester?.opened)}
+document.querySelector('#game-hud').hidden=true
+const login=createLogin(nickname=>{
+ document.querySelector('#game-hud').hidden=false
+ keys.clear();attack.active=false;attack.held=false
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()})
+})
+function isPaused(){return !login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
 const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowflake',min:0,max:3})
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
