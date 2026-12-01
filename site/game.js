@@ -1,3 +1,5 @@
+import {createShop} from './shop.js'
+import {createCoins} from './coins.js'
 import {createStoneFloor} from './stone-floor.js'
 const stoneFloor=createStoneFloor()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
@@ -8,6 +10,8 @@ const pointer={x:0,y:0,active:false}
 canvas.addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true})
 canvas.addEventListener('pointerleave',()=>{pointer.active=false})
 const attack={active:false,time:0,duration:.38,angle:0,held:false,hit:false}
+const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false})
+const coinDrops=createCoins(amount=>shop.addCoins(amount))
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
@@ -16,7 +20,7 @@ function swordPose(time){
  const t=smooth((time-.21)/.17);return {rotation:1.4*(1-t),reach:5*(1-t)}
 }
 canvas.addEventListener('pointerdown',event=>{
- if(event.button!==0||document.hidden)return
+ if(event.button!==0||document.hidden||shop.opened)return
  event.preventDefault();pointer.x=event.clientX;pointer.y=event.clientY;pointer.active=true
  if(Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  attack.held=true;if(!attack.active)startAttack()
@@ -39,7 +43,7 @@ function keepInside(){
  player.y=Math.max(Math.min(player.radius,height/2),Math.min(height-player.radius,player.y))
 }
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'])
-addEventListener('keydown',event=>{if(movementKeys.has(event.code)){event.preventDefault();keys.add(event.code)}})
+addEventListener('keydown',event=>{if(shop.opened)return;if(movementKeys.has(event.code)){event.preventDefault();keys.add(event.code)}})
 addEventListener('keyup',event=>keys.delete(event.code))
 addEventListener('blur',()=>{keys.clear();attack.active=false;attack.held=false})
 document.addEventListener('visibilitychange',()=>{keys.clear();attack.active=false;attack.held=false;last=performance.now()})
@@ -90,12 +94,12 @@ function drawSlash(){
  }
  ctx.restore()
 }
-function emitHit(){
+function emitHit(damage=1){
  let dx=npc.x-player.x,dy=npc.y-player.y,length=Math.hypot(dx,dy)||1;dx/=length;dy/=length
  npc.hitTime=.22;npc.kickX=dx*4;npc.kickY=dy*4;npc.trailDelay=.18
  const x=npc.x-dx*npc.radius*.7,y=npc.y-dy*npc.radius*.7
  for(let i=0;i<13;i++){const angle=Math.atan2(-dy,-dx)+(Math.random()-.5)*2.9,speed=45+Math.random()*100;hitParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,life:.2+Math.random()*.2,size:1.2+Math.random()*2.2})}
- damageLabels.push({x:npc.x+(Math.random()-.5)*14,y:npc.y-npc.radius-24,age:0,life:.65})
+ damageLabels.push({x:npc.x+(Math.random()-.5)*14,y:npc.y-npc.radius-24,age:0,life:.65,damage})
  impactRings.push({x,y,age:0,life:.22})
 }
 function updateHitEffects(dt){
@@ -134,21 +138,21 @@ function drawHitEffects(){
  for(const ring of impactRings){const t=ring.age/ring.life;ctx.globalAlpha=(1-t)*.65;ctx.strokeStyle='#c59756';ctx.lineWidth=2*(1-t)+.5;ctx.beginPath();ctx.arc(ring.x,ring.y,4+t*19,0,Math.PI*2);ctx.stroke()}
  for(const p of hitParticles){const t=p.age/p.life;ctx.globalAlpha=1-t;ctx.fillStyle=t<.3?'#eac78c':'#b7884e';ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1-t*.6),0,Math.PI*2);ctx.fill()}
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 16px Arial'
- for(const label of damageLabels){const t=label.age/label.life;ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.fillStyle='#a9453f';ctx.fillText('−1',label.x,label.y-27*(1-(1-t)**2))}
+ for(const label of damageLabels){const t=label.age/label.life;ctx.globalAlpha=Math.min(1,(1-t)*3);ctx.fillStyle='#a9453f';ctx.fillText('−'+label.damage,label.x,label.y-27*(1-(1-t)**2))}
  ctx.restore()
 }
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
-function updateCombat(dt,previousAngle){
+function updateCombat(dt,previousAngle,attackDt=dt){
  npc.flash=Math.max(0,npc.flash-dt)
- if(!attack.active||attack.hit||npc.hp<=0||attack.time<.09||attack.time-dt>.21)return
+ if(!attack.active||attack.hit||npc.hp<=0||attack.time<.09||attack.time-attackDt>.21)return
  // Sweep the blade through the frame, including any player-controlled turn.
- const from=Math.max(.09,attack.time-dt),to=Math.min(.21,attack.time),angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
+ const from=Math.max(.09,attack.time-attackDt),to=Math.min(.21,attack.time),angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
  for(let i=0;i<=12;i++){
   const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){npc.hp=Math.max(0,npc.hp-1);npc.flash=.10;emitHit();if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius})};attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y)};attack.hit=true;break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
@@ -156,18 +160,19 @@ function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now
  const previousAngle=player.angle
- if(!document.hidden){
-  if(attack.active){attack.time+=dt;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
+ if(!document.hidden&&!shop.opened){
+  if(attack.active){attack.time+=dt*shop.attackRate;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
   let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
   let y=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))
   const length=Math.hypot(x,y)
   if(length){if(!pointer.active)player.angle=Math.atan2(y,x);player.x+=x/length*player.speed*dt;player.y+=y/length*player.speed*dt;keepInside()}
  }
- if(pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
- if(!document.hidden&&attack.held&&!attack.active)startAttack()
- if(!document.hidden){updateNpc(dt);updateCombat(dt,previousAngle);updateHitEffects(dt)}
+ if(!shop.opened&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
+ if(!document.hidden&&!shop.opened&&attack.held&&!attack.active)startAttack()
+ if(!document.hidden&&!shop.opened){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player)}
  drawFloor()
  drawCorpses()
+ coinDrops.draw(ctx)
  drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
