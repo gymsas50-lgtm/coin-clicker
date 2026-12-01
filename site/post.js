@@ -1,24 +1,29 @@
 import * as THREE from './vendor/three.module.js'
 export function createPost(renderer){
+ let failed=false
+ renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+  failed=true
+  console.error('Shader error; using direct rendering.',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment))
+ }
  const size=new THREE.Vector2();renderer.getDrawingBufferSize(size)
  const target=new THREE.WebGLRenderTarget(size.x,size.y,{type:renderer.extensions.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:true})
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1)
  const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{image:{value:target.texture},pixel:{value:new THREE.Vector2(1/size.x,1/size.y)},enabled:{value:1}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
  varying vec2 vUv;uniform sampler2D image;uniform vec2 pixel;uniform float enabled;
- float luminance(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+ float postLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
  void main(){
   vec3 c=texture2D(image,vUv).rgb;
   if(enabled>.5){
    vec3 n=texture2D(image,vUv+vec2(0.,pixel.y)).rgb,s=texture2D(image,vUv-vec2(0.,pixel.y)).rgb,e=texture2D(image,vUv+vec2(pixel.x,0.)).rgb,w=texture2D(image,vUv-vec2(pixel.x,0.)).rgb;
-   float edge=max(max(luminance(n),luminance(s)),max(luminance(e),luminance(w)))-min(min(luminance(n),luminance(s)),min(luminance(e),luminance(w)));
+   float edge=max(max(postLuma(n),postLuma(s)),max(postLuma(e),postLuma(w)))-min(min(postLuma(n),postLuma(s)),min(postLuma(e),postLuma(w)));
    c=mix(c,(n+s+e+w)*.25,smoothstep(.10,.60,edge)*.18);
    vec3 glow=vec3(0.);
    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
     vec3 sampleColor=texture2D(image,vUv+vec2(float(x),float(y))*pixel*4.).rgb;
-    glow+=sampleColor*smoothstep(1.0,2.5,luminance(sampleColor));
+    glow+=sampleColor*smoothstep(1.0,2.5,postLuma(sampleColor));
    }
    c+=glow/9.*.065;
-   float l=luminance(c);c=mix(vec3(l),c,1.045);
+   float l=postLuma(c);c=mix(vec3(l),c,1.045);
    c=max(vec3(0.),(c-.18)*1.025+.18);
    vec2 p=vUv*2.-1.;c*=1.-.065*smoothstep(.35,1.7,dot(p,p));
   }
@@ -27,7 +32,8 @@ export function createPost(renderer){
   #include <colorspace_fragment>
  }`})
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);quad.frustumCulled=false;scene.add(quad)
- return {enabled:true,render(world,view){
+ return {enabled:true,get active(){return this.enabled&&!failed},render(world,view){
+  if(!this.active){renderer.setRenderTarget(null);renderer.render(world,view);return}
   renderer.getDrawingBufferSize(size)
   if(target.width!==size.x||target.height!==size.y){target.setSize(size.x,size.y);material.uniforms.pixel.value.set(1/size.x,1/size.y)}
   material.uniforms.enabled.value=this.enabled?1:0
