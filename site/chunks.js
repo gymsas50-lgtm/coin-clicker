@@ -24,7 +24,7 @@ export function createChunks(scene,solids,obstacles){
   for(const key of candidates){
    const [ix,iz]=key.split(',').map(Number)
    const dx=ix-cx,dz=iz-cz
-   bounds.min.set(ix*16,-1,iz*16);bounds.max.set((ix+1)*16,8.5,(iz+1)*16)
+   bounds.min.set(ix*16-2,-1,iz*16-2);bounds.max.set((ix+1)*16+2,13,(iz+1)*16+2)
    const visible=!options.visibleOnly||!camera||frustum.intersectsBox(bounds)
    // Invisible support only around the feet, independent of camera direction.
    const support=Math.abs(ix-supportX)<=1&&Math.abs(iz-supportZ)<=1
