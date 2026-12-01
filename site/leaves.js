@@ -1,16 +1,18 @@
 import * as THREE from './vendor/three.module.js'
 export function createLeafTexture(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,512);ctx.fillStyle='rgba(133,147,121,.82)';ctx.fillRect(0,0,512,512)
+ const ctx=canvas.getContext('2d'),base=ctx.createImageData(512,512)
+ // Continuous dense alpha everywhere: translucent patches, never cut-out holes.
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  const i=(y*512+x)*4,patch=.5+.5*Math.sin(x/512*Math.PI*6)*Math.cos(y/512*Math.PI*4)
+  base.data[i]=133;base.data[i+1]=147;base.data[i+2]=121;base.data[i+3]=Math.round(205+33*patch)
+ }
+ ctx.putImageData(base,0,0)
  let seed=195723
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- // Sparse tiny openings only; dense backing hides the hollow crown interior.
- ctx.save();ctx.globalCompositeOperation='destination-out'
- for(let i=0;i<140;i++){ctx.beginPath();ctx.arc(random()*512,random()*512,2+random()*3,0,Math.PI*2);ctx.fill()}
- ctx.restore()
  // Wrapped leaf shapes create a seamless tile, including edge-crossing veins.
  for(let i=0;i<1250;i++){
-  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=.88+random()*.12
+  const x=random()*512,y=random()*512,angle=random()*Math.PI*2,length=5+random()*9,width=length*(.40+random()*.15),tone=140+Math.floor(random()*70),opacity=random()<.55?1:.65+random()*.2
   for(const ox of [-512,0,512])for(const oy of [-512,0,512]){
    if(x+ox<-20||x+ox>532||y+oy<-20||y+oy>532)continue
    ctx.save();ctx.globalAlpha=opacity;ctx.translate(x+ox,y+oy);ctx.rotate(angle)
