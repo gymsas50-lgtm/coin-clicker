@@ -16,6 +16,7 @@ const shop=createShop(()=>{keys.clear();attack.active=false;attack.held=false;if
 tester=createTester(amount=>shop.addCoins(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()})
 function isPaused(){return shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
+const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowflake',min:0,max:3})
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
@@ -156,7 +157,7 @@ function updateCombat(dt,previousAngle,attackDt=dt){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y)};attack.hit=true;break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.hit=true;break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
@@ -173,10 +174,11 @@ function frame(now){
  }
  if(!isPaused()&&pointer.active&&Math.hypot(pointer.x-player.x,pointer.y-player.y)>2)player.angle=Math.atan2(pointer.y-player.y,pointer.x-player.x)
  if(!document.hidden&&!isPaused()&&attack.held&&!attack.active)startAttack()
- if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player)}
+ if(!document.hidden&&!isPaused()){updateNpc(dt);updateCombat(dt,previousAngle,dt*shop.attackRate);updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player)}
  drawFloor()
  drawCorpses()
  coinDrops.draw(ctx)
+ snowflakeDrops.draw(ctx)
  drawNpc()
  drawSlash()
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle='#252525';ctx.fill()
