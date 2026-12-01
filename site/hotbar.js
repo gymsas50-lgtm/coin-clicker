@@ -27,7 +27,7 @@ export function createHotbar(scene,renderer){
  const reflector=new THREE.Mesh(new THREE.ConeGeometry(.036,.025,48,1,true),rim);reflector.rotation.x=-Math.PI/2;reflector.position.z=-.108;model.add(reflector)
  const button=new THREE.Mesh(new THREE.SphereGeometry(.009,16,10),rubber);button.scale.set(1,.4,1.5);button.position.set(0,.027,-.012);model.add(button)
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});scene.add(model)
- const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.23,-.23,-.44),gripPoint=new THREE.Vector3(0,-1.02,0)
+ const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.25,-.17,-.64),gripPoint=new THREE.Vector3(0,-1.02,0)
  let initialized=false,wasHeld=false
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
   const held=selected===0,lit=flashlightEnabled(selected,phase)
@@ -35,11 +35,12 @@ export function createHotbar(scene,renderer){
   light.intensity=lit?48:0
   orientation.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'))
   if(!initialized||held&&!wasHeld){lag.copy(orientation);initialized=true}
-  // Only angular camera motion is delayed. Position never follows velocity or gait.
+  // Lag both the orbit around the eyes and the aim, using camera rotation only.
+  // Translation stays immediate: walking adds no inertia or procedural bob.
   lag.slerp(orientation,1-Math.exp(-Math.min(dt,.05)*13));wasHeld=held
   model.visible=held
   model.quaternion.copy(lag)
-  if(showModel){model.position.copy(offset).applyQuaternion(orientation).add(camera.position)}
+  if(showModel){model.position.copy(offset).applyQuaternion(lag).add(camera.position)}
   else if(grip){grip.updateWorldMatrix(true,false);model.position.copy(gripPoint).applyMatrix4(grip.matrixWorld)}
   else{model.position.set(player.x,player.y+eye-.25,player.z)}
   direction.set(0,0,-1).applyQuaternion(lag)
