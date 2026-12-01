@@ -81,11 +81,12 @@ function updateNpc(dt){
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
- ctx.lineJoin='round';ctx.lineWidth=1.5;ctx.strokeStyle='#654222'
+ const stone=shop.weapon==='stone',tip=shop.bladeTip
+ ctx.lineJoin='round';ctx.lineWidth=1.5;ctx.strokeStyle=stone?'#50585f':'#654222'
  // Carved wooden blade with a broad bevel and a rounded point.
- ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(40,-4);ctx.lineTo(48,0);ctx.lineTo(40,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle='#c39459';ctx.fill();ctx.stroke()
- ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(39,-3);ctx.lineTo(46,0);ctx.lineTo(10,0);ctx.closePath();ctx.fillStyle='#dfb47b';ctx.fill()
- ctx.strokeStyle='#ae7c43';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(15,1.8);ctx.lineTo(37,1.4);ctx.moveTo(21,-1.7);ctx.lineTo(35,-1.4);ctx.stroke()
+ ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(tip-8,-4);ctx.lineTo(tip,0);ctx.lineTo(tip-8,4);ctx.lineTo(9,4);ctx.closePath();ctx.fillStyle=stone?'#858d95':'#c39459';ctx.fill();ctx.stroke()
+ ctx.beginPath();ctx.moveTo(10,-3);ctx.lineTo(tip-9,-3);ctx.lineTo(tip-2,0);ctx.lineTo(10,0);ctx.closePath();ctx.fillStyle=stone?'#b9c0c6':'#dfb47b';ctx.fill()
+ ctx.strokeStyle=stone?'#626b74':'#ae7c43';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(15,1.8);ctx.lineTo(37,1.4);ctx.moveTo(21,-1.7);ctx.lineTo(35,-1.4);ctx.stroke()
  ctx.fillStyle='#886033';ctx.strokeStyle='#5f4023';ctx.lineWidth=1.5
  ctx.beginPath();ctx.roundRect(5,-10,5,20,2);ctx.fill();ctx.stroke()
  ctx.beginPath();ctx.roundRect(-8,-3,13,6,1.5);ctx.fillStyle='#9b6b37';ctx.fill();ctx.stroke()
@@ -162,7 +163,7 @@ function updateCombat(dt,previousAngle,attackDt=dt){
   const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
-  const bx=player.x+c*(base+48)-s*13,by=player.y+s*(base+48)+c*13
+  const bx=player.x+c*(base+shop.bladeTip)-s*13,by=player.y+s*(base+shop.bladeTip)+c*13
   if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(damage);if(npc.hp===0){npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.hit=true;break}
  }
 }
