@@ -45,7 +45,6 @@ function moveAxis(axis,delta){
  }
 }
 function tick(dt){
- chunks.update(player.x,player.z)
 
  const wantsCrouch=keys.has('KeyC')
  if(wantsCrouch)crouched=true
@@ -79,8 +78,20 @@ if(thirdPerson){
  if(hits.length)offset.setLength(Math.max(.15,hits[0].distance-.18))
  camera.position.copy(origin).add(offset);camera.lookAt(origin)
 }
-chunks.update(player.x,player.z)
+chunks.update(player.x,player.z,camera)
 sun.position.set(player.x-18,35,player.z+12);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
 sky.update(dt,camera)
 renderer.render(scene,camera)}
 reset();requestAnimationFrame(frame)
+
+const tester=document.querySelector('#tester'),testerButton=document.querySelector('#tester-toggle')
+function toggleTester(){
+ tester.hidden=!tester.hidden
+ if(!tester.hidden){if(document.pointerLockElement)document.exitPointerLock()}
+ else renderer.domElement.requestPointerLock()?.catch?.(()=>{})
+}
+testerButton.onclick=toggleTester
+document.querySelector('#tester-close').onclick=toggleTester
+addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!e.target.matches('input')){e.preventDefault();toggleTester()}})
+for(const input of tester.querySelectorAll('input'))input.onchange=()=>{chunks.options[input.dataset.option]=input.checked;chunks.update(player.x,player.z,camera)}
+setInterval(()=>{document.querySelector('#chunk-count').textContent=`${chunks.visibleCount} visible / ${chunks.count} loaded`},300)

@@ -1,38 +1,37 @@
 import * as THREE from './vendor/three.module.js'
-export const CHUNK_SIZE=16
-export const CHUNK_RADIUS=7
+export const CHUNK_SIZE=16,CHUNK_RADIUS=7
 export function createChunks(scene,solids,obstacles){
- const chunks=new Map(),geometry=new THREE.BoxGeometry(CHUNK_SIZE,1,CHUNK_SIZE)
+ const chunks=new Map(),geometry=new THREE.BoxGeometry(16,1,16)
  const material=new THREE.MeshStandardMaterial({color:0x858585,roughness:.85})
- const distantFloor=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),material)
- distantFloor.rotation.x=-Math.PI/2;distantFloor.position.y=-.025;distantFloor.receiveShadow=false;scene.add(distantFloor)
- const borderGeometry=new THREE.BufferGeometry().setFromPoints([
-  new THREE.Vector3(0,.018,0),new THREE.Vector3(CHUNK_SIZE,.018,0),
-  new THREE.Vector3(CHUNK_SIZE,.018,CHUNK_SIZE),new THREE.Vector3(0,.018,CHUNK_SIZE)
- ])
  const borderMaterial=new THREE.LineBasicMaterial({color:0x42e9ff,toneMapped:false})
- let lastX=null,lastZ=null
- function update(x,z){
-  const cx=Math.floor(x/CHUNK_SIZE),cz=Math.floor(z/CHUNK_SIZE)
-  if(cx===lastX&&cz===lastZ)return
-  lastX=cx;lastZ=cz
-  distantFloor.position.set((cx+.5)*CHUNK_SIZE,-.025,(cz+.5)*CHUNK_SIZE)
-  // Build the new neighborhood first, then release old chunks.
+ const corners=[[0,0],[16,0],[16,16],[0,16]],bottom=[],vertical=[]
+ for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];bottom.push(a[0],.025,a[1],b[0],.025,b[1]);vertical.push(a[0],.025,a[1],a[0],120,a[1])}
+ const borderGeo=new THREE.BufferGeometry();borderGeo.setAttribute('position',new THREE.Float32BufferAttribute(bottom,3))
+ const verticalGeo=new THREE.BufferGeometry();verticalGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertical,3))
+ const options={visibleOnly:true,borders:true,vertical:true},frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),bounds=new THREE.Box3()
+ function remove(key,c){scene.remove(c.mesh,c.border,c.vertical);solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)}
+ function update(x,z,camera){
+  const cx=Math.floor(x/16),cz=Math.floor(z/16),wanted=new Set()
+  if(camera){camera.updateMatrixWorld();matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix)}
   for(let dz=-CHUNK_RADIUS;dz<=CHUNK_RADIUS;dz++)for(let dx=-CHUNK_RADIUS;dx<=CHUNK_RADIUS;dx++){
    const ix=cx+dx,iz=cz+dz,key=`${ix},${iz}`
-   if(chunks.has(key))continue
-   const mesh=new THREE.Mesh(geometry,material)
-   mesh.position.set((ix+.5)*CHUNK_SIZE,-.5,(iz+.5)*CHUNK_SIZE);mesh.receiveShadow=true
-   const collider={minX:ix*CHUNK_SIZE,maxX:(ix+1)*CHUNK_SIZE,minY:-1,maxY:0,minZ:iz*CHUNK_SIZE,maxZ:(iz+1)*CHUNK_SIZE}
-   mesh.userData.collider=collider
-   const border=new THREE.LineLoop(borderGeometry,borderMaterial)
-   border.position.set(ix*CHUNK_SIZE,0,iz*CHUNK_SIZE)
-   scene.add(mesh,border);solids.push(collider);obstacles.push(mesh);chunks.set(key,{ix,iz,mesh,border,collider})
+   bounds.min.set(ix*16,-1,iz*16);bounds.max.set((ix+1)*16,.03,(iz+1)*16)
+   const visible=!options.visibleOnly||!camera||frustum.intersectsBox(bounds)
+   // Invisible support only around the feet, independent of camera direction.
+   const support=Math.abs(dx)<=1&&Math.abs(dz)<=1
+   if(!visible&&!support)continue
+   wanted.add(key)
+   let c=chunks.get(key)
+   if(!c){
+    const mesh=new THREE.Mesh(geometry,material);mesh.position.set((ix+.5)*16,-.5,(iz+.5)*16);mesh.receiveShadow=true
+    const collider={minX:ix*16,maxX:(ix+1)*16,minY:-1,maxY:0,minZ:iz*16,maxZ:(iz+1)*16};mesh.userData.collider=collider
+    const border=new THREE.LineSegments(borderGeo,borderMaterial),vertical=new THREE.LineSegments(verticalGeo,borderMaterial)
+    border.position.set(ix*16,0,iz*16);vertical.position.copy(border.position)
+    scene.add(mesh,border,vertical);solids.push(collider);obstacles.push(mesh);c={mesh,collider,border,vertical};chunks.set(key,c)
+   }
+   c.mesh.visible=visible;c.border.visible=visible&&options.borders;c.vertical.visible=visible&&options.borders&&options.vertical
   }
-  for(const [key,c]of chunks){
-   if(Math.abs(c.ix-cx)<=CHUNK_RADIUS&&Math.abs(c.iz-cz)<=CHUNK_RADIUS)continue
-   scene.remove(c.mesh,c.border);solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1);chunks.delete(key)
-  }
+  for(const [key,c]of chunks)if(!wanted.has(key))remove(key,c)
  }
- return {update,get count(){return chunks.size},dispose(){for(const c of chunks.values()){scene.remove(c.mesh,c.border);solids.splice(solids.indexOf(c.collider),1);obstacles.splice(obstacles.indexOf(c.mesh),1)}chunks.clear();scene.remove(distantFloor);distantFloor.geometry.dispose();geometry.dispose();material.dispose();borderGeometry.dispose();borderMaterial.dispose();lastX=lastZ=null}}
+ return {options,update,get count(){return chunks.size},get visibleCount(){return [...chunks.values()].filter(c=>c.mesh.visible).length},dispose(){for(const [key,c]of chunks)remove(key,c);geometry.dispose();material.dispose();borderGeo.dispose();verticalGeo.dispose();borderMaterial.dispose()}}
 }
