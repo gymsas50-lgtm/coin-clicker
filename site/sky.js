@@ -57,12 +57,12 @@ export function createSky(scene){
  }
  const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));starGeometry.setAttribute('starSize',new THREE.Float32BufferAttribute(starSizes,1));starGeometry.setAttribute('starTint',new THREE.Float32BufferAttribute(starTints,3))
  const noiseFunctions=material.fragmentShader.slice(material.fragmentShader.indexOf('  float hash'),material.fragmentShader.indexOf('  void main'))
- const starMaterial=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uTime:material.uniforms.uTime,uPixelRatio:{value:Math.min(globalThis.devicePixelRatio||1,2)}},vertexShader:`
- attribute float starSize;attribute vec3 starTint;varying vec3 vTint;varying float vFade;uniform float uTime,uPixelRatio;
+ const starMaterial=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{uTime:material.uniforms.uTime,uPixelRatio:{value:Math.min(globalThis.devicePixelRatio||1,2)},uVisibility:{value:0}},vertexShader:`
+ attribute float starSize;attribute vec3 starTint;varying vec3 vTint;varying float vFade;uniform float uTime,uPixelRatio,uVisibility;
  ${noiseFunctions}
  void main(){vec3 d=normalize(position);vec2 p=d.xz/(d.y+.16)*2.0+vec2(uTime*.006,uTime*.002);
  float cloud=smoothstep(.48,.74,fbm(p));
- vFade=smoothstep(.20,.55,d.y)*(1.0-cloud*.97);vTint=starTint;
+ vFade=uVisibility*smoothstep(.20,.55,d.y)*(1.0-cloud*.97);vTint=starTint;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_PointSize=starSize*uPixelRatio;
  }`,fragmentShader:`varying vec3 vTint;varying float vFade;
  void main(){float r=length(gl_PointCoord-.5)*2.0;float alpha=(1.0-smoothstep(.05,1.0,r))*vFade*.78;if(alpha<.005)discard;gl_FragColor=vec4(vTint,alpha);
@@ -70,12 +70,14 @@ export function createSky(scene){
  #include <colorspace_fragment>
  }`})
  const stars=new THREE.Points(starGeometry,starMaterial);stars.frustumCulled=false;stars.renderOrder=-1;scene.add(stars)
- function setTime(name){
-  stars.visible=name==='night'
-  const p=TIME_PRESETS[name]||TIME_PRESETS.day
-  for(const [uniform,key] of [['uTop','top'],['uHorizon','horizon'],['uCloudDark','cloudDark'],['uCloudLight','cloudLight'],['uOrb','orb']])material.uniforms[uniform].value.setHex(p[key])
-  material.uniforms.uFog.value.setHex(p.fog).convertLinearToSRGB();sunDirection.fromArray(p.direction).normalize();material.uniforms.uNight.value=name==='night'?1:0
+ function setBlend(a,b,t){
+  const first=TIME_PRESETS[a]||TIME_PRESETS.day,last=TIME_PRESETS[b]||first
+  for(const [uniform,key] of [['uTop','top'],['uHorizon','horizon'],['uCloudDark','cloudDark'],['uCloudLight','cloudLight'],['uOrb','orb']])material.uniforms[uniform].value.setHex(first[key]).lerp(new THREE.Color(last[key]),t)
+  sunDirection.fromArray(first.direction).normalize().lerp(new THREE.Vector3().fromArray(last.direction).normalize(),t).normalize()
+  const night=THREE.MathUtils.lerp(a==='night'?1:0,b==='night'?1:0,t)
+  material.uniforms.uNight.value=night;starMaterial.uniforms.uVisibility.value=night;stars.visible=night>.001
  }
+ function setTime(name){setBlend(name,name,0)}
  setTime('day')
- return {setTime,update(dt,camera,linearOutput=false){material.uniforms.uFog.value.copy(scene.fog.color);if(!linearOutput)material.uniforms.uFog.value.convertLinearToSRGB();material.uniforms.uTime.value+=dt;dome.position.copy(camera.position);stars.position.copy(camera.position)}}
+ return {setTime,setBlend,update(dt,camera,linearOutput=false){material.uniforms.uFog.value.copy(scene.fog.color);if(!linearOutput)material.uniforms.uFog.value.convertLinearToSRGB();material.uniforms.uTime.value+=dt;dome.position.copy(camera.position);stars.position.copy(camera.position)}}
 }

@@ -9,3 +9,5 @@
 #fps{position:fixed;top:16px;left:16px;z-index:10;padding:7px 10px;border-radius:6px;background:#101820b8;color:#b6f5c3;font:13px monospace;pointer-events:none;font-variant-numeric:tabular-nums}
 
 #camera-smoothing{width:100%;accent-color:#83d1dc;margin:2px 0 12px}
+
+#time-speed{width:100%;accent-color:#83d1dc}#world-clock{color:#d5f8ff;font:16px monospace}

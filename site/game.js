@@ -4,6 +4,7 @@ import { createChunks } from './chunks.js'
 import { createSky,TIME_PRESETS } from './sky.js'
 import { createPost } from './post.js'
 import { createMouseInput } from './mouse-input.js'
+import {sampleTime,advanceTime,formatTime,PHASE_HOURS} from './day-cycle.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
@@ -13,16 +14,21 @@ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc4d6e4,28,85);const sky=
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.06,10000);camera.rotation.order='YXZ'
 const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
-let timePreset='day'
+let timePreset='day',worldHour=12,timeSpeed=1,autoTime=true
 const lightDirection=new THREE.Vector3()
-function setTimeOfDay(name){
- const preset=TIME_PRESETS[name];if(!preset)return
- timePreset=name;sky.setTime(name);sun.color.setHex(preset.light);sun.intensity=preset.intensity
- ambient.color.setHex(name==='night'?0x8ca7ce:0xd3deeb);ambient.intensity=preset.ambient
- scene.fog.color.setHex(preset.fog);scene.fog.near=preset.fogNear;scene.fog.far=preset.fogFar;lightDirection.fromArray(preset.direction).normalize().multiplyScalar(55)
- document.querySelectorAll('[data-time]').forEach(b=>{b.classList.toggle('active',b.dataset.time===name);b.setAttribute('aria-pressed',String(b.dataset.time===name))})
+function applyWorldTime(){
+ const {a,b,t}=sampleTime(worldHour),first=TIME_PRESETS[a],last=TIME_PRESETS[b]
+ timePreset=t<.5?a:b;sky.setBlend(a,b,t)
+ const lerp=(key)=>THREE.MathUtils.lerp(first[key],last[key],t)
+ sun.color.setHex(first.light).lerp(new THREE.Color(last.light),t);sun.intensity=lerp('intensity')
+ ambient.color.setHex(a==='night'?0x8ca7ce:0xd3deeb).lerp(new THREE.Color(b==='night'?0x8ca7ce:0xd3deeb),t);ambient.intensity=lerp('ambient')
+ scene.fog.color.setHex(first.fog).lerp(new THREE.Color(last.fog),t);scene.fog.near=lerp('fogNear');scene.fog.far=lerp('fogFar')
+ lightDirection.fromArray(first.direction).normalize().lerp(new THREE.Vector3().fromArray(last.direction).normalize(),t).normalize().multiplyScalar(55)
+ document.querySelector('#world-clock').textContent=formatTime(worldHour)
+ document.querySelectorAll('[data-time]').forEach(button=>{const selected=button.dataset.time===timePreset;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))})
 }
-setTimeOfDay('day')
+function setTimeOfDay(name){if(!(name in PHASE_HOURS))return;worldHour=PHASE_HOURS[name];applyWorldTime()}
+applyWorldTime()
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0,flyTargetYaw=0,flyTargetPitch=0
@@ -103,6 +109,8 @@ function frame(now){
  if(!document.hidden){fpsFrames++;if(now-fpsStart>=500){fpsDisplay.textContent=`FPS: ${Math.round(fpsFrames*1000/(now-fpsStart))}`;fpsFrames=0;fpsStart=now}}
 
  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now
+ if(autoTime&&!document.hidden)worldHour=advanceTime(worldHour,dt,timeSpeed)
+ applyWorldTime()
  const lookBlend=lookSmoothing===0?1:1-Math.exp(-dt*(1000/(8+lookSmoothing*.9)))
  yaw+=(targetYaw-yaw)*lookBlend;pitch+=(targetPitch-pitch)*lookBlend
  flyYaw+=(flyTargetYaw-flyYaw)*lookBlend;flyPitch+=(flyTargetPitch-flyPitch)*lookBlend
@@ -153,3 +161,6 @@ document.querySelector('#post-processing').onchange=e=>post.enabled=e.target.che
 document.querySelector('#camera-smoothing').oninput=e=>{
  lookSmoothing=Number(e.target.value);document.querySelector('#smoothing-value').textContent=lookSmoothing
 }
+
+document.querySelector('#auto-time').onchange=e=>autoTime=e.target.checked
+document.querySelector('#time-speed').oninput=e=>{timeSpeed=Number(e.target.value);document.querySelector('#time-speed-value').textContent=`${timeSpeed}×`}
