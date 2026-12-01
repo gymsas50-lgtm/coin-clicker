@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js'
 import { createAvatar } from './avatar.js'
+import { createChunks } from './chunks.js'
 let renderer
 try { renderer = new THREE.WebGLRenderer({antialias:true}) } catch { throw Error('WebGL unavailable') }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0xb0b0b0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05
@@ -9,12 +10,11 @@ const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.06,200);came
 const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
 const solids=[]
-function box(x,y,z,w,h,d,color,solid=true){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);if(solid){const collider={minX:x-w/2,maxX:x+w/2,minY:y,maxY:y+h,minZ:z-d/2,maxZ:z+d/2};solids.push(collider);mesh.userData.collider=collider}return mesh}
-// Empty, neutral world: only ground and the player.
-box(0,-1,0,20000,1,20000,0x858585)
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false
-const cameraObstacles=scene.children.filter(o=>o.isMesh)
+const cameraObstacles=[]
+const chunks=createChunks(scene,solids,cameraObstacles)
+chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
 const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
 function reset(){stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;bodyYaw=0;keys.clear()}
@@ -44,6 +44,7 @@ function moveAxis(axis,delta){
  }
 }
 function tick(dt){
+ chunks.update(player.x,player.z)
 
  const wantsCrouch=keys.has('KeyC')
  if(wantsCrouch)crouched=true
@@ -77,5 +78,7 @@ if(thirdPerson){
  if(hits.length)offset.setLength(Math.max(.15,hits[0].distance-.18))
  camera.position.copy(origin).add(offset);camera.lookAt(origin)
 }
+chunks.update(player.x,player.z)
+sun.position.set(player.x-18,35,player.z+12);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
 renderer.render(scene,camera)}
 reset();requestAnimationFrame(frame)
