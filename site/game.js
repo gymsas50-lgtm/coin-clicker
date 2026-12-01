@@ -22,7 +22,7 @@ document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes}))
 })
 function isPaused(){return !login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
