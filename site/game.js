@@ -1,3 +1,4 @@
+import {createApparition} from './apparition.js'
 import {createBatteryPickups} from './battery-pickups.js'
 import {setupSeedControls} from './world-seed.js'
 import {isEmptyChunk} from './terrain.js'
@@ -41,6 +42,7 @@ const flyPosition=new THREE.Vector3()
 const cameraObstacles=[]
 const batteryPickups=createBatteryPickups(scene,hotbar,cameraObstacles,solids)
 const chunks=createChunks(scene,solids,cameraObstacles)
+const apparition=createApparition(scene,solids,cameraObstacles)
 chunks.update(0,3)
 const cameraRay=new THREE.Raycaster()
 const player={x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false};const radius=.32,keys=new Set();let height=1.8,eye=1.62,crouched=false;let yaw=0,pitch=0,targetYaw=0,targetPitch=0,lookSmoothing=35,bodyYaw=0,locked=false,accumulator=0,last=performance.now()
@@ -51,7 +53,7 @@ function enterVoid(){
  Object.assign(player,{x:0,y:70,z:3,vx:0,vy:0,vz:0,grounded:false})
  stepCameraOffset=0;canStep=false;accumulator=0
 }
-function reset(){paletteDistorted=false;renderer.domElement.style.filter='none';stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;targetYaw=0;targetPitch=0;bodyYaw=0;keys.clear()}
+function reset(){apparition.reset();paletteDistorted=false;renderer.domElement.style.filter='none';stepCameraOffset=0;canStep=false;crouched=false;height=1.8;eye=1.62;Object.assign(player,{x:0,y:0,z:3,vx:0,vy:0,vz:0,grounded:false});yaw=0;pitch=0;targetYaw=0;targetPitch=0;bodyYaw=0;keys.clear()}
 function overlap(b){return player.x+radius>b.minX&&player.x-radius<b.maxX&&player.y+height>b.minY+.001&&player.y<b.maxY-.001&&player.z+radius>b.minZ&&player.z-radius<b.maxZ}
 let canStep=false,stepBase=0,stepCameraOffset=0
 function moveAxis(axis,delta){
@@ -146,6 +148,7 @@ function frame(now){
  }
  chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
  sun.position.set(player.x+lightDirection.x,lightDirection.y,player.z+lightDirection.z);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
+ apparition.update(dt,camera,player,freeCamera)
  hotbar.setInteractive(!freeCamera)
  batteryPickups.update(dt,player,freeCamera,camera)
  hotbar.update(dt,timePreset,camera,player,eye,yaw,pitch,!freeCamera&&!thirdPerson,localAvatar.flashlightGrip)
