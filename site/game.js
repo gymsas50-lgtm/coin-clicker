@@ -12,7 +12,8 @@ const ambient=new THREE.HemisphereLight(0xbcbcbc,0x666666,2);scene.add(ambient)
 const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-18,35,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});sun.shadow.normalBias=.025;scene.add(sun)
 const solids=[]
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
-let thirdPerson=false
+let thirdPerson=false,freeCamera=false,flyYaw=0,flyPitch=0
+const flyPosition=new THREE.Vector3()
 const cameraObstacles=[]
 const chunks=createChunks(scene,solids,cameraObstacles)
 chunks.update(0,3)
@@ -54,8 +55,8 @@ let x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),z=Number(keys.has('KeyS'
 renderer.domElement.onclick=async()=>{try{if(!renderer.domElement.requestPointerLock)throw Error('Pointer lock unsupported');await renderer.domElement.requestPointerLock()}catch{console.warn('Mouse capture was blocked. Click the game in a regular browser tab to retry.')}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.body.classList.toggle('playing',locked);keys.clear();accumulator=0})
 document.addEventListener('pointerlockerror',()=>{console.warn('Mouse capture failed. Click to retry.')})
-document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
-addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR')reset();if(e.code==='KeyF'&&!e.repeat){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
+document.addEventListener('mousemove',e=>{if(!locked)return;if(freeCamera){flyYaw-=e.movementX*.002;flyPitch=THREE.MathUtils.clamp(flyPitch-e.movementY*.002,-1.5,1.5);return}yaw-=e.movementX*.002;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.002))})
+addEventListener('keydown',e=>{if(!locked)return;if(['Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyC'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyR'&&!freeCamera)reset();if(e.code==='KeyF'&&!e.repeat&&!freeCamera){thirdPerson=!thirdPerson;localAvatar.head.visible=thirdPerson}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(document.pointerLockElement)document.exitPointerLock()});document.addEventListener('visibilitychange',()=>{keys.clear();last=performance.now();accumulator=0})
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})
 // Head leads; torso follows using frame-rate-independent angular smoothing.
 const angleDelta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
@@ -66,22 +67,35 @@ function followBody(current,target,dt,speed){
  if(Math.abs(remaining)>limit)next=target-Math.sign(remaining)*limit
  return next
 }
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(locked){accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}stepCameraOffset*=Math.exp(-dt*16);camera.position.set(player.x,player.y+eye+stepCameraOffset,player.z);camera.rotation.set(pitch,yaw,0);localAvatar.group.position.set(player.x,player.y,player.z);bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz));localAvatar.group.rotation.y=bodyYaw
-localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw)
-localAvatar.head.rotation.x=pitch
-localAvatar.update(dt,locked?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
-if(thirdPerson){
- const origin=new THREE.Vector3(player.x,player.y+1.35,player.z)
- const offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
- cameraRay.set(origin,offset.clone().normalize());cameraRay.far=offset.length()
- const hits=cameraRay.intersectObjects(cameraObstacles,false)
- if(hits.length)offset.setLength(Math.max(.15,hits[0].distance-.18))
- camera.position.copy(origin).add(offset);camera.lookAt(origin)
+function fly(dt){
+ const v=new THREE.Vector3(Number(keys.has('KeyD'))-Number(keys.has('KeyA')),0,Number(keys.has('KeyS'))-Number(keys.has('KeyW')))
+ v.applyEuler(new THREE.Euler(flyPitch,flyYaw,0,'YXZ'))
+ v.y+=Number(keys.has('Space'))-Number(keys.has('KeyC'))
+ if(v.lengthSq()>0)v.normalize().multiplyScalar(dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?35:10))
+ flyPosition.add(v)
 }
-chunks.update(player.x,player.z,camera)
-sun.position.set(player.x-18,35,player.z+12);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
-sky.update(dt,camera)
-renderer.render(scene,camera)}
+function frame(now){
+ requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now
+ if(locked){if(freeCamera)fly(dt);else{accumulator+=dt;while(accumulator>=1/120){tick(1/120);accumulator-=1/120}}}
+ stepCameraOffset*=Math.exp(-dt*16)
+ if(freeCamera){camera.position.copy(flyPosition);camera.rotation.set(flyPitch,flyYaw,0)}
+ else{camera.position.set(player.x,player.y+eye+stepCameraOffset,player.z);camera.rotation.set(pitch,yaw,0)}
+ localAvatar.group.position.set(player.x,player.y,player.z)
+ if(!freeCamera)bodyYaw=followBody(bodyYaw,yaw,dt,Math.hypot(player.vx,player.vz))
+ localAvatar.group.rotation.y=bodyYaw;localAvatar.head.rotation.y=angleDelta(yaw,bodyYaw);localAvatar.head.rotation.x=pitch
+ localAvatar.head.visible=freeCamera||thirdPerson
+ localAvatar.update(dt,locked&&!freeCamera?Math.hypot(player.vx,player.vz):0,!player.grounded,undefined,crouched)
+ if(thirdPerson&&!freeCamera){
+  const origin=new THREE.Vector3(player.x,player.y+1.35,player.z),offset=new THREE.Vector3(0,.3,3.4).applyEuler(camera.rotation)
+  cameraRay.set(origin,offset.clone().normalize());cameraRay.far=offset.length()
+  const hits=cameraRay.intersectObjects(cameraObstacles,false)
+  if(hits.length)offset.setLength(Math.max(.15,hits[0].distance-.18))
+  camera.position.copy(origin).add(offset);camera.lookAt(origin)
+ }
+ chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)
+ sun.position.set(player.x-18,35,player.z+12);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld()
+ sky.update(dt,camera);renderer.render(scene,camera)
+}
 reset();requestAnimationFrame(frame)
 
 const tester=document.querySelector('#tester'),testerButton=document.querySelector('#tester-toggle')
@@ -93,5 +107,11 @@ function toggleTester(){
 testerButton.onclick=toggleTester
 document.querySelector('#tester-close').onclick=toggleTester
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!e.target.matches('input')){e.preventDefault();toggleTester()}})
-for(const input of tester.querySelectorAll('input'))input.onchange=()=>{chunks.options[input.dataset.option]=input.checked;chunks.update(player.x,player.z,camera)}
+for(const input of tester.querySelectorAll('input[data-option]'))input.onchange=()=>{chunks.options[input.dataset.option]=input.checked;chunks.update(freeCamera?camera.position.x:player.x,freeCamera?camera.position.z:player.z,camera,player)}
 setInterval(()=>{document.querySelector('#chunk-count').textContent=`${chunks.visibleCount} visible / ${chunks.count} loaded`},300)
+
+document.querySelector('#free-camera').onchange=e=>{
+ freeCamera=e.target.checked;keys.clear();accumulator=0
+ if(freeCamera){flyPosition.copy(camera.position);const euler=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ');flyYaw=euler.y;flyPitch=euler.x;player.vx=player.vz=0}
+}
+document.querySelector('#return-player').onclick=()=>{freeCamera=false;document.querySelector('#free-camera').checked=false;keys.clear();accumulator=0}
