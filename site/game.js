@@ -50,6 +50,17 @@ function lamp(x,z){
 lamp(-6,-7);lamp(5.3,-7)
 // Distant unlit masses behind the gate, disappearing into fog.
 for(const side of [-1,1])for(let i=0;i<6;i++)box(side*(11+i%2*4),0,-25-i*7,4,5+i%3,4,0x3e3e3e)
+// Closed service building along the right perimeter, facing the courtyard.
+// One solid collision volume: the decorative door cannot be entered.
+box(26,0,4,20,5.4,20,0x696969)
+box(26,5.4,4,20.35,.24,20.35,0x797979)
+box(15.91,0,4,.18,.25,20,0x555555)
+// Door on the west-facing facade (-X), looking toward the road.
+box(15.86,.04,2.5,.12,2.42,1.38,0x333333,false)
+for(const z of [1.77,3.23])box(15.77,0,z,.20,2.57,.11,0x858585,false)
+box(15.77,2.49,2.5,.20,.10,1.57,0x858585,false)
+box(15.69,1.12,2.98,.11,.055,.24,0xaaaaaa,false)
+box(15.63,.01,2.5,.6,.045,1.65,0x737373,false)
 const localAvatar=createAvatar();scene.add(localAvatar.group);localAvatar.head.visible=false
 let thirdPerson=false
 const cameraObstacles=scene.children.filter(o=>o.isMesh && o!==localAvatar.group)
