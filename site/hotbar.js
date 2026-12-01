@@ -27,7 +27,7 @@ export function createHotbar(scene,renderer){
  const reflector=new THREE.Mesh(new THREE.ConeGeometry(.036,.025,48,1,true),rim);reflector.rotation.x=-Math.PI/2;reflector.position.z=-.108;model.add(reflector)
  const button=new THREE.Mesh(new THREE.SphereGeometry(.009,16,10),rubber);button.scale.set(1,.4,1.5);button.position.set(0,.027,-.012);model.add(button)
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});scene.add(model)
- const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.25,-.17,-.64),gripPoint=new THREE.Vector3(0,-1.02,0)
+ const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.17,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
  let initialized=false,wasHeld=false
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
   const held=selected===0,lit=flashlightEnabled(selected,phase)
