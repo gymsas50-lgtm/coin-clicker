@@ -1,7 +1,8 @@
 export function createCoins(onCollect,{kind='coin',min=2,max=3}={}){
  const coins=[]
- return {clear(){coins.length=0},drop(x,y){
-  const count=min+Math.floor(Math.random()*(max-min+1))
+ return {clear(){coins.length=0},drop(x,y,bonus=0){
+  const extra=Number.isSafeInteger(bonus)?Math.max(0,bonus):0
+  const count=min+Math.floor(Math.random()*(max-min+1))+extra
   for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=65+Math.random()*65;coins.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,z:5,vz:95+Math.random()*45,age:0,phase:Math.random()*6})}
  },update(dt,player){
   for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.age+=dt;c.phase+=dt*7;c.vz-=400*dt;c.z+=c.vz*dt;if(c.z<0){c.z=0;c.vz=Math.abs(c.vz)>.8?-c.vz*.3:0}

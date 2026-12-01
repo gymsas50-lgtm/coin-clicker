@@ -236,7 +236,7 @@ function updateCombat(npc,dt,previousAngle,attackDt=dt){
   const base=12+pose.reach
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+weaponReach())-s*13,by=player.y+s*(base+weaponReach())+c*13
-  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
+  if(segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){const coinBonus=xp.level-1;gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y,coinBonus);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
  }
 }
 function drawFloor(){stoneFloor.draw(ctx,width,height)}
