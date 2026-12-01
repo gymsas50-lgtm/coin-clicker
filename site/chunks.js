@@ -46,6 +46,7 @@ export function createChunks(scene,solids,obstacles){
     const border=new THREE.LineSegments(borderGeo,borderMaterial),vertical=new THREE.LineSegments(verticalGeo,borderMaterial)
     border.position.set(ix*16,height,iz*16);vertical.position.copy(border.position)
     const vegetation=trees.create(ix,iz,height),shrubs=bushes.create(ix,iz,height),stones=rocks.create(ix,iz,height)
+    shrubs.userData.blocksSight=true
     scene.add(mesh,border,vertical,vegetation.group,shrubs,stones.mesh);solids.push(collider,...vegetation.colliders,...stones.colliders);obstacles.push(mesh,...vegetation.meshes,stones.mesh);c={mesh,collider,border,vertical,trees:vegetation,bushes:shrubs,rocks:stones};chunks.set(key,c)
    }
    c.mesh.visible=visible;c.trees.group.visible=visible;c.border.visible=visible&&options.borders;c.vertical.visible=visible&&options.borders&&options.vertical
