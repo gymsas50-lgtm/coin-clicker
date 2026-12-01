@@ -12,7 +12,7 @@ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
 const death={remaining:0,sword:null}
 const npcs=[]
-function npcLimit(){return Math.min(15,5+xp.level-1)}
+function npcLimit(){return Math.min(15,5+Math.floor((xp.level-1)/5))}
 function spawnInterval(){const factor=.9**Math.floor((xp.level-1)/2);return {min:Math.max(.25,3*factor),max:Math.max(.25,6*factor)}}
 function randomSpawnDelay(){const interval=spawnInterval();return interval.min+Math.random()*(interval.max-interval.min)}
 let spawnTimer=0
@@ -82,9 +82,9 @@ const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowf
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false;attack.targets=new Set()}
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function swordPose(time){
- if(time<.09)return {rotation:-.8*smooth(time/.09),reach:-3*smooth(time/.09)}
- if(time<.21){const t=(time-.09)/.12;return {rotation:-.8+2.2*(1-(1-t)**3),reach:-3+8*Math.sin(t*Math.PI/2)}}
- const t=smooth((time-.21)/.17);return {rotation:1.4*(1-t),reach:5*(1-t)}
+ if(time<.26)return {rotation:-.8*smooth(time/.26),reach:-3*smooth(time/.26)}
+ if(time<.36){const t=(time-.26)/.10;return {rotation:-.8+2.2*(1-(1-t)**3),reach:-3+8*Math.sin(t*Math.PI/2)}}
+ const t=smooth((time-.36)/.02);return {rotation:1.4*(1-t),reach:5*(1-t)}
 }
 canvas.addEventListener('pointerdown',event=>{
  if(event.button!==0||document.hidden||isPaused())return
@@ -145,10 +145,10 @@ function drawWoodenSword(){
  }
 }
 function drawSlash(hand=1){
- const silver=shop.weapon==='longSilver',trailEnd=silver?.38:.33
- if(!attack.active||attack.time<.09||attack.time>trailEnd)return
- const end=Math.min(.21,attack.time),start=Math.max(.09,end-(silver?.12:.095))
- const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.21))
+ const silver=shop.weapon==='longSilver'||shop.weapon==='forgedSilver',trailEnd=.38
+ if(!attack.active||attack.time<.26||attack.time>trailEnd)return
+ const end=Math.min(.36,attack.time),start=Math.max(.26,end-(silver?.12:.095))
+ const fade=Math.min(1,(trailEnd-attack.time)/(trailEnd-.36))
  const stone=shop.weapon!=='wood',color=(shop.weapon==='copper'||shop.weapon==='longCopper')?'223,146,91':shop.weapon==='atomic'?'124,255,40':stone?'200,207,215':'202,153,84'
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
@@ -227,7 +227,7 @@ function drawHitboxes(){
  if(death.remaining<=0){
   const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation,base=12+pose.reach
   ctx.translate(player.x,player.y);ctx.rotate(angle)
-  const active=attack.active&&attack.time>=.09&&attack.time<=.21
+  const active=attack.active&&attack.time>=.36&&attack.time<.38
   ctx.strokeStyle=active?'#fff19b':'#87d6ff';ctx.fillStyle=active?'#fff19b30':'#87d6ff18'
   ctx.beginPath();ctx.roundRect(base+9-4,9,weaponReach()-9+8,8,4);ctx.fill();ctx.stroke()
   if(shop.weapon==='atomic'){
@@ -240,9 +240,9 @@ function drawHitboxes(){
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function updateCombat(npc,dt,previousAngle,attackDt=dt){
  npc.flash=Math.max(0,npc.flash-dt)
- if(!attack.active||attack.targets?.has(npc)||npc.hp<=0||attack.time<.09||attack.time-attackDt>.21)return
+ if(!attack.active||attack.targets?.has(npc)||npc.hp<=0||attack.time<.36||attack.time-attackDt>=.36)return
  // Sweep the blade through the frame, including any player-controlled turn.
- const from=Math.max(.09,attack.time-attackDt),to=Math.min(.21,attack.time),angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
+ const from=.26,to=.36,angleDelta=Math.atan2(Math.sin(player.angle-previousAngle),Math.cos(player.angle-previousAngle))
  for(let i=0;i<=12;i++){
   const fraction=i/12,t=from+(to-from)*fraction,pose=swordPose(t),angle=previousAngle+angleDelta*fraction+pose.rotation,c=Math.cos(angle),s=Math.sin(angle)
   const base=12+pose.reach
@@ -265,7 +265,7 @@ function frame(now){
  if(!document.hidden&&login.entered&&!shop.opened&&!tester?.opened)updateDeath(dt)
  const previousAngle=player.angle
  if(!document.hidden&&!isPaused()){
-  if(attack.active){attack.time+=dt*shop.attackRate;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
+  if(attack.active){attack.time=Math.min(attack.duration,attack.time+dt*shop.attackRate)}
   let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
   let y=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))
   const length=Math.hypot(x,y)
@@ -282,6 +282,7 @@ function frame(now){
   for(let i=npcs.length-1;i>=0;i--)if(npcs[i].hp<=0)npcs.splice(i,1)
   if(npcs.some(n=>Math.hypot(n.x-player.x,n.y-player.y)<=n.radius+player.radius+3))hurtPlayer()
   updateHitEffects(dt);coinDrops.update(dt,player);snowflakeDrops.update(dt,player);snowAura.update(dt)}
+ if(attack.active&&attack.time>=attack.duration){attack.active=false;attack.time=0}
  drawFloor()
  drawCorpses()
  coinDrops.draw(ctx)
