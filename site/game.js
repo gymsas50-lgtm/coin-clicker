@@ -39,7 +39,7 @@ function resetArena(){death.remaining=0;death.sword=null;player.hp=player.maxHp;
 function die(){
  if(death.remaining>0)return
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation
- death.remaining=3;death.sword={x:player.x+Math.cos(angle)*(12+pose.reach)-Math.sin(angle)*13,y:player.y+Math.sin(angle)*(12+pose.reach)+Math.cos(angle)*13,angle,vx:Math.cos(angle)*95,vy:Math.sin(angle)*95,z:13,vz:65,bounces:0,landed:false,spin:5,weapon:shop.weapon}
+ death.remaining=3;death.sword={x:player.x+Math.cos(angle)*(12+pose.reach)-Math.sin(angle)*13,y:player.y+Math.sin(angle)*(12+pose.reach)+Math.cos(angle)*13,angle,vx:Math.cos(angle)*95,vy:Math.sin(angle)*95,z:13,vz:65,bounces:0,landed:false,spin:5,weapon:shop.weapon,twin:shop.weapon==='atomic'}
  npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();keys.clear();attack.active=false;attack.held=false
 }
 function hurtPlayer(){if(death.remaining>0||player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)die()}
@@ -61,6 +61,7 @@ function drawDeathSword(){
  const sword=death.sword
  ctx.save();ctx.translate(sword.x,sword.y+3);ctx.rotate(sword.angle);ctx.globalAlpha=.19/(1+sword.z*.035);ctx.fillStyle='#171717';ctx.beginPath();ctx.ellipse(17,0,28,4,0,0,Math.PI*2);ctx.fill();ctx.restore()
  ctx.save();ctx.translate(sword.x,sword.y-sword.z);ctx.rotate(sword.angle);drawSword(ctx,sword.weapon);ctx.restore()
+ if(sword.twin){ctx.save();ctx.translate(sword.x-28,sword.y-sword.z-26);ctx.rotate(-sword.angle);drawSword(ctx,sword.weapon);ctx.restore()}
 }
 
 refreshHealth()
@@ -130,14 +131,15 @@ function updateNpc(npc,dt){
 }
 function drawWoodenSword(){
  const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0}
- ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation);ctx.translate(12+pose.reach,13)
- drawSword(ctx,shop.weapon)
- // Small matching hand grips the hilt.
- ctx.beginPath();ctx.arc(-1,0,4.5,0,Math.PI*2);ctx.fillStyle='#383838';ctx.fill()
- if(shop.snowAura)snowAura.draw(ctx,shop.bladeTip)
- ctx.restore()
+ for(const hand of shop.weapon==='atomic'?[1,-1]:[1]){
+  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle+pose.rotation*hand);ctx.translate(12+pose.reach,13*hand)
+  drawSword(ctx,shop.weapon)
+  ctx.beginPath();ctx.arc(-1,0,4.5,0,Math.PI*2);ctx.fillStyle='#383838';ctx.fill()
+  if(shop.snowAura)snowAura.draw(ctx,shop.bladeTip)
+  ctx.restore()
+ }
 }
-function drawSlash(){
+function drawSlash(hand=1){
  if(!attack.active||attack.time<.09||attack.time>.33)return
  const end=Math.min(.21,attack.time),start=Math.max(.09,end-.095)
  const fade=Math.min(1,(.33-attack.time)/.12)
@@ -145,9 +147,9 @@ function drawSlash(){
  // Sweep the complete blade segment, from the guard to the actual weapon tip.
  // Both ends follow the same pose and lateral offset as the rendered sword.
  function point(time,tip){
-  const pose=swordPose(time),angle=player.angle+pose.rotation
+  const pose=swordPose(time),angle=player.angle+pose.rotation*hand
   const x=12+pose.reach+(tip?shop.bladeTip:9)
-  return {x:Math.cos(angle)*x-Math.sin(angle)*13,y:Math.sin(angle)*x+Math.cos(angle)*13}
+  return {x:Math.cos(angle)*x-Math.sin(angle)*13*hand,y:Math.sin(angle)*x+Math.cos(angle)*13*hand}
  }
  ctx.save();ctx.translate(player.x,player.y)
  const steps=24
@@ -222,7 +224,10 @@ function drawHitboxes(){
   const active=attack.active&&attack.time>=.09&&attack.time<=.21
   ctx.strokeStyle=active?'#fff19b':'#87d6ff';ctx.fillStyle=active?'#fff19b30':'#87d6ff18'
   ctx.beginPath();ctx.roundRect(base+9-4,9,weaponReach()-9+8,8,4);ctx.fill();ctx.stroke()
-  if(shop.weapon==='atomic'){ctx.beginPath();ctx.roundRect(base+34,-9,30,44,4);ctx.fill();ctx.stroke()}
+  if(shop.weapon==='atomic'){
+   ctx.beginPath();ctx.roundRect(base+34,-9,30,44,4);ctx.fill();ctx.stroke()
+   ctx.rotate(-2*pose.rotation);ctx.beginPath();ctx.roundRect(base+34,-35,30,44,4);ctx.fill();ctx.stroke()
+  }
  }
  ctx.restore()
 }
@@ -238,7 +243,12 @@ function updateCombat(npc,dt,previousAngle,attackDt=dt){
   const ax=player.x+c*(base+9)-s*13,ay=player.y+s*(base+9)+c*13
   const bx=player.x+c*(base+weaponReach())-s*13,by=player.y+s*(base+weaponReach())+c*13
   const headX=player.x+c*(base+49)-s*13,headY=player.y+s*(base+49)+c*13
-  const hammerHit=shop.weapon==='atomic'&&segmentDistance(npc.x,npc.y,headX+s*17,headY-c*17,headX-s*17,headY+c*17)<=npc.radius+15
+  let hammerHit=shop.weapon==='atomic'&&segmentDistance(npc.x,npc.y,headX+s*17,headY-c*17,headX-s*17,headY+c*17)<=npc.radius+15
+  if(shop.weapon==='atomic'){
+   const leftAngle=previousAngle+angleDelta*fraction-pose.rotation,lc=Math.cos(leftAngle),ls=Math.sin(leftAngle)
+   const hx=player.x+lc*(base+49)+ls*13,hy=player.y+ls*(base+49)-lc*13
+   hammerHit=hammerHit||segmentDistance(npc.x,npc.y,hx+ls*17,hy-lc*17,hx-ls*17,hy+lc*17)<=npc.radius+15
+  }
   if(hammerHit||segmentDistance(npc.x,npc.y,ax,ay,bx,by)<=npc.radius+4){const damage=Math.min(npc.hp,shop.damage);npc.hp=Math.max(0,npc.hp-damage);npc.flash=.10;emitHit(npc,damage);if(npc.hp===0){const coinBonus=xp.level-1;gainXp(1+Math.floor(Math.random()*2));npc.respawnTimer=1.2;corpses.push({x:npc.x,y:npc.y,radius:npc.radius});coinDrops.drop(npc.x,npc.y,coinBonus);snowflakeDrops.drop(npc.x,npc.y)};attack.targets.add(npc);break}
  }
 }
@@ -272,6 +282,7 @@ function frame(now){
  snowflakeDrops.draw(ctx)
  for(const npc of npcs)drawNpc(npc)
  drawSlash()
+ if(shop.weapon==='atomic')drawSlash(-1)
  ctx.save();if(death.remaining>0)ctx.globalAlpha=.25
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=player.invulnerable>0&&Math.floor(player.invulnerable*12)%2?'#a96b6b':'#252525';ctx.fill()
  ctx.restore()
