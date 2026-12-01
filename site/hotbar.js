@@ -3,13 +3,19 @@ export const flashlightEnabled=(slot,phase)=>slot===0&&(phase==='morning'||phase
 export function createHotbar(scene,renderer){
  const bar=document.createElement('nav');bar.id='hotbar';bar.setAttribute('aria-label','Quick slots')
  const icon=`<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-35 24 24)"><path d="M18 19h12v21H18z" fill="#737f87" stroke="#d3dce1" stroke-width="1.5"/><path d="M14 10h20l-4 10H18z" fill="#aebbc5"/><ellipse cx="24" cy="10" rx="10" ry="4" fill="#e2edf3"/><ellipse cx="24" cy="10" rx="7" ry="2.4" fill="#a5c8db"/><path d="M21 24h6v5h-6z" fill="#28343d"/></g></svg>`
- let selected=0
+ let selected=0,battery=100,saveTimer=0,lastPercent=-1
+ try{const saved=localStorage.getItem('flashlight-battery');if(saved!==null&&Number.isFinite(Number(saved)))battery=Math.max(0,Math.min(100,Number(saved)))}catch{}
+ const saveBattery=()=>{try{localStorage.setItem('flashlight-battery',String(battery))}catch{}}
+ addEventListener('pagehide',saveBattery)
  const slots=[]
  for(let i=0;i<7;i++){
   const button=document.createElement('button');button.type='button';button.className='slot';button.setAttribute('aria-label',i===0?'Flashlight, fixed slot':'Empty slot '+(i+1));button.title=i===0?'Flashlight · Cannot be dropped':'Empty'
   button.innerHTML=`<span class="slot-key">${i+1}</span>${i===0?icon+'<span class="slot-lock">◆</span>':''}`
   button.onclick=()=>{select(i);button.blur()};button.draggable=false;bar.append(button);slots.push(button)
  }
+ const batteryUI=document.createElement('div');batteryUI.id='flashlight-battery';batteryUI.setAttribute('role','meter');batteryUI.setAttribute('aria-label','Flashlight battery');batteryUI.setAttribute('aria-valuemin','0');batteryUI.setAttribute('aria-valuemax','100');batteryUI.innerHTML='<span class="battery-shell"><span class="battery-fill"></span></span><span class="battery-percent"></span>'
+ bar.append(batteryUI)
+ const batteryFill=batteryUI.querySelector('.battery-fill'),batteryText=batteryUI.querySelector('.battery-percent')
  document.body.append(bar)
  function select(slot){selected=slot;slots.forEach((b,i)=>{b.classList.toggle('selected',i===selected);b.setAttribute('aria-pressed',String(i===selected))})}
  select(0)
@@ -39,7 +45,11 @@ export function createHotbar(scene,renderer){
  const orientation=new THREE.Quaternion(),lag=new THREE.Quaternion(),direction=new THREE.Vector3(),position=new THREE.Vector3(),offset=new THREE.Vector3(.29,-.21,-.43),gripPoint=new THREE.Vector3(0,-1.02,0)
  let initialized=false,wasHeld=false
  return {update(dt,phase,camera,player,eye,yaw,pitch,showModel,grip){
-  const held=selected===0,lit=flashlightEnabled(selected,phase)
+  const held=selected===0,wantsLight=flashlightEnabled(selected,phase)
+  if(wantsLight&&!document.hidden)battery=Math.max(0,battery-Math.max(0,Math.min(dt,.1))*100/1200)
+  const lit=wantsLight&&battery>0,percent=battery>0?Math.ceil(battery):0
+  if(percent!==lastPercent){lastPercent=percent;batteryFill.style.width=battery+'%';batteryText.textContent=percent+'%';batteryUI.setAttribute('aria-valuenow',String(percent));batteryUI.title=percent?'Flashlight battery':'Battery empty'}
+  saveTimer+=dt;if(saveTimer>=5){saveTimer=0;saveBattery()}
   slots[0].classList.toggle('lit',lit)
   light.intensity=lit?48:0
   orientation.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'))
