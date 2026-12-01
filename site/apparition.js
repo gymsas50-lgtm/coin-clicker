@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js'
 import {createAvatar} from './avatar.js'
 import {chunkHeight,isEmptyChunk} from './terrain.js'
-export const APPARITION_INTERVAL=30,APPARITION_CHANCE=.25,APPARITION_DISTANCE=48
+export const APPARITION_INTERVAL=5,APPARITION_CHANCE=.25,APPARITION_DISTANCE=48
 // Require clear sight to the entire silhouette, not just its centre.
 export function hasClearAvatarView(camera,x,y,z,obstacles){
  const ray=new THREE.Raycaster(),target=new THREE.Vector3(),direction=new THREE.Vector3(),side=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0)
