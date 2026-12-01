@@ -66,10 +66,10 @@ function boothBox(x,...args){return box(-x,...args)}
 boothBox(7.4,0,-4.5,4.2,.10,5.2,0x777777)
 // Windowed front and rear walls; openings are real geometry, not textures.
 for(const z of [-7,-2]){
- box(7.4,.1,z,4.1,.95,.14,0x747474)
- box(7.4,2.18,z,4.1,.62,.14,0x747474)
+ boothBox(7.4,.1,z,4.1,.95,.14,0x747474)
+ boothBox(7.4,2.18,z,4.1,.62,.14,0x747474)
  for(const x of [5.4,7.4,9.4])boothBox(x,1.05,z,.10,1.13,.14,0x929292)
- box(7.4,1.02,z,4.25,.07,.28,0x909090)
+ boothBox(7.4,1.02,z,4.25,.07,.28,0x909090)
 }
 boothBox(9.4,.1,-4.5,.14,2.7,5,0x6c6c6c)
 // Road-facing wall with an open doorway, no invisible collision across the entrance.
