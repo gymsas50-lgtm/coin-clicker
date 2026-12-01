@@ -10,6 +10,7 @@ const stoneFloor=createStoneFloor()
 const snowAura=createSnowAura()
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d')
 const player={x:0,y:0,radius:17,speed:260,angle:-Math.PI/2,hp:5,maxHp:5,invulnerable:0},keys=new Set()
+const death={remaining:0,sword:null}
 const npcs=[]
 const randomSpawnDelay=()=>3+Math.random()*3
 let spawnTimer=randomSpawnDelay()
@@ -34,16 +35,35 @@ function gainXp(amount){
 }
 const health=document.createElement('div');health.id='player-health';document.querySelector('#game-hud').append(health)
 function refreshHealth(){health.textContent='♥ '+player.hp+'/'+player.maxHp;health.setAttribute('aria-label','Health '+player.hp+' of '+player.maxHp)}
-function resetArena(){player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=randomSpawnDelay();keys.clear();attack.active=false;attack.held=false;refreshHealth()}
-function hurtPlayer(){if(player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)resetArena()}
+function resetArena(){death.remaining=0;death.sword=null;player.hp=player.maxHp;player.invulnerable=1.5;player.x=width/2;player.y=height/2;keepInside();npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();spawnTimer=randomSpawnDelay();keys.clear();attack.active=false;attack.held=false;refreshHealth()}
+function die(){
+ if(death.remaining>0)return
+ const pose=attack.active?swordPose(attack.time):{rotation:0,reach:0},angle=player.angle+pose.rotation
+ death.remaining=3;death.sword={x:player.x+Math.cos(angle)*(12+pose.reach)-Math.sin(angle)*13,y:player.y+Math.sin(angle)*(12+pose.reach)+Math.cos(angle)*13,angle,vx:Math.cos(angle)*155,vy:Math.sin(angle)*155-110,spin:5,weapon:shop.weapon}
+ npcs.length=0;corpses.length=0;hitParticles.length=0;damageLabels.length=0;impactRings.length=0;coinDrops.clear();snowflakeDrops.clear();keys.clear();attack.active=false;attack.held=false
+}
+function hurtPlayer(){if(death.remaining>0||player.invulnerable>0)return;player.hp=Math.max(0,player.hp-1);player.invulnerable=.85;refreshHealth();if(player.hp===0)die()}
+function updateDeath(dt){
+ if(death.remaining<=0)return
+ death.remaining=Math.max(0,death.remaining-dt)
+ const sword=death.sword
+ if(sword){sword.x+=sword.vx*dt;sword.y+=sword.vy*dt;sword.vy+=90*dt;sword.vx*=Math.exp(-dt*.8);sword.angle+=sword.spin*dt}
+ if(death.remaining===0)resetArena()
+}
+function drawDeathSword(){
+ if(!death.sword)return
+ const sword=death.sword
+ ctx.save();ctx.globalAlpha=Math.min(1,death.remaining);ctx.translate(sword.x,sword.y);ctx.rotate(sword.angle);drawSword(ctx,sword.weapon);ctx.restore()
+}
+
 refreshHealth()
 document.querySelector('#game-hud').hidden=true
 const login=createLogin(nickname=>{
  document.querySelector('#game-hud').hidden=false
  keys.clear();attack.active=false;attack.held=false
- if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena})
+ if(nickname==='acedia')tester=createTester(amount=>shop.addCoins(amount),amount=>shop.addSnowflakes(amount),opened=>{keys.clear();attack.active=false;attack.held=false;if(opened)shop.close()},()=>({coins:shop.coins,snowflakes:shop.snowflakes,xp:xp.total}),amount=>gainXp(amount),{heal(){if(death.remaining>0)return;player.hp=player.maxHp;refreshHealth()},damage(){player.invulnerable=0;hurtPlayer()},reset:resetArena})
 })
-function isPaused(){return !login.entered||shop.opened||Boolean(tester?.opened)}
+function isPaused(){return death.remaining>0||!login.entered||shop.opened||Boolean(tester?.opened)}
 const coinDrops=createCoins(amount=>shop.addCoins(amount))
 const snowflakeDrops=createCoins(amount=>shop.addSnowflakes(amount),{kind:'snowflake',min:0,max:3})
 function startAttack(){attack.active=true;attack.time=0;attack.angle=player.angle;attack.hit=false;attack.targets=new Set()}
@@ -200,6 +220,7 @@ function drawFloor(){stoneFloor.draw(ctx,width,height)}
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(Math.max(0,(now-last)/1000),.05);last=now
+ if(!document.hidden&&login.entered&&!shop.opened&&!tester?.opened)updateDeath(dt)
  const previousAngle=player.angle
  if(!document.hidden&&!isPaused()){
   if(attack.active){attack.time+=dt*shop.attackRate;if(attack.time>=attack.duration){attack.active=false;attack.time=0}}
@@ -225,8 +246,10 @@ function frame(now){
  snowflakeDrops.draw(ctx)
  for(const npc of npcs)drawNpc(npc)
  drawSlash()
+ ctx.save();if(death.remaining>0)ctx.globalAlpha=.25
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=player.invulnerable>0&&Math.floor(player.invulnerable*12)%2?'#a96b6b':'#252525';ctx.fill()
- drawWoodenSword()
+ ctx.restore()
+ if(death.remaining>0)drawDeathSword();else drawWoodenSword()
  drawHitEffects()
 }
 resize();requestAnimationFrame(frame)
