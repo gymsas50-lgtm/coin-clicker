@@ -1,0 +1,11 @@
+LAN multiplayer
+===============
+1. Run SERVER.bat on the host Windows PC. Keep its window open.
+2. The host plays at http://localhost:8080/ .
+3. Other players on the same network open the LAN URL printed in the server window, for example http://192.168.1.10:8080/ . Do not use localhost on other PCs.
+4. Allow the server through Windows Firewall for PRIVATE networks if Windows asks. Do not disable the firewall. Guest Wi-Fi / client isolation may prevent connections.
+5. Every browser session is a separate player. Avatars are named Gardener N, with distinct outfit colours. The LAN indicator shows connection state and player count.
+6. Only avatar poses are synchronized. Plants, harvesting, drops, money and inventory remain local. Other players cannot see or collect your plants/drops through multiplayer. Existing local saves remain unchanged.
+7. Surface and diving avatars are separated. Closing a page removes its avatar; crashed clients expire after 30 seconds.
+8. This is LAN presence multiplayer, not an Internet hosting service or an authoritative anti-cheat economy. Limit: 24 connected players.
+9. Server changes require SERVER.bat to restart. Its existing updater downloads server.next.ps1 and restarts automatically; if it does not, restart SERVER.bat manually.

@@ -55,11 +55,14 @@ try { $listener.Start() } catch {
     Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
-Write-Host 'Single-player mode. Click the game to capture the mouse.'
+Write-Host 'LAN multiplayer enabled. Plants and drops are private per player.'
 Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { Write-Host ("LAN URL: http://" + $_.IPAddress + ":$port/") }
 Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
 if ($env:SITE_STARTED -ne '1') { Start-Process "http://localhost:$port/" }
 $nextUpdate = [DateTime]::MinValue
+$players = @{}
+$palette = @('#759ccc','#cf8a87','#a29bd0','#80b49c','#d6b164','#b79c81')
+$nextPlayer = 0
 $pending = $listener.GetContextAsync()
 try {
     while ($listener.IsListening) {
@@ -70,7 +73,46 @@ try {
                 $route = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
                 $context.Response.Headers['Cache-Control'] = 'no-store'
                 $context.Response.Headers['X-Content-Type-Options'] = 'nosniff'
-                if ($route -eq '/__version') {
+                if ($route -eq '/__multiplayer' -or $route -eq '/__multiplayer/leave') {
+                    $context.Response.ContentType = 'application/json; charset=utf-8'
+                    try {
+                        if ($context.Request.HttpMethod -ne 'POST') { throw 'POST required' }
+                        if ($context.Request.ContentLength64 -lt 1 -or $context.Request.ContentLength64 -gt 2048) { throw 'Invalid request size' }
+                        # Disallow browser requests from other sites while allowing LAN host names.
+                        $origin = $context.Request.Headers['Origin']
+                        if ($origin -and ([Uri]$origin).Authority -ne $context.Request.Url.Authority) { throw 'Invalid origin' }
+                        $reader = New-Object IO.StreamReader($context.Request.InputStream, [Text.Encoding]::UTF8)
+                        $data = ($reader.ReadToEnd() | ConvertFrom-Json)
+                        $now = [DateTime]::UtcNow
+                        foreach ($key in @($players.Keys)) { if (($now - $players[$key].seen).TotalSeconds -gt 30) { $players.Remove($key) } }
+                        $token = [string]$data.token
+                        if ($route -eq '/__multiplayer/leave') {
+                            if ($players.ContainsKey($token)) { $players.Remove($token) }
+                            $body = [Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+                        } else {
+                            foreach ($field in @('x','y','z','yaw')) {
+                                if ($null -eq $data.$field) { throw 'Missing position' }
+                                $n = [double]$data.$field
+                                if ([double]::IsNaN($n) -or [double]::IsInfinity($n) -or [Math]::Abs($n) -gt 100000) { throw 'Invalid position' }
+                            }
+                            if ($data.world -ne 'surface' -and $data.world -ne 'diving') { throw 'Invalid world' }
+                            if (!$token -or !$players.ContainsKey($token)) {
+                                if ($players.Count -ge 24) { throw 'Server is full' }
+                                $token = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+                                $script:nextPlayer++
+                                $players[$token] = @{ id = [Guid]::NewGuid().ToString('N'); name = ('Gardener ' + $nextPlayer); color = $palette[($nextPlayer-1) % $palette.Count]; seen = $now }
+                            }
+                            $p = $players[$token]
+                            $p.x=[double]$data.x; $p.y=[double]$data.y; $p.z=[double]$data.z; $p.yaw=[double]$data.yaw; $p.world=[string]$data.world; $p.seen=$now
+                            $public = @($players.Values | ForEach-Object { @{id=$_.id;name=$_.name;color=$_.color;x=$_.x;y=$_.y;z=$_.z;yaw=$_.yaw;world=$_.world} })
+                            $json = @{ token=$token;id=$p.id;name=$p.name;players=$public } | ConvertTo-Json -Depth 5 -Compress
+                            $body = [Text.Encoding]::UTF8.GetBytes($json)
+                        }
+                    } catch {
+                        $context.Response.StatusCode = 400
+                        $body = [Text.Encoding]::UTF8.GetBytes('{"error":"Invalid multiplayer request or server full"}')
+                    }
+                } elseif ($route -eq '/__version') {
                     $body = [Text.Encoding]::UTF8.GetBytes('{"revision":"' + $revision + '"}')
                     $context.Response.ContentType = 'application/json; charset=utf-8'
                 } else {
