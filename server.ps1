@@ -49,18 +49,73 @@ function Update-Site {
     } catch { Write-Host ('Update skipped: ' + $_.Exception.Message) -ForegroundColor Yellow }
     finally { if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue } }
 }
-$listener = New-Object Net.HttpListener
-# Register literal LAN hosts as well as the wildcard for HTTP.sys routing.
-$lanAddresses = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -ExpandProperty IPAddress -Unique)
-$listener.Prefixes.Add("http://+:$port/")
-$listener.Prefixes.Add("http://localhost:$port/")
-$listener.Prefixes.Add("http://127.0.0.1:$port/")
-foreach ($address in $lanAddresses) { $listener.Prefixes.Add("http://${address}:$port/") }
+# Direct TCP HTTP transport: no HTTP.sys hostname bindings or URL reservations.
+Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Collections.Specialized;
+using System.Threading.Tasks;
+public sealed class LanRequest {
+ public Uri Url; public string HttpMethod; public long ContentLength64;
+ public NameValueCollection Headers = new NameValueCollection(); public Stream InputStream;
+}
+public sealed class LanResponse {
+ readonly TcpClient client;
+ public int StatusCode = 200; public string ContentType = "text/plain; charset=utf-8";
+ public long ContentLength64; public NameValueCollection Headers = new NameValueCollection();
+ public MemoryStream OutputStream = new MemoryStream();
+ public LanResponse(TcpClient c) { client=c; }
+ public void Close() {
+  try {
+   byte[] body=OutputStream.ToArray();
+   var text=new StringBuilder("HTTP/1.1 "+StatusCode+" "+(StatusCode==200?"OK":StatusCode==404?"Not Found":"Bad Request")+"\r\n");
+   text.Append("Content-Type: "+ContentType+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\n");
+   foreach(string key in Headers.AllKeys) text.Append(key+": "+Headers[key]+"\r\n");
+   text.Append("\r\n"); byte[] head=Encoding.ASCII.GetBytes(text.ToString());
+   var stream=client.GetStream();stream.Write(head,0,head.Length);stream.Write(body,0,body.Length);
+  } catch(IOException) {} catch(SocketException) {} finally {client.Close();OutputStream.Dispose();}
+ }
+}
+public sealed class LanContext { public LanRequest Request; public LanResponse Response; }
+public sealed class LanListener {
+ readonly TcpListener listener; public bool IsListening {get;private set;}
+ public LanListener(int port){listener=new TcpListener(IPAddress.Any,port);}
+ public void Start(){listener.Start(64);IsListening=true;}
+ public void Stop(){IsListening=false;listener.Stop();} public void Close(){Stop();}
+ public async Task<LanContext> GetContextAsync(){
+  while(IsListening){
+   TcpClient client=await listener.AcceptTcpClientAsync().ConfigureAwait(false);
+   try {
+    client.ReceiveTimeout=4000;client.SendTimeout=4000;
+    var stream=client.GetStream();var bytes=new MemoryStream();int state=0;
+    while(state<4){int b=stream.ReadByte();if(b<0||bytes.Length>=16384)throw new IOException("Invalid headers");bytes.WriteByte((byte)b);state=(state==0&&b==13)?1:(state==1&&b==10)?2:(state==2&&b==13)?3:(state==3&&b==10)?4:(b==13?1:0);}
+    string[] lines=Encoding.ASCII.GetString(bytes.ToArray()).Split(new[]{"\r\n"},StringSplitOptions.None);
+    string[] first=lines[0].Split(' ');if(first.Length!=3||!first[1].StartsWith("/")||first[1].StartsWith("//"))throw new IOException("Invalid request");
+    var request=new LanRequest();request.HttpMethod=first[0];
+    for(int i=1;i<lines.Length;i++){int colon=lines[i].IndexOf(':');if(colon>0)request.Headers.Add(lines[i].Substring(0,colon),lines[i].Substring(colon+1).Trim());}
+    string host=request.Headers["Host"];if(String.IsNullOrEmpty(host))throw new IOException("Host required");
+    request.Url=new Uri("http://"+host+first[1]);
+    long length=0;string size=request.Headers["Content-Length"];
+    if(size!=null&&(!Int64.TryParse(size,out length)||length<0||length>2048))throw new IOException("Invalid body length");
+    if(request.Headers["Transfer-Encoding"]!=null)throw new IOException("Unsupported encoding");
+    byte[] body=new byte[(int)length];int offset=0;while(offset<body.Length){int count=stream.Read(body,offset,body.Length-offset);if(count==0)throw new IOException("Incomplete body");offset+=count;}
+    request.ContentLength64=length;request.InputStream=new MemoryStream(body);
+    return new LanContext {Request=request,Response=new LanResponse(client)};
+   } catch {client.Close();}
+  }
+  throw new IOException("Listener stopped");
+ }
+}
+'@
+$listener = New-Object LanListener($port)
 try { $listener.Start() } catch {
     Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
-Write-Host 'LAN server ready (explicit IP bindings enabled).'
+Write-Host 'LAN server ready (direct TCP, no HTTP.sys).'
 Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { Write-Host ("LAN URL: http://" + $_.IPAddress + ":$port/") }
 Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
 if ($env:SITE_STARTED -ne '1') { Start-Process "http://localhost:$port/" }
