@@ -50,12 +50,17 @@ function Update-Site {
     finally { if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue } }
 }
 $listener = New-Object Net.HttpListener
+# Register literal LAN hosts as well as the wildcard for HTTP.sys routing.
+$lanAddresses = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -ExpandProperty IPAddress -Unique)
 $listener.Prefixes.Add("http://+:$port/")
+$listener.Prefixes.Add("http://localhost:$port/")
+$listener.Prefixes.Add("http://127.0.0.1:$port/")
+foreach ($address in $lanAddresses) { $listener.Prefixes.Add("http://${address}:$port/") }
 try { $listener.Start() } catch {
     Write-Host "Cannot listen on localhost:$port. Port may be in use or Windows permissions may block it. $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
-Write-Host 'LAN multiplayer enabled. Plants and drops are private per player.'
+Write-Host 'LAN server ready (explicit IP bindings enabled).'
 Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { Write-Host ("LAN URL: http://" + $_.IPAddress + ":$port/") }
 Write-Host "Site: http://localhost:$port/ | Updates: GitHub/$repo | Close this window to stop."
 if ($env:SITE_STARTED -ne '1') { Start-Process "http://localhost:$port/" }
