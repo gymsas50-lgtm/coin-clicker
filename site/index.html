@@ -13038,8 +13038,13 @@ function box(parent,w,h,d,mat,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxG
 const tank=new THREE.Group();scene.add(tank);const body=new THREE.Group();tank.add(body);
 // Approved plain block model: no decorative parts.
 const treads=[];
-function roundedHullGeometry(w,h,d,r){const g=new THREE.BoxGeometry(w,h,d,10,4,14),positions=g.attributes.position,inner=new THREE.Vector3(w/2-r,h/2-r,d/2-r),v=new THREE.Vector3(),nearest=new THREE.Vector3(),normal=new THREE.Vector3();for(let i=0;i<positions.count;i++){v.fromBufferAttribute(positions,i);nearest.set(THREE.MathUtils.clamp(v.x,-inner.x,inner.x),THREE.MathUtils.clamp(v.y,-inner.y,inner.y),THREE.MathUtils.clamp(v.z,-inner.z,inner.z));normal.subVectors(v,nearest).normalize();v.copy(nearest).addScaledVector(normal,r);positions.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
-const hull= new THREE.Mesh(roundedHullGeometry(2.3,.50,3.6,.065),green);hull.position.y=.825;hull.castShadow=true;hull.receiveShadow=true;body.add(hull);
+function roundedHullGeometry(w,h,d,r){
+// Round only the four plan-view corners; top and bottom remain flat with sharp rims.
+const shape=new THREE.Shape(),x=-w/2,z=-d/2;
+shape.moveTo(x+r,z);shape.lineTo(x+w-r,z);shape.quadraticCurveTo(x+w,z,x+w,z+r);shape.lineTo(x+w,z+d-r);shape.quadraticCurveTo(x+w,z+d,x+w-r,z+d);shape.lineTo(x+r,z+d);shape.quadraticCurveTo(x,z+d,x,z+d-r);shape.lineTo(x,z+r);shape.quadraticCurveTo(x,z,x+r,z);
+const g=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false,curveSegments:10});g.rotateX(-Math.PI/2);g.translate(0,-h/2,0);return g;
+}
+const hull= new THREE.Mesh(roundedHullGeometry(2.3,.50,3.6,.20),green);hull.position.y=.825;hull.castShadow=true;hull.receiveShadow=true;body.add(hull);
 // Plain capsule-shaped tracks, with rounded front and rear ends.
 const trackShape=new THREE.Shape();trackShape.moveTo(-1.55,.4);trackShape.lineTo(1.55,.4);trackShape.absarc(1.55,0,.4,Math.PI/2,-Math.PI/2,true);trackShape.lineTo(-1.55,-.4);trackShape.absarc(-1.55,0,.4,-Math.PI/2,Math.PI/2,true);trackShape.closePath();
 const trackGeometry=new THREE.ExtrudeGeometry(trackShape,{depth:.44,bevelEnabled:false,curveSegments:20});trackGeometry.rotateY(-Math.PI/2);trackGeometry.translate(.22,.4,0);
