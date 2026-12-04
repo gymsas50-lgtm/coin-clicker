@@ -13077,7 +13077,7 @@ const outlineMaterial=new THREE.ShaderMaterial({transparent:true,depthTest:false
 outlineScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),outlineMaterial));
 function renderTankScene(){renderer.render(scene,camera);if(!targetOutlined||!npcAlive)return;
  renderer.getDrawingBufferSize(maskSize);if(targetMask.width!==maskSize.x||targetMask.height!==maskSize.y){targetMask.setSize(maskSize.x,maskSize.y);outlineMaterial.uniforms.pixel.value.set(1/maskSize.x,1/maskSize.y)}
- const saved=[];scene.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints){saved.push([o,o.visible]);let p=o,inside=false;while(p){if(p===npc){inside=true;break}p=p.parent}if(!inside)o.visible=false}});
+ const saved=[];scene.traverse(o=>{if(o.isMesh||o.isLine||o.isPoints||o.isSprite){saved.push([o,o.visible]);let p=o,inside=false;while(p){if(p===npc){inside=true;break}p=p.parent}if(!inside)o.visible=false}});
  const background=scene.background,fog=scene.fog,override=scene.overrideMaterial,shadows=renderer.shadowMap.enabled;scene.background=new THREE.Color(0);scene.fog=null;scene.overrideMaterial=maskMaterial;renderer.shadowMap.enabled=false;
  renderer.setRenderTarget(targetMask);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);
  scene.background=background;scene.fog=fog;scene.overrideMaterial=override;renderer.shadowMap.enabled=shadows;for(const [o,visible]of saved)o.visible=visible;
