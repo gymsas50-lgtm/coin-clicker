@@ -13243,8 +13243,8 @@ const turretInput=started&&playerAlive&&!respawnFlight?Number(keys.has('KeyZ'))-
 const precision=keys.has('ShiftLeft')||keys.has('ShiftRight');
 const desiredTurretVelocity=turretInput*1.25*(precision?.28:1);
 const turretResponse=turretInput?7:11,previousTurretVelocity=turretVelocity;
-turretVelocity=THREE.MathUtils.damp(turretVelocity,desiredTurretVelocity,turretResponse,dt);
-if(started&&playerAlive&&!respawnFlight)turret.rotation.y+=(previousTurretVelocity+turretVelocity)*.5*dt;else turretVelocity=0;
+if(!turretInput){turretVelocity=0}else{turretVelocity=THREE.MathUtils.damp(turretVelocity,desiredTurretVelocity,turretResponse,dt)}
+if(started&&playerAlive&&!respawnFlight&&turretInput)turret.rotation.y+=(previousTurretVelocity+turretVelocity)*.5*dt;else turretVelocity=0;
 // Critically damped camera heading; smooth translation and view share one anchor.
 const desiredAngle=yaw+turret.rotation.y+orbit;
 const angleDelta=Math.atan2(Math.sin(desiredAngle-cameraYaw),Math.cos(desiredAngle-cameraYaw));
