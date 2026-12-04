@@ -25,13 +25,27 @@ const overlay=document.createElement('div');overlay.style.cssText='position:fixe
 overlay.addEventListener('click',()=>{started=true;overlay.style.display='none';renderer.domElement.focus()});renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';
 addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyZ','KeyX'].includes(e.code)){e.preventDefault();keys.add(e.code)}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();drag=false});document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear()});addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerdown',e=>{if(e.button===2)drag=true});addEventListener('pointerup',()=>drag=false);
 const mouse=new THREE.Vector2(),ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.7),point=new THREE.Vector3();let aim=false;addEventListener('pointermove',e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);aim=true;if(drag){orbit-=e.movementX*.005;pitch=THREE.MathUtils.clamp(pitch+e.movementY*.004,.18,1.12)}});addEventListener('wheel',e=>{zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.008,6,20)},{passive:true});
+// Ballistic preview: a level barrel does not intersect flat ground without gravity.
+const aimLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf7efd0,transparent:true,opacity:.45}));scene.add(aimLine);
+const hitMarker=new THREE.Group();scene.add(hitMarker);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.38,.46,48),new THREE.MeshBasicMaterial({color:0xffd36b,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;hitMarker.add(ring);
+for(const axis of [0,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.13,1.25),new THREE.MeshBasicMaterial({color:0xffd36b,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=axis*Math.PI/2;hitMarker.add(m)}
+const directionMark=document.createElement('div');directionMark.style.cssText='position:fixed;width:16px;height:16px;border:2px solid #f4f8ed;border-radius:50%;box-shadow:0 0 3px #17211c;transform:translate(-50%,-50%);pointer-events:none;display:none';document.body.append(directionMark);
+const muzzleWorld=new THREE.Vector3(),barrelDirection=new THREE.Vector3(),lookPoint=new THREE.Vector3(),projected=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
+function updateAim(){tank.updateMatrixWorld(true);gun.getWorldQuaternion(worldRotation);barrelDirection.set(0,0,-1).applyQuaternion(worldRotation).normalize();muzzleWorld.set(0,0,-3.04);gun.localToWorld(muzzleWorld);
+ const velocity=30,gravity=9.81,vy=barrelDirection.y*velocity,flight=(vy+Math.sqrt(vy*vy+2*gravity*Math.max(0,muzzleWorld.y)))/gravity;
+ hitMarker.position.set(muzzleWorld.x+barrelDirection.x*velocity*flight,.035,muzzleWorld.z+barrelDirection.z*velocity*flight);hitMarker.visible=started;
+ const points=[];for(let i=0;i<=48;i++){const t=flight*i/48;points.push(new THREE.Vector3(muzzleWorld.x+barrelDirection.x*velocity*t,muzzleWorld.y+vy*t-.5*gravity*t*t,muzzleWorld.z+barrelDirection.z*velocity*t))}
+ aimLine.geometry.dispose();aimLine.geometry=new THREE.BufferGeometry().setFromPoints(points);aimLine.visible=started;
+ lookPoint.copy(muzzleWorld).addScaledVector(barrelDirection,60);projected.copy(lookPoint).project(camera);directionMark.style.display=started&&projected.z<1&&projected.z>-1?'block':'none';directionMark.style.left=((projected.x+1)*innerWidth/2)+'px';directionMark.style.top=((-projected.y+1)*innerHeight/2)+'px';
+}
 const clock=new THREE.Clock(),target=new THREE.Vector3(),camPos=new THREE.Vector3();camera.position.set(0,7,10);let treadTravel=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.04);const throttle=started?(Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))):0;const turn=started?(Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'))):0;speed=THREE.MathUtils.damp(speed,throttle*(throttle<0?5:9),throttle?2.3:4,dt);yaw+=turn*1.45*dt;tank.rotation.y=yaw;tank.position.x=THREE.MathUtils.clamp(tank.position.x-Math.sin(yaw)*speed*dt,-106,106);tank.position.z=THREE.MathUtils.clamp(tank.position.z-Math.cos(yaw)*speed*dt,-106,106);body.rotation.set(0,0,0);
 for(const {link,side,start}of treads){link.position.z=-2.12+((start+2.12+(treadTravel+side*yaw*1.5))%4.29+4.29)%4.29}treadTravel+=speed*dt;
 if(started){const turretTurn=Number(keys.has('KeyZ'))-Number(keys.has('KeyX'));turret.rotation.y+=turretTurn*1.35*dt}
-target.copy(tank.position);target.y=1.3;const angle=yaw+turret.rotation.y+orbit;camPos.set(target.x+Math.sin(angle)*Math.cos(pitch)*zoom,target.y+Math.sin(pitch)*zoom+1,target.z+Math.cos(angle)*Math.cos(pitch)*zoom);camera.position.copy(camPos);camera.lookAt(target);
+target.copy(tank.position);target.y=1.3;const angle=yaw+turret.rotation.y+orbit;camPos.set(target.x+Math.sin(angle)*Math.cos(pitch)*zoom,target.y+Math.sin(pitch)*zoom+1,target.z+Math.cos(angle)*Math.cos(pitch)*zoom);camera.position.lerp(camPos,1-Math.exp(-dt*6));camera.lookAt(target);
 
 
-sun.position.set(tank.position.x-25,45,tank.position.z+20);sun.target.position.copy(tank.position);renderer.render(scene,camera)});
+sun.position.set(tank.position.x-25,45,tank.position.z+20);sun.target.position.copy(tank.position);camera.updateMatrixWorld();updateAim();renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
