@@ -13037,9 +13037,14 @@ const green=new THREE.MeshStandardMaterial({color:'#668957',metalness:.45,roughn
 function box(parent,w,h,d,mat,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const tank=new THREE.Group();scene.add(tank);const body=new THREE.Group();tank.add(body);
 // Minimal block tank: hull, two tracks, turret and barrel only.
-box(body,2.65,.85,3.9,green,0,1.02,0);
+// Low, angular hull inspired by the reference, without surface details.
+function hullSection(bottom,top,y0,y1,material){const vertices=[],indices=[];for(const [x,z]of bottom)vertices.push(x,y0,z);for(const [x,z]of top)vertices.push(x,y1,z);const n=bottom.length;
+for(let i=1;i<n-1;i++){indices.push(0,i+1,i,n,n+i,n+i+1)}for(let i=0;i<n;i++){const j=(i+1)%n;indices.push(i,j,n+j,i,n+j,n+i)}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:material.color,metalness:.35,roughness:.72,flatShading:true,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;body.add(m);return m}
+hullSection([[-1.28,-1.72],[1.28,-1.72],[1.38,1.65],[1.05,1.95],[-1.05,1.95],[-1.38,1.65]],[[-.98,-1.35],[.98,-1.35],[1.12,1.4],[.9,1.67],[-.9,1.67],[-1.12,1.4]],.55,1.48,green);
+for(const side of [-1,1]){const center=side*1.48;hullSection([[center-.49,-2.42],[center+.49,-2.42],[center+.49,1.88],[center+.24,2.12],[center-.24,2.12],[center-.49,1.88]],[[center-.32,-1.97],[center+.32,-1.97],[center+.32,1.56],[center+.18,1.8],[center-.18,1.8],[center-.32,1.56]],.64,1.35,green)}
 const treads=[];
-for(const side of [-1,1])box(tank,.72,1.05,4.2,rubber,side*1.62,.55,0);
+for(const side of [-1,1])box(tank,.74,.87,4.16,rubber,side*1.48,.48,0);
 const turret=new THREE.Group();turret.position.y=1.85;body.add(turret);
 box(turret,1.65,.8,1.8,green,0,0,0);
 const gun=new THREE.Group();gun.position.set(0,0,-.85);turret.add(gun);
@@ -13091,7 +13096,7 @@ const physicalGround=new CANNON.Body({mass:0,material:contactMat});physicalGroun
 const wreckBody=new CANNON.Body({mass:0,material:contactMat,linearDamping:.08,angularDamping:.22,allowSleep:true,sleepSpeedLimit:.14,sleepTimeLimit:1.4});
 // Origin at the centre of mass, one unit above the tank's visual origin.
 function wreckBox(x,y,z,w,h,d){wreckBody.addShape(new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)),new CANNON.Vec3(x,y-1,z))}
-wreckBox(0,1.02,0,2.65,.85,3.9);wreckBox(-1.62,.55,0,.72,1.05,4.2);wreckBox(1.62,.55,0,.72,1.05,4.2);wreckBox(0,1.85,0,1.65,.8,1.8);wreckBox(0,1.85,-2.3,.24,.24,2.9);
+wreckBox(0,1.0,0,2.65,.95,3.9);wreckBox(-1.48,.8,-.12,.98,1.1,4.6);wreckBox(1.48,.8,-.12,.98,1.1,4.6);wreckBox(0,1.85,0,1.65,.8,1.8);wreckBox(0,1.85,-2.3,.24,.24,2.9);
 wreckBody.position.set(0,1,-16);wreckBody.quaternion.setFromEuler(0,Math.PI,0);physicsWorld.addBody(wreckBody);
 const wreckOffset=new CANNON.Vec3(),wreckOrigin=new CANNON.Vec3();
 let deathTime=-1,deathVelocity=0,wreckSettled=false;let npcHP=3,npcAlive=true,cooldown=0;const shells=[],effects=[];
