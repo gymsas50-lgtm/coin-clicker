@@ -13,14 +13,14 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStand
 const green=new THREE.MeshStandardMaterial({color:'#668957',metalness:.45,roughness:.56}),edge=new THREE.MeshStandardMaterial({color:'#304437',metalness:.55,roughness:.5}),rubber=new THREE.MeshStandardMaterial({color:'#252c2b',roughness:.9}),steel=new THREE.MeshStandardMaterial({color:'#77817a',metalness:.75,roughness:.42});
 function box(parent,w,h,d,mat,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const tank=new THREE.Group();scene.add(tank);const body=new THREE.Group();tank.add(body);
-// Compact beginner tank inspired by Wasp + Smoky, not a copied game asset.
-function wedge(parent,w,length,bottom,frontTop,rearTop,mat,y,z){const shape=new THREE.Shape();shape.moveTo(-length/2,bottom);shape.lineTo(length/2,bottom);shape.lineTo(length/2,rearTop);shape.lineTo(length*.26,rearTop+.1);shape.lineTo(-length*.30,frontTop+.12);shape.lineTo(-length/2,frontTop);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false});geo.rotateY(-Math.PI/2);geo.translate(w/2,y,z);const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
-wedge(body,2.48,3.95,.62,1.04,1.27,green,0,0);box(body,2.14,.16,2.3,green,0,1.35,.15);box(body,1.8,.08,.65,edge,0,1.47,1.18);
-for(let i=0;i<7;i++)box(body,1.52,.035,.045,rubber,0,1.52,.94+i*.085);
-const treads=[];for(const side of [-1,1]){box(tank,.7,.95,4.35,rubber,side*1.57,.62,0);box(tank,.78,.13,4.48,edge,side*1.57,1.12,0);for(let i=0;i<7;i++){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.73,18),steel);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.57,.58,-1.65+i*.55);wheel.castShadow=true;tank.add(wheel)}for(let i=0;i<22;i++){const link=box(tank,.73,.055,.15,steel,side*1.57,1.153,-2.05+i*.195);treads.push({link,side,start:link.position.z})}}
-const turret=new THREE.Group();turret.position.y=1.77;body.add(turret);wedge(turret,1.62,1.85,-.28,.16,.37,green,0,0);box(turret,1.15,.13,1.04,green,0,.4,.2);const hatch=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.1,20),edge);hatch.position.set(.12,.52,.25);hatch.castShadow=true;turret.add(hatch);
-const gun=new THREE.Group();gun.position.set(0,.05,-.85);turret.add(gun);const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.115,.15,2.8,16),green);barrel.rotation.x=Math.PI/2;barrel.position.z=-1.35;barrel.castShadow=true;gun.add(barrel);box(gun,.36,.31,.48,edge,0,0,-2.78);box(gun,.24,.17,.015,rubber,0,0,-3.025);
-for(const x of [-.9,.9]){box(body,.3,.18,.12,new THREE.MeshStandardMaterial({color:'#fff1b8',emissive:'#e5cb80',emissiveIntensity:.4}),x,1.22,-2.05)}
+// Minimal block tank: hull, two tracks, turret and barrel only.
+box(body,2.65,.85,3.9,green,0,1.02,0);
+const treads=[];
+for(const side of [-1,1])box(tank,.72,1.05,4.2,rubber,side*1.62,.55,0);
+const turret=new THREE.Group();turret.position.y=1.85;body.add(turret);
+box(turret,1.65,.8,1.8,green,0,0,0);
+const gun=new THREE.Group();gun.position.set(0,0,-.85);turret.add(gun);
+box(gun,.24,.24,2.9,edge,0,0,-1.45);
 // Empty arena with a discreet perimeter. No enemies, obstacles or networking yet.
 const boundary=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(218,.08,218)),new THREE.LineBasicMaterial({color:0x7f8e87,transparent:true,opacity:.5}));boundary.position.y=.06;scene.add(boundary);
 const keys=new Set();let yaw=0,speed=0,orbit=0,pitch=.43,zoom=16,drag=false,started=false;
@@ -61,17 +61,23 @@ function renderTankScene(){renderer.render(scene,camera);if(!targetOutlined||!np
  const auto=renderer.autoClear;renderer.autoClear=false;renderer.render(outlineScene,outlineCamera);renderer.autoClear=auto;
 }
 
-let deathTime=-1;let npcHP=3,npcAlive=true,cooldown=0;const shells=[],effects=[];
+let deathTime=-1,deathVelocity=0,wreckSettled=false;let npcHP=3,npcAlive=true,cooldown=0;const shells=[],effects=[];
 const shellGeo=new THREE.SphereGeometry(.14,10,8),shellMat=new THREE.MeshBasicMaterial({color:0xffda7e});
 const hitRay=new THREE.Raycaster(),deltaShot=new THREE.Vector3();
 const npcBar=new THREE.Group();scene.add(npcBar);const hpBack=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.16),new THREE.MeshBasicMaterial({color:0x242b29,side:THREE.DoubleSide}));npcBar.add(hpBack);const hpFill=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.10),new THREE.MeshBasicMaterial({color:0x94cf88,side:THREE.DoubleSide}));hpFill.position.z=.01;npcBar.add(hpFill);npcBar.position.set(0,3.3,-16);
 function burst(position,color,size,duration){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false}));m.position.copy(position);scene.add(m);effects.push({mesh:m,life:duration,total:duration,size})}
 function fire(){if(!started||cooldown>0)return;updateAim();const mesh=new THREE.Mesh(shellGeo,shellMat);mesh.position.copy(muzzleWorld);scene.add(mesh);shells.push({mesh,velocity:barrelDirection.clone().multiplyScalar(220),age:0});cooldown=.65;burst(muzzleWorld,0xffdb8e,.5,.09)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)fire()});
-function updateCombat(dt){if(deathTime>=0){deathTime+=dt;const duration=.7,u=Math.min(1,deathTime/duration);npc.position.y=4*.58*u*(1-u);npc.rotation.z=Math.sin(Math.PI*u)*.075;npc.rotation.x=Math.sin(Math.PI*u)*.045}
+function updateCombat(dt){if(deathTime>=0){deathTime+=dt;
+// Integrate vertical velocity and gravity; resolve ground contact with a small bounce.
+if(!wreckSettled){deathVelocity-=9.81*dt;npc.position.y+=deathVelocity*dt;npc.rotation.z+=.42*dt;npc.rotation.x+=.24*dt;
+const groundHeight=2.1*Math.abs(Math.sin(npc.rotation.x))+.95*Math.abs(Math.sin(npc.rotation.z));
+if(deathTime>.2&&npc.position.y<groundHeight&&deathVelocity<0){npc.position.y=groundHeight;deathVelocity=-deathVelocity*.18;if(deathVelocity<.8){deathVelocity=0;wreckSettled=true}}}
+}
+
 cooldown=Math.max(0,cooldown-dt);npc.updateMatrixWorld(true);npcBar.quaternion.copy(camera.quaternion);
 for(let i=shells.length-1;i>=0;i--){const shot=shells[i],old=shot.mesh.position.clone();shot.age+=dt;shot.mesh.position.addScaledVector(shot.velocity,dt);let impact=null;
-if(npcAlive){deltaShot.subVectors(shot.mesh.position,old);hitRay.set(old,deltaShot.clone().normalize());hitRay.far=deltaShot.length();const hits=hitRay.intersectObject(npc,true).filter(h=>h.object.isMesh);if(hits.length){impact=hits[0].point;npcHP--;hpFill.scale.x=Math.max(0,npcHP/3);hpFill.position.x=-(1-npcHP/3)*1.2;if(npcHP<=0){npcAlive=false;deathTime=0;targetOutlined=false;npcBar.visible=false;npc.traverse(o=>{if(o.isMesh){o.material.color.set('#20221f');o.material.emissive?.set(0x000000);o.material.metalness=.15;o.material.roughness=1}});burst(npc.position.clone().add(new THREE.Vector3(0,1,0)),0xe99a54,3,.6)}}}
+if(npcAlive){deltaShot.subVectors(shot.mesh.position,old);hitRay.set(old,deltaShot.clone().normalize());hitRay.far=deltaShot.length();const hits=hitRay.intersectObject(npc,true).filter(h=>h.object.isMesh);if(hits.length){impact=hits[0].point;npcHP--;hpFill.scale.x=Math.max(0,npcHP/3);hpFill.position.x=-(1-npcHP/3)*1.2;if(npcHP<=0){npcAlive=false;deathTime=0;deathVelocity=11;targetOutlined=false;npcBar.visible=false;npc.traverse(o=>{if(o.isMesh){o.material.color.set('#20221f');o.material.emissive?.set(0x000000);o.material.metalness=.15;o.material.roughness=1}});burst(npc.position.clone().add(new THREE.Vector3(0,1,0)),0xe99a54,3,.6)}}}
 if(!impact&&shot.mesh.position.y<=.08)impact=shot.mesh.position.clone().setY(.08);
 if(impact||shot.age>5){if(impact)burst(impact,0xffc36a,.8,.24);scene.remove(shot.mesh);shells.splice(i,1)}}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const progress=1-e.life/e.total;e.mesh.scale.setScalar(e.size*(.25+progress));e.mesh.material.opacity=Math.max(0,1-progress)*.8;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();effects.splice(i,1)}}}
