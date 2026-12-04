@@ -13044,6 +13044,8 @@ const turret=new THREE.Group();turret.position.set(0,1.525,.2);tank.add(turret);
 box(turret,1.3,.6,1.5,green);
 box(turret,.22,.22,1.65,green,0,.005,-1.55);
 const gun=new THREE.Group();gun.position.set(0,.005,-2.375);turret.add(gun);
+// Suspension moves only the sprung hull and turret; tracks remain grounded.
+const suspensionRig=new THREE.Group();suspensionRig.position.y=.65;tank.add(suspensionRig);tank.remove(body);tank.remove(turret);suspensionRig.add(body,turret);body.position.y-=.65;turret.position.y-=.65;
 // Empty arena with a discreet perimeter. No enemies, obstacles or networking yet.
 const boundary=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(218,.08,218)),new THREE.LineBasicMaterial({color:0x7f8e87,transparent:true,opacity:.5}));boundary.position.y=.06;scene.add(boundary);
 const keys=new Set();let turnVelocity=0,cameraYaw=0;let yaw=0,speed=0,orbit=0,pitch=.43,zoom=16,drag=false,started=false;
@@ -13111,7 +13113,7 @@ function fire(){if(!started||!playerAlive||cooldown>0)return;updateAim();const m
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)fire()});
 let playerHP=5,playerAlive=true,aiTime=0,aiCooldown=2.5;
 const playerBar=new THREE.Group();scene.add(playerBar);const playerBarBack=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.18),new THREE.MeshBasicMaterial({color:0x202925,side:THREE.DoubleSide}));playerBar.add(playerBarBack);const playerFill=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.11),new THREE.MeshBasicMaterial({color:0x75d88b,side:THREE.DoubleSide}));playerFill.position.z=.012;playerBar.add(playerFill);
-const npcTurret=npc.children[tank.children.indexOf(turret)];const npcGun=npcTurret.children[turret.children.indexOf(gun)];
+const npcSuspension=npc.children[tank.children.indexOf(suspensionRig)];const npcTurret=npcSuspension.children[suspensionRig.children.indexOf(turret)];const npcGun=npcTurret.children[turret.children.indexOf(gun)];
 let playerRespawn=0,npcRespawn=0,npcSpeed=0,suspension=0,suspensionVelocity=0;
 const savedMaterials=new Map();for(const actor of [tank,npc])actor.traverse(o=>{if(o.isMesh)savedMaterials.set(o,o.material.clone())});
 function restorePaint(actor){actor.traverse(o=>{if(o.isMesh&&savedMaterials.has(o)){o.material.dispose();o.material=savedMaterials.get(o).clone()}})}
@@ -13144,9 +13146,9 @@ for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const progres
 
 const clock=new THREE.Clock(),target=new THREE.Vector3(),camPos=new THREE.Vector3();camera.position.set(0,8.97,Math.cos(.43)*16);let treadTravel=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.04);const throttle=started&&playerAlive?(Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))):0;const turn=started&&playerAlive?(Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'))):0;const previousSpeed=speed;speed=THREE.MathUtils.damp(speed,throttle*(throttle<0?5:9),throttle?2.3:4,dt);turnVelocity=THREE.MathUtils.damp(turnVelocity,turn*1.45,turn?5:8,dt);yaw+=turnVelocity*dt;tank.rotation.y=yaw;tank.position.x=THREE.MathUtils.clamp(tank.position.x-Math.sin(yaw)*speed*dt,-106,106);tank.position.z=THREE.MathUtils.clamp(tank.position.z-Math.cos(yaw)*speed*dt,-106,106);body.rotation.set(0,0,0);
-const acceleration=(speed-previousSpeed)/Math.max(dt,.001),wanted=playerAlive?THREE.MathUtils.clamp(-acceleration*.003,-.065,.065):0;
-suspensionVelocity+=((wanted-suspension)*90-suspensionVelocity*11)*dt;suspension+=suspensionVelocity*dt;
-tank.rotation.x=suspension;tank.rotation.z=THREE.MathUtils.damp(tank.rotation.z,playerAlive?turnVelocity*speed*.0018:0,6,dt);tank.position.y=1.95*Math.abs(Math.sin(suspension))+1.65*Math.abs(Math.sin(tank.rotation.z));
+const acceleration=(speed-previousSpeed)/Math.max(dt,.001),wanted=playerAlive?THREE.MathUtils.clamp(acceleration*.0018,-.035,.035):0;
+suspensionVelocity+=((wanted-suspension)*75-suspensionVelocity*14)*dt;suspension+=suspensionVelocity*dt;
+tank.rotation.x=0;tank.rotation.z=0;tank.position.y=0;suspensionRig.rotation.x=suspension;suspensionRig.rotation.z=THREE.MathUtils.damp(suspensionRig.rotation.z,playerAlive?turnVelocity*speed*.001:0,7,dt);
 for(const {link,side,start,onTrack,loop}of treads){const q=onTrack(start+treadTravel+side*yaw*1.1);link.position.y=q.y;link.position.z=q.z;link.rotation.x=q.angle}treadTravel+=speed*dt;
 if(started&&playerAlive){const turretTurn=Number(keys.has('KeyZ'))-Number(keys.has('KeyX'));turret.rotation.y+=turretTurn*.72*dt}
 target.copy(tank.position);target.y=1.3;const desiredAngle=yaw+turret.rotation.y+orbit;const angleDelta=Math.atan2(Math.sin(desiredAngle-cameraYaw),Math.cos(desiredAngle-cameraYaw));cameraYaw+=angleDelta*(1-Math.exp(-dt*6));const angle=cameraYaw;camPos.set(target.x+Math.sin(angle)*Math.cos(pitch)*zoom,8.97,target.z+Math.cos(angle)*Math.cos(pitch)*zoom);camera.position.copy(camPos);camera.position.y=8.97;camera.lookAt(target);
