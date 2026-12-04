@@ -13070,6 +13070,9 @@ body.scale.x=.69;
 // Preserve barrel diameter despite narrowing its parent hull.
 barrel.scale.x=.78/.69;
 
+// Keep narrowing on the turret's local axes, not the hull's axes.
+// Otherwise a rotated child under a nonuniformly scaled hull shears and changes width.
+body.remove(turret);tank.add(turret);turret.scale.x=.69;
 const gun=new THREE.Group();gun.position.set(0,.355,-2.21);turret.add(gun);
 // Empty arena with a discreet perimeter. No enemies, obstacles or networking yet.
 const boundary=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(218,.08,218)),new THREE.LineBasicMaterial({color:0x7f8e87,transparent:true,opacity:.5}));boundary.position.y=.06;scene.add(boundary);
