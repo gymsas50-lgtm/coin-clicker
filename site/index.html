@@ -33,24 +33,24 @@ for(const axis of [0,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.13,1.25
 const directionMark=document.createElement('div');directionMark.style.cssText='position:fixed;width:16px;height:16px;border:2px solid #f4f8ed;border-radius:50%;box-shadow:0 0 3px #17211c;transform:translate(-50%,-50%);pointer-events:none;display:none';document.body.append(directionMark);
 const muzzleWorld=new THREE.Vector3(),barrelDirection=new THREE.Vector3(),lookPoint=new THREE.Vector3(),projected=new THREE.Vector3(),worldRotation=new THREE.Quaternion();
 function updateAim(){tank.updateMatrixWorld(true);gun.getWorldQuaternion(worldRotation);barrelDirection.set(0,0,-1).applyQuaternion(worldRotation).normalize();muzzleWorld.set(0,0,-3.04);gun.localToWorld(muzzleWorld);
- const velocity=30,gravity=9.81,vy=barrelDirection.y*velocity,flight=(vy+Math.sqrt(vy*vy+2*gravity*Math.max(0,muzzleWorld.y)))/gravity;
- hitMarker.position.set(muzzleWorld.x+barrelDirection.x*velocity*flight,.035,muzzleWorld.z+barrelDirection.z*velocity*flight);hitMarker.visible=started;
- const points=[];for(let i=0;i<=48;i++){const t=flight*i/48;points.push(new THREE.Vector3(muzzleWorld.x+barrelDirection.x*velocity*t,muzzleWorld.y+vy*t-.5*gravity*t*t,muzzleWorld.z+barrelDirection.z*velocity*t))}
- aimLine.geometry.dispose();aimLine.geometry=new THREE.BufferGeometry().setFromPoints(points);aimLine.visible=started;
+ const range=160;const aimRay=new THREE.Raycaster(muzzleWorld,barrelDirection,0,range);const targets=[ground];if(typeof npc!=='undefined'&&npcAlive)targets.push(npc);const intersections=aimRay.intersectObjects(targets,true).filter(h=>h.object.isMesh);hitMarker.visible=started&&intersections.length>0;if(intersections.length){hitMarker.position.copy(intersections[0].point);hitMarker.position.y+=.035}
+ aimLine.visible=false;
+
  lookPoint.copy(muzzleWorld).addScaledVector(barrelDirection,60);projected.copy(lookPoint).project(camera);directionMark.style.display=started&&projected.z<1&&projected.z>-1?'block':'none';directionMark.style.left=((projected.x+1)*innerWidth/2)+'px';directionMark.style.top=((-projected.y+1)*innerHeight/2)+'px';
 }
 // A stationary practice opponent, sharing geometry but with independent materials.
 const npc=tank.clone(true);npc.position.set(0,0,-16);npc.rotation.y=Math.PI;scene.add(npc);npc.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.color.getHex()===green.color.getHex())o.material.color.set('#845747')}});
+const outlines=[];npc.traverse(o=>{if(o.isMesh){const outline=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),new THREE.LineBasicMaterial({color:0xff2525,depthTest:false,transparent:true,opacity:1}));outline.renderOrder=20;outline.visible=false;outlines.push(outline);o.add(outline)}});let outlineTime=0;
 let npcHP=3,npcAlive=true,cooldown=0;const shells=[],effects=[];
 const shellGeo=new THREE.SphereGeometry(.14,10,8),shellMat=new THREE.MeshBasicMaterial({color:0xffda7e});
 const hitRay=new THREE.Raycaster(),deltaShot=new THREE.Vector3();
 const npcBar=new THREE.Group();scene.add(npcBar);const hpBack=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.16),new THREE.MeshBasicMaterial({color:0x242b29,side:THREE.DoubleSide}));npcBar.add(hpBack);const hpFill=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.10),new THREE.MeshBasicMaterial({color:0x94cf88,side:THREE.DoubleSide}));hpFill.position.z=.01;npcBar.add(hpFill);npcBar.position.set(0,3.3,-16);
 function burst(position,color,size,duration){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false}));m.position.copy(position);scene.add(m);effects.push({mesh:m,life:duration,total:duration,size})}
-function fire(){if(!started||cooldown>0)return;updateAim();const mesh=new THREE.Mesh(shellGeo,shellMat);mesh.position.copy(muzzleWorld);scene.add(mesh);shells.push({mesh,velocity:barrelDirection.clone().multiplyScalar(30),age:0});cooldown=.65;burst(muzzleWorld,0xffdb8e,.5,.09)}
+function fire(){if(!started||cooldown>0)return;updateAim();const mesh=new THREE.Mesh(shellGeo,shellMat);mesh.position.copy(muzzleWorld);scene.add(mesh);shells.push({mesh,velocity:barrelDirection.clone().multiplyScalar(220),age:0});cooldown=.65;burst(muzzleWorld,0xffdb8e,.5,.09)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)fire()});
-function updateCombat(dt){cooldown=Math.max(0,cooldown-dt);npc.updateMatrixWorld(true);npcBar.quaternion.copy(camera.quaternion);
-for(let i=shells.length-1;i>=0;i--){const shot=shells[i],old=shot.mesh.position.clone();shot.age+=dt;shot.mesh.position.addScaledVector(shot.velocity,dt);shot.mesh.position.y-=.5*9.81*dt*dt;shot.velocity.y-=9.81*dt;let impact=null;
-if(npcAlive){deltaShot.subVectors(shot.mesh.position,old);hitRay.set(old,deltaShot.clone().normalize());hitRay.far=deltaShot.length();const hits=hitRay.intersectObject(npc,true);if(hits.length){impact=hits[0].point;npcHP--;hpFill.scale.x=Math.max(0,npcHP/3);hpFill.position.x=-(1-npcHP/3)*1.2;if(npcHP<=0){npcAlive=false;npc.visible=false;npcBar.visible=false;burst(npc.position.clone().add(new THREE.Vector3(0,1,0)),0xe99a54,3,.6)}}}
+function updateCombat(dt){cooldown=Math.max(0,cooldown-dt);npc.updateMatrixWorld(true);npcBar.quaternion.copy(camera.quaternion);outlineTime=Math.max(0,outlineTime-dt);for(const o of outlines)o.visible=outlineTime>0;
+for(let i=shells.length-1;i>=0;i--){const shot=shells[i],old=shot.mesh.position.clone();shot.age+=dt;shot.mesh.position.addScaledVector(shot.velocity,dt);let impact=null;
+if(npcAlive){deltaShot.subVectors(shot.mesh.position,old);hitRay.set(old,deltaShot.clone().normalize());hitRay.far=deltaShot.length();const hits=hitRay.intersectObject(npc,true).filter(h=>h.object.isMesh);if(hits.length){impact=hits[0].point;outlineTime=.4;for(const o of outlines)o.visible=true;npcHP--;hpFill.scale.x=Math.max(0,npcHP/3);hpFill.position.x=-(1-npcHP/3)*1.2;if(npcHP<=0){npcAlive=false;npc.visible=false;npcBar.visible=false;burst(npc.position.clone().add(new THREE.Vector3(0,1,0)),0xe99a54,3,.6)}}}
 if(!impact&&shot.mesh.position.y<=.08)impact=shot.mesh.position.clone().setY(.08);
 if(impact||shot.age>5){if(impact)burst(impact,0xffc36a,.8,.24);scene.remove(shot.mesh);shells.splice(i,1)}}
 for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const progress=1-e.life/e.total;e.mesh.scale.setScalar(e.size*(.25+progress));e.mesh.material.opacity=Math.max(0,1-progress)*.8;if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();effects.splice(i,1)}}}
